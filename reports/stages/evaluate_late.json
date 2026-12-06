@@ -1,11 +1,11 @@
 {
   "stage": "evaluate_late",
-  "started_at": "2026-12-06T23:58:31",
-  "git_commit": "f2700a2",
+  "started_at": "2026-12-07T00:12:03",
+  "git_commit": "57e265b",
   "config": "configs/params.yaml",
   "inputs": {},
   "outputs": {
-    "reports/eval/late.json": "0a08f248218c8d26eb319d0e8ae1a4ac",
+    "reports/eval/late.json": "778a799891d105b04c6281946cc155e7",
     "data/predictions/late.npz": "3bc1386aa61c91970747926dc5ab0c6b"
   },
   "stats": {
@@ -13,5 +13,5 @@
     "test_auc_std": 0.0017
   },
   "status": "ok",
-  "duration_s": 5.69
+  "duration_s": 6.0
 }

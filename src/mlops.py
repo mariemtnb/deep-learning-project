@@ -40,7 +40,10 @@ def provenance(cfg: Config) -> dict:
     manifest = cfg.path("features") / "manifest.json"
     return {
         "git_commit": _git("rev-parse", "HEAD") or "unknown",
-        "git_dirty": str(bool(_git("status", "--porcelain", "--untracked-files=no"))),
+        # Code modifié depuis le commit ? On ignore les sorties que le pipeline réécrit
+        # lui-même pendant l'exécution (rapports, dvc.lock, PDF).
+        "git_dirty": str(bool(_git("status", "--porcelain", "--untracked-files=no", "--",
+                                   ".", ":!reports", ":!outputs", ":!dvc.lock", ":!report"))),
         "dvc_lock_md5": _md5(ROOT / "dvc.lock"),
         "data_md5": _md5(cfg.processed("dataset.parquet")),
         "features_manifest_md5": _md5(manifest),

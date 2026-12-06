@@ -1,11 +1,11 @@
 {
   "stage": "evaluate_concat",
-  "started_at": "2026-12-06T23:58:42",
-  "git_commit": "f2700a2",
+  "started_at": "2026-12-07T00:12:14",
+  "git_commit": "57e265b",
   "config": "configs/params.yaml",
   "inputs": {},
   "outputs": {
-    "reports/eval/concat.json": "53d891de7f6c7e46a9f674d7e1507dd6",
+    "reports/eval/concat.json": "6ce41375884e1d619ad431790a886ca2",
     "data/predictions/concat.npz": "cfad7c7dd7bc7819a8352e8789219bb1"
   },
   "stats": {
@@ -13,5 +13,5 @@
     "test_auc_std": 0.002
   },
   "status": "ok",
-  "duration_s": 5.26
+  "duration_s": 5.77
 }

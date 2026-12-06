@@ -190,6 +190,7 @@ stages:
       cmd: python -m src.train --exp ${item}
       deps:
         - src/train.py
+        - src/mlops.py
         - src/models
         - src/data
         - data/features
