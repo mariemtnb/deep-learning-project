@@ -1,0 +1,17 @@
+{
+  "stage": "evaluate_image_only",
+  "started_at": "2026-12-06T23:58:13",
+  "git_commit": "f2700a2",
+  "config": "configs/params.yaml",
+  "inputs": {},
+  "outputs": {
+    "reports/eval/image_only.json": "26c0480f0232d58760e7b0ed11263b74",
+    "data/predictions/image_only.npz": "c5d434c434c4f9b731d5460f4f998640"
+  },
+  "stats": {
+    "test_auc": 0.7362,
+    "test_auc_std": 0.0009
+  },
+  "status": "ok",
+  "duration_s": 4.34
+}

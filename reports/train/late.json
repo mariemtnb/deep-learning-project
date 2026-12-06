@@ -1,0 +1,53 @@
+{
+  "exp": "late",
+  "runs": [
+    {
+      "exp": "late",
+      "seed": 0,
+      "best_epoch": 5,
+      "best_val_auc": 0.7768705355080278,
+      "best_val_ap": 0.14034914711848495,
+      "epochs_run": 12,
+      "epoch_time_s": 1.1735457916665837,
+      "params": {
+        "trainable": 291804,
+        "total": 291804
+      },
+      "device": "cuda",
+      "run_id": "a535ec542b2040a4aaf9eae275e5370e",
+      "checkpoint": "D:\\project-DeepLearning\\models\\late\\seed0.pt"
+    },
+    {
+      "exp": "late",
+      "seed": 1,
+      "best_epoch": 5,
+      "best_val_auc": 0.7782258311533263,
+      "best_val_ap": 0.1436212293600749,
+      "epochs_run": 12,
+      "epoch_time_s": 1.215654141666467,
+      "params": {
+        "trainable": 291804,
+        "total": 291804
+      },
+      "device": "cuda",
+      "run_id": "7c1f11508c9b44ada02a31029670ebd4",
+      "checkpoint": "D:\\project-DeepLearning\\models\\late\\seed1.pt"
+    },
+    {
+      "exp": "late",
+      "seed": 2,
+      "best_epoch": 2,
+      "best_val_auc": 0.7767255143571423,
+      "best_val_ap": 0.14236628264708898,
+      "epochs_run": 9,
+      "epoch_time_s": 1.255006066666182,
+      "params": {
+        "trainable": 291804,
+        "total": 291804
+      },
+      "device": "cuda",
+      "run_id": "23251ef1419f48aaa8deb44cbf471acc",
+      "checkpoint": "D:\\project-DeepLearning\\models\\late\\seed2.pt"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "stage": "features",
+  "started_at": "2026-12-06T23:44:06",
+  "git_commit": "f2700a2",
+  "config": "configs/params.yaml",
+  "inputs": {
+    "data/processed/dataset.parquet": "d58e942c28f13a44325bc81d4c53f046"
+  },
+  "outputs": {
+    "data/features/image_clean.npy": "e3f7262b545063903072240111101c77",
+    "data/features/image_aug.npy": "2d0daee3bfeefad27309453d09bba187",
+    "data/features/stats.npz": "cc3a9fd320c71b09231ef80537e2b2d7",
+    "data/features/manifest.json": "152a84ca4534340c59999fdf083e24fc"
+  },
+  "stats": {
+    "rows": 112120,
+    "dim": 1024,
+    "augmented": 77724,
+    "nonfinite": 0
+  },
+  "status": "ok",
+  "duration_s": 543.18
+}

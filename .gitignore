@@ -2,8 +2,6 @@
 /project deep learning datasets/
 /data/interim/
 /data/processed/
-/data/features/
-/models/
 # DVC gère aussi ses propres .gitignore (data/raw/.gitignore)
 
 # Sorties locales
@@ -31,3 +29,7 @@ app/web/node_modules/
 .idea/
 ~$*
 report/_build.html
+
+# MLflow (base locale + artefacts)
+/mlflow.db
+/mlruns/

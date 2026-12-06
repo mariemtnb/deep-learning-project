@@ -1,0 +1,25 @@
+{
+  "stage": "train_image_only",
+  "started_at": "2026-12-06T23:54:00",
+  "git_commit": "f2700a2",
+  "config": "configs/params.yaml",
+  "inputs": {
+    "data/processed/dataset.parquet": "d58e942c28f13a44325bc81d4c53f046"
+  },
+  "outputs": {
+    "reports/train/image_only.json": "fc985c5551486a74f91ddc1a2700fffa",
+    "models/image_only/seed0.pt": "a3571f1c58f81715976b200f1fd734ed",
+    "models/image_only/seed1.pt": "df9582ff6e7901e6002cb78a32bee8da",
+    "models/image_only/seed2.pt": "ca16f68883e9c58564f16eab3e1692a5"
+  },
+  "stats": {
+    "seeds": 3,
+    "best_val_auc": [
+      0.7789,
+      0.7762,
+      0.7764
+    ]
+  },
+  "status": "ok",
+  "duration_s": 39.05
+}

@@ -1,17 +1,19 @@
 # Diagnostic assisté sur radiographie thoracique : pipeline DataOps et fusion multimodale
 
-Module Deep Learning, Tâche 3. Équipe : Abir Mhamdi, Mariem Tanabene, Nouhe Laaroussi. Entrée multimodale : une radiographie
-thoracique (NIH ChestX-ray14) et les données cliniques associées (âge, sexe, vue AP/PA,
-numéro de suivi). Sortie visée : 14 pathologies, multi-label.
+Module Deep Learning, Tâches 3 et 4. Équipe : Abir Mhamdi, Mariem Tanabene, Nouhe Laaroussi.
+Entrée multimodale : une radiographie thoracique (NIH ChestX-ray14) et les données cliniques
+associées (âge, sexe, vue AP/PA, numéro de suivi). Sortie visée : 14 pathologies, multi-label.
 
 Ce dépôt contient :
 
 - un pipeline de données automatisé (`dvc repro`), configuré par `configs/params.yaml`,
   avec des contrôles qualité qui l'arrêtent en cas de problème ;
-- des tests (unitaires, données, prototype de fusion) et une CI GitHub Actions qui
-  exécute tout sur un échantillon ;
-- le rapport de la tâche (`report/rapport_tache3.pdf`) avec l'étude des méthodes de fusion
-  et l'architecture retenue, dont un prototype PyTorch est dans `src/fusion/`.
+- l'entraînement et l'évaluation de cinq modèles (image seule, clinique seule, fusion
+  tardive, concaténation, FiLM + porte), intégrés au pipeline et suivis dans MLflow ;
+- des tests (données, chargement, modèles) et une CI GitHub Actions qui exécute tout, y
+  compris un entraînement de fumée, sur un échantillon ;
+- les rapports : `report/rapport_tache3.pdf` (DataOps, choix de la fusion) et
+  `report/rapport_tache4.pdf` (implémentation, entraînement, résultats).
 
 ## Installation
 
@@ -21,8 +23,9 @@ Python 3.11 à 3.13.
 python -m venv .venv
 .venv\Scripts\activate          # Windows ; sous Linux/macOS : source .venv/bin/activate
 pip install -r requirements.txt
-# optionnel, pour le prototype de fusion :
-pip install -r requirements-dl.txt --extra-index-url https://download.pytorch.org/whl/cpu
+# apprentissage : PyTorch (GPU CUDA 13 ou CPU), puis MLflow et matplotlib
+pip install torch==2.14.1 torchvision --index-url https://download.pytorch.org/whl/cu130   # ou .../whl/cpu
+pip install -r requirements-dl.txt
 ```
 
 ## Essayer tout de suite (sans télécharger les 45 Go)
@@ -32,7 +35,7 @@ Un échantillon de 40 patients (112 radiographies réduites à 128×128) est ver
 
 ```bash
 python -m src.cli all --config configs/sample.yaml   # pipeline complet, ~3 s
-pytest                                               # 17 tests
+pytest                                               # 37 tests
 python scripts/demo_quality_failure.py --fault leak  # échec contrôlé d'un test qualité
 ```
 
@@ -123,14 +126,57 @@ src/
   analysis/         mesures pour le choix de fusion
   reporting/        statistiques, rapport qualité, tableau de bord
   monitoring/       dérive entre versions
-  fusion/           prototype PyTorch du modèle de fusion
-  training/         réservé à la tâche 4 (MLflow)
+  data/             Dataset multimodal, collate, augmentations
+  models/           encoders/, fusion/ (single, late, concat, film_gate), multimodal.py
+  features.py       cache des représentations image
+  train.py, evaluate.py, compare.py, mlops.py
 tests/              tests unitaires, de données et du prototype
 docs/DATA_CARD.md   fiche de données
 report/             rapport PDF et sa source
 app/                interface web (Flask + React)
 dvc.yaml, dvc.lock  définition et état du pipeline
 ```
+
+## Entraînement et suivi des expériences (Tâche 4)
+
+Une seule commande entraîne et évalue les cinq modèles (3 graines chacun) à partir des
+données versionnées, puis produit le tableau comparatif :
+
+```bash
+dvc repro compare            # features -> train@* -> evaluate@* -> compare
+dvc metrics show             # AUC / AP de test par modèle
+dvc plots show               # courbes d'apprentissage, AUC par classe
+```
+
+Un seul modèle, ou une variante sans toucher au fichier :
+
+```bash
+dvc repro train@film_gate evaluate@film_gate
+dvc exp run -S "train.lr=0.0005" -S "model.dim=128"
+python -m src.train --exp concat --seeds 0 --epochs 5      # hors DVC
+```
+
+| Étape | Rôle | Sortie |
+|---|---|---|
+| `features` | DenseNet-121 ImageNet figé, vecteur 1024 par image + une vue augmentée par image de train | `data/features/` (DVC) |
+| `train@<exp>` | entraîne l'expérience pour chaque graine, sélection sur l'AUC de validation, arrêt anticipé | `models/<exp>/seed*.pt` |
+| `evaluate@<exp>` | test (une fois par modèle final), modalité masquée, graphiques | `reports/eval/<exp>.json`, `reports/plots/<exp>/` |
+| `compare` | tableau comparatif, IC bootstrap par patient | `reports/results.md`, `reports/metrics.json` |
+
+Les expériences sont décrites dans `configs/params.yaml` (sections `model`,
+`experiments`, `train`) : changer d'encodeur ou de fusion se fait dans la configuration
+(`src/models/multimodal.py` assemble encodeurs, fusion et tête).
+
+**Consulter les expériences :**
+
+```bash
+mlflow ui --backend-store-uri sqlite:///mlflow.db     # http://127.0.0.1:5000
+```
+
+Chaque exécution (une par modèle et par graine) contient la configuration complète,
+les tags `model_type`, `author`, `git_commit`, `dvc_lock_md5`, `data_md5`, les courbes
+par époque (pertes, AUC de validation, temps, mémoire, moyenne de la porte), les
+métriques de test, le meilleur modèle et les graphiques.
 
 ## Interface web
 
@@ -156,5 +202,12 @@ docker run --rm chest-xray-pipeline     # pipeline sur l'échantillon
 2. `python scripts/demo_quality_failure.py --fault leak` : un patient se retrouve dans
    deux ensembles, l'étape `validate` échoue et le pipeline s'arrête (code 1). Variantes :
    `--fault missing-image`, `--fault bad-values`.
-3. Ouvrir `reports/quality_report.html`, puis présenter l'architecture (rapport, section 5)
-   et `pytest tests/test_fusion.py -v` (passe avant sur un vrai batch).
+3. Ouvrir `reports/quality_report.html`, puis présenter l'architecture (rapport, section 5).
+
+**Tâche 4 :**
+
+1. `dvc repro train@film_gate` après une modification de `train.lr` : seules les étapes
+   de ce modèle tournent.
+2. `mlflow ui --backend-store-uri sqlite:///mlflow.db` : sélectionner les exécutions et
+   « Compare » (courbes d'AUC de validation, tags, paramètres).
+3. `pytest tests/test_models.py -v -k "overfits or missing or reproducible"`.

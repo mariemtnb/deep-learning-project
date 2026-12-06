@@ -1,6 +1,7 @@
-"""Génère report/rapport_tache3.pdf à partir de la source HTML (Edge ou Chrome headless).
+"""Génère les rapports PDF à partir des sources HTML (Edge ou Chrome headless).
 
-    python report/build_report.py
+    python report/build_report.py              # rapport_tache3 et rapport_tache4
+    python report/build_report.py rapport_tache4
 """
 from __future__ import annotations
 
@@ -27,18 +28,23 @@ def browser() -> str:
     sys.exit("Edge ou Chrome introuvable.")
 
 
-def main() -> None:
+def build(name: str) -> None:
     meta = yaml.safe_load((HERE / "meta.yaml").read_text(encoding="utf-8"))
-    html = (HERE / "rapport_tache3.html").read_text(encoding="utf-8")
+    html = (HERE / f"{name}.html").read_text(encoding="utf-8")
     html = (html.replace("{{AUTEURS}}", meta["auteurs"]).replace("{{DEPOT}}", meta["depot"])
             .replace("{{DATE}}", meta["date"]))
     tmp = HERE / "_build.html"
     tmp.write_text(html, encoding="utf-8")
-    out = HERE / "rapport_tache3.pdf"
+    out = HERE / f"{name}.pdf"
     subprocess.run([browser(), "--headless", "--disable-gpu", "--no-pdf-header-footer",
                     f"--print-to-pdf={out}", tmp.as_uri()], check=True, timeout=120)
     tmp.unlink()
     print(f"écrit : {out}")
+
+
+def main() -> None:
+    for name in sys.argv[1:] or ["rapport_tache3", "rapport_tache4"]:
+        build(name)
 
 
 if __name__ == "__main__":

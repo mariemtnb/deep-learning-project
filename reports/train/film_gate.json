@@ -1,0 +1,53 @@
+{
+  "exp": "film_gate",
+  "runs": [
+    {
+      "exp": "film_gate",
+      "seed": 0,
+      "best_epoch": 5,
+      "best_val_auc": 0.7788072059133506,
+      "best_val_ap": 0.14053017524025252,
+      "epochs_run": 12,
+      "epoch_time_s": 1.2772476749999744,
+      "params": {
+        "trainable": 714460,
+        "total": 714460
+      },
+      "device": "cuda",
+      "run_id": "e24dc756ae79473b97d9a2a1f9f8cd2c",
+      "checkpoint": "D:\\project-DeepLearning\\models\\film_gate\\seed0.pt"
+    },
+    {
+      "exp": "film_gate",
+      "seed": 1,
+      "best_epoch": 4,
+      "best_val_auc": 0.7788797742865805,
+      "best_val_ap": 0.14154993300868163,
+      "epochs_run": 11,
+      "epoch_time_s": 1.2696037363639334,
+      "params": {
+        "trainable": 714460,
+        "total": 714460
+      },
+      "device": "cuda",
+      "run_id": "88f0d61c59684af6a62e893037f05d75",
+      "checkpoint": "D:\\project-DeepLearning\\models\\film_gate\\seed1.pt"
+    },
+    {
+      "exp": "film_gate",
+      "seed": 2,
+      "best_epoch": 6,
+      "best_val_auc": 0.7791121859173996,
+      "best_val_ap": 0.14236441901590283,
+      "epochs_run": 13,
+      "epoch_time_s": 1.2791620461539424,
+      "params": {
+        "trainable": 714460,
+        "total": 714460
+      },
+      "device": "cuda",
+      "run_id": "21026b00c77245d2a5606bbafe6ba911",
+      "checkpoint": "D:\\project-DeepLearning\\models\\film_gate\\seed2.pt"
+    }
+  ]
+}

@@ -16,6 +16,8 @@ paths:
   reports: reports
   outputs: outputs
   logs: logs
+  features: data/features   # embeddings mis en cache (DVC)
+  models: models            # points de contrôle (DVC)
 
 ingest:
   metadata_file: Data_Entry_2017.csv
@@ -78,17 +80,60 @@ examples:
   nih: [["00000002_000.png", "No Finding"], ["00000001_000.png", "Cardiomegaly"],
         ["00000011_000.png", "Effusion"], ["00000013_011.png", "Pneumothorax"]]
 
-# Réservé aux tâches suivantes (fusion, entraînement, évaluation).
-fusion:
+# --------------------------------------------------------------------------- #
+# Tâche 4 : apprentissage
+# --------------------------------------------------------------------------- #
+features:
+  # DenseNet-121 ImageNet figé ; vecteur 1024 (moyenne spatiale de la carte 7×7).
+  encoder: densenet121
+  pretrained: true
   image_size: 224
-  image_encoder: densenet121
-  image_dim: 1024
+  batch_size: 128
+  num_workers: 8
+  # Une vue augmentée supplémentaire par image d'entraînement (rotation, translation,
+  # zoom, luminosité), mise en cache elle aussi.
+  augmented_views: 1
+
+model:
+  modalities: [image, tabular]
+  encoders: {image: densenet121_cached, tabular: mlp}
+  freeze_encoders: true
+  fusion: film_gate
   tab_dim: 64
-  fused_dim: 256
-  modality_dropout: 0.2
+  dim: 256
+  dropout: 0.2
+  modality_dropout: {image: 0.0, tabular: 0.2}
+  aux_image_head: true
   aux_weight: 0.3
+
+# Une expérience = des modifications de la section `model`.
+experiments:
+  image_only:   {modalities: [image], fusion: single_image}
+  tabular_only: {modalities: [tabular], fusion: single_tabular}
+  late:         {fusion: late}
+  concat:       {fusion: concat, aux_image_head: false}
+  film_gate:    {}
+
+train:
+  seeds: [0, 1, 2]
+  epochs: 40
+  batch_size: 512
+  lr: 0.001
+  lr_encoder: 0.0001        # utilisé seulement si l'encodeur image est dégelé
+  unfreeze_after: null      # époque de dégel (null = encodeur figé)
+  weight_decay: 0.0001
+  scheduler: cosine
+  warmup_epochs: 1
+  grad_clip: 1.0
+  patience: 6               # arrêt anticipé sur l'AUC macro de validation
+  pos_weight: sqrt          # sqrt((N - P) / P) par classe, calculé sur le train
+  amp: true                 # précision mixte si GPU
+  device: auto
+  num_workers: 0
+  deterministic: true
 
 tracking:
   backend: mlflow
-  uri: mlruns
+  uri: sqlite:///mlflow.db
   experiment: chest-xray-fusion
+  author: "Abir Mhamdi, Mariem Tanabene, Nouhe Laaroussi"

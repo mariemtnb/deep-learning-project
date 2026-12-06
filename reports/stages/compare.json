@@ -1,0 +1,17 @@
+{
+  "stage": "compare",
+  "started_at": "2026-12-06T23:59:01",
+  "git_commit": "f2700a2",
+  "config": "configs/params.yaml",
+  "inputs": {},
+  "outputs": {
+    "reports/results.md": "8e925bc2e32864e567708c9c8f74925e",
+    "reports/metrics.json": "0e9128739d495a008c1dd2a53291fcf1",
+    "reports/comparison.json": "63f397d46bb95748e51f936d8211fe40"
+  },
+  "stats": {
+    "models": 5
+  },
+  "status": "ok",
+  "duration_s": 188.19
+}

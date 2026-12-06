@@ -169,17 +169,82 @@ stages:
       - reports/drift.json:
           cache: false
 
-  # --- Étapes prévues pour les tâches suivantes (gardées ici pour figer leur place) ---
-  # extract_features:     # encodeur image figé -> cache des cartes DenseNet (Tâche 4)
-  #   cmd: python -m src.cli extract_features
-  #   deps: [src/fusion, data/processed/dataset.parquet]
-  #   outs: [data/features/densenet121.npy]
-  # train:                # ChestXrayFusionNet + baselines, suivi MLflow
-  #   cmd: python -m src.training.train
-  #   deps: [src/fusion, src/training, data/processed/dataset.parquet]
-  #   params: [configs/params.yaml: [fusion, tracking]]
-  #   outs: [models/fusion.pt]
-  # evaluate:             # AUC par pathologie, ablations, sous-groupes
-  #   cmd: python -m src.cli evaluate
-  #   deps: [models/fusion.pt, data/processed/dataset.parquet]
-  #   metrics: [reports/eval.json: {cache: false}]
+  # --- Tâche 4 : apprentissage -------------------------------------------------
+  features:
+    cmd: python -m src.features
+    deps:
+      - src/features.py
+      - src/models/encoders/image.py
+      - src/data/transforms.py
+      - data/processed/dataset.parquet
+    params:
+      - configs/params.yaml:
+          - features
+          - seed
+    outs:
+      - data/features
+
+  train:
+    foreach: [image_only, tabular_only, late, concat, film_gate]
+    do:
+      cmd: python -m src.train --exp ${item}
+      deps:
+        - src/train.py
+        - src/models
+        - src/data
+        - data/features
+        - data/processed/dataset.parquet
+      params:
+        - configs/params.yaml:
+            - model
+            - train
+            - experiments.${item}
+      outs:
+        - models/${item}
+      metrics:
+        - reports/train/${item}.json:
+            cache: false
+
+  evaluate:
+    foreach: [image_only, tabular_only, late, concat, film_gate]
+    do:
+      cmd: python -m src.evaluate --exp ${item}
+      deps:
+        - src/evaluate.py
+        - models/${item}
+        - data/features
+        - data/processed/dataset.parquet
+      outs:
+        - data/predictions/${item}.npz
+      metrics:
+        - reports/eval/${item}.json:
+            cache: false
+      plots:
+        - reports/plots/${item}:
+            cache: false
+
+  compare:
+    cmd: python -m src.compare
+    deps:
+      - src/compare.py
+      - reports/eval/image_only.json
+      - reports/eval/tabular_only.json
+      - reports/eval/late.json
+      - reports/eval/concat.json
+      - reports/eval/film_gate.json
+      - data/predictions/image_only.npz
+      - data/predictions/tabular_only.npz
+      - data/predictions/late.npz
+      - data/predictions/concat.npz
+      - data/predictions/film_gate.npz
+    metrics:
+      - reports/metrics.json:
+          cache: false
+      - reports/comparison.json:
+          cache: false
+    outs:
+      - reports/results.md:
+          cache: false
+    plots:
+      - reports/plots/comparison:
+          cache: false

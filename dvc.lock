@@ -450,3 +450,667 @@ stages:
       hash: md5
       md5: f11fd1410793d984766d3a7c47ab5578
       size: 699
+  features:
+    cmd: python -m src.features
+    deps:
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: src/data/transforms.py
+      hash: md5
+      md5: 402d9ae185eb6f866e499fc56c4ce034
+      size: 3254
+    - path: src/features.py
+      hash: md5
+      md5: ef2bfeaa1aef71625565b32d7b40fed8
+      size: 4698
+    - path: src/models/encoders/image.py
+      hash: md5
+      md5: 0607a012bbe65f486cf2723017da7901
+      size: 2935
+    params:
+      configs/params.yaml:
+        features:
+          encoder: densenet121
+          pretrained: true
+          image_size: 224
+          batch_size: 128
+          num_workers: 8
+          augmented_views: 1
+        seed: 42
+    outs:
+    - path: data/features
+      hash: md5
+      md5: eea4f53469cfb76af6a4e6bbb5118164.dir
+      size: 459252690
+      nfiles: 4
+  train@image_only:
+    cmd: python -m src.train --exp image_only
+    deps:
+    - path: data/features
+      hash: md5
+      md5: eea4f53469cfb76af6a4e6bbb5118164.dir
+      size: 459252690
+      nfiles: 4
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: src/data
+      hash: md5
+      md5: ad34e0c3f450821434d83050fa3514ea.dir
+      size: 10646
+      nfiles: 3
+    - path: src/models
+      hash: md5
+      md5: c5272c29d92ffc284665ab95ce7ca1a1.dir
+      size: 13694
+      nfiles: 10
+    - path: src/train.py
+      hash: md5
+      md5: 677b6d452f679ab0656af8c30f898bfb
+      size: 15170
+    params:
+      configs/params.yaml:
+        experiments.image_only:
+          modalities:
+          - image
+          fusion: single_image
+        model:
+          modalities:
+          - image
+          - tabular
+          encoders:
+            image: densenet121_cached
+            tabular: mlp
+          freeze_encoders: true
+          fusion: film_gate
+          tab_dim: 64
+          dim: 256
+          dropout: 0.2
+          modality_dropout:
+            image: 0.0
+            tabular: 0.2
+          aux_image_head: true
+          aux_weight: 0.3
+        train:
+          seeds:
+          - 0
+          - 1
+          - 2
+          epochs: 40
+          batch_size: 512
+          lr: 0.001
+          lr_encoder: 0.0001
+          unfreeze_after:
+          weight_decay: 0.0001
+          scheduler: cosine
+          warmup_epochs: 1
+          grad_clip: 1.0
+          patience: 6
+          pos_weight: sqrt
+          amp: true
+          device: auto
+          num_workers: 0
+          deterministic: true
+    outs:
+    - path: models/image_only
+      hash: md5
+      md5: ad74f4a622b9b128cc0edc0d01d40c52.dir
+      size: 3242853
+      nfiles: 3
+    - path: reports/train/image_only.json
+      hash: md5
+      md5: fc985c5551486a74f91ddc1a2700fffa
+      size: 1479
+  train@tabular_only:
+    cmd: python -m src.train --exp tabular_only
+    deps:
+    - path: data/features
+      hash: md5
+      md5: eea4f53469cfb76af6a4e6bbb5118164.dir
+      size: 459252690
+      nfiles: 4
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: src/data
+      hash: md5
+      md5: ad34e0c3f450821434d83050fa3514ea.dir
+      size: 10646
+      nfiles: 3
+    - path: src/models
+      hash: md5
+      md5: c5272c29d92ffc284665ab95ce7ca1a1.dir
+      size: 13694
+      nfiles: 10
+    - path: src/train.py
+      hash: md5
+      md5: 677b6d452f679ab0656af8c30f898bfb
+      size: 15170
+    params:
+      configs/params.yaml:
+        experiments.tabular_only:
+          modalities:
+          - tabular
+          fusion: single_tabular
+        model:
+          modalities:
+          - image
+          - tabular
+          encoders:
+            image: densenet121_cached
+            tabular: mlp
+          freeze_encoders: true
+          fusion: film_gate
+          tab_dim: 64
+          dim: 256
+          dropout: 0.2
+          modality_dropout:
+            image: 0.0
+            tabular: 0.2
+          aux_image_head: true
+          aux_weight: 0.3
+        train:
+          seeds:
+          - 0
+          - 1
+          - 2
+          epochs: 40
+          batch_size: 512
+          lr: 0.001
+          lr_encoder: 0.0001
+          unfreeze_after:
+          weight_decay: 0.0001
+          scheduler: cosine
+          warmup_epochs: 1
+          grad_clip: 1.0
+          patience: 6
+          pos_weight: sqrt
+          amp: true
+          device: auto
+          num_workers: 0
+          deterministic: true
+    outs:
+    - path: models/tabular_only
+      hash: md5
+      md5: 151e4eb065f463e29f4a017741af7db9.dir
+      size: 315585
+      nfiles: 3
+    - path: reports/train/tabular_only.json
+      hash: md5
+      md5: 4e8bdfd1d02faf029daa4d85dcbcf2b6
+      size: 1490
+  train@late:
+    cmd: python -m src.train --exp late
+    deps:
+    - path: data/features
+      hash: md5
+      md5: eea4f53469cfb76af6a4e6bbb5118164.dir
+      size: 459252690
+      nfiles: 4
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: src/data
+      hash: md5
+      md5: ad34e0c3f450821434d83050fa3514ea.dir
+      size: 10646
+      nfiles: 3
+    - path: src/models
+      hash: md5
+      md5: c5272c29d92ffc284665ab95ce7ca1a1.dir
+      size: 13694
+      nfiles: 10
+    - path: src/train.py
+      hash: md5
+      md5: 677b6d452f679ab0656af8c30f898bfb
+      size: 15170
+    params:
+      configs/params.yaml:
+        experiments.late:
+          fusion: late
+        model:
+          modalities:
+          - image
+          - tabular
+          encoders:
+            image: densenet121_cached
+            tabular: mlp
+          freeze_encoders: true
+          fusion: film_gate
+          tab_dim: 64
+          dim: 256
+          dropout: 0.2
+          modality_dropout:
+            image: 0.0
+            tabular: 0.2
+          aux_image_head: true
+          aux_weight: 0.3
+        train:
+          seeds:
+          - 0
+          - 1
+          - 2
+          epochs: 40
+          batch_size: 512
+          lr: 0.001
+          lr_encoder: 0.0001
+          unfreeze_after:
+          weight_decay: 0.0001
+          scheduler: cosine
+          warmup_epochs: 1
+          grad_clip: 1.0
+          patience: 6
+          pos_weight: sqrt
+          amp: true
+          device: auto
+          num_workers: 0
+          deterministic: true
+    outs:
+    - path: models/late
+      hash: md5
+      md5: 8fa7d94853a260bdb69649f88c15ff6b.dir
+      size: 3546069
+      nfiles: 3
+    - path: reports/train/late.json
+      hash: md5
+      md5: 7b6f64b08d5b0f2aefff8d7d374a318f
+      size: 1436
+  train@concat:
+    cmd: python -m src.train --exp concat
+    deps:
+    - path: data/features
+      hash: md5
+      md5: eea4f53469cfb76af6a4e6bbb5118164.dir
+      size: 459252690
+      nfiles: 4
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: src/data
+      hash: md5
+      md5: ad34e0c3f450821434d83050fa3514ea.dir
+      size: 10646
+      nfiles: 3
+    - path: src/models
+      hash: md5
+      md5: c5272c29d92ffc284665ab95ce7ca1a1.dir
+      size: 13694
+      nfiles: 10
+    - path: src/train.py
+      hash: md5
+      md5: 677b6d452f679ab0656af8c30f898bfb
+      size: 15170
+    params:
+      configs/params.yaml:
+        experiments.concat:
+          fusion: concat
+          aux_image_head: false
+        model:
+          modalities:
+          - image
+          - tabular
+          encoders:
+            image: densenet121_cached
+            tabular: mlp
+          freeze_encoders: true
+          fusion: film_gate
+          tab_dim: 64
+          dim: 256
+          dropout: 0.2
+          modality_dropout:
+            image: 0.0
+            tabular: 0.2
+          aux_image_head: true
+          aux_weight: 0.3
+        train:
+          seeds:
+          - 0
+          - 1
+          - 2
+          epochs: 40
+          batch_size: 512
+          lr: 0.001
+          lr_encoder: 0.0001
+          unfreeze_after:
+          weight_decay: 0.0001
+          scheduler: cosine
+          warmup_epochs: 1
+          grad_clip: 1.0
+          patience: 6
+          pos_weight: sqrt
+          amp: true
+          device: auto
+          num_workers: 0
+          deterministic: true
+    outs:
+    - path: models/concat
+      hash: md5
+      md5: d715fde1da6a1e9f88dae8c37dcb5d30.dir
+      size: 3496977
+      nfiles: 3
+    - path: reports/train/concat.json
+      hash: md5
+      md5: 7b144dbd27e06a624a1779e69db21d76
+      size: 1453
+  train@film_gate:
+    cmd: python -m src.train --exp film_gate
+    deps:
+    - path: data/features
+      hash: md5
+      md5: eea4f53469cfb76af6a4e6bbb5118164.dir
+      size: 459252690
+      nfiles: 4
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: src/data
+      hash: md5
+      md5: ad34e0c3f450821434d83050fa3514ea.dir
+      size: 10646
+      nfiles: 3
+    - path: src/models
+      hash: md5
+      md5: c5272c29d92ffc284665ab95ce7ca1a1.dir
+      size: 13694
+      nfiles: 10
+    - path: src/train.py
+      hash: md5
+      md5: 677b6d452f679ab0656af8c30f898bfb
+      size: 15170
+    params:
+      configs/params.yaml:
+        experiments.film_gate: {}
+        model:
+          modalities:
+          - image
+          - tabular
+          encoders:
+            image: densenet121_cached
+            tabular: mlp
+          freeze_encoders: true
+          fusion: film_gate
+          tab_dim: 64
+          dim: 256
+          dropout: 0.2
+          modality_dropout:
+            image: 0.0
+            tabular: 0.2
+          aux_image_head: true
+          aux_weight: 0.3
+        train:
+          seeds:
+          - 0
+          - 1
+          - 2
+          epochs: 40
+          batch_size: 512
+          lr: 0.001
+          lr_encoder: 0.0001
+          unfreeze_after:
+          weight_decay: 0.0001
+          scheduler: cosine
+          warmup_epochs: 1
+          grad_clip: 1.0
+          patience: 6
+          pos_weight: sqrt
+          amp: true
+          device: auto
+          num_workers: 0
+          deterministic: true
+    outs:
+    - path: models/film_gate
+      hash: md5
+      md5: 79df6ef3c410caf7279ecdbef5c43742.dir
+      size: 8620953
+      nfiles: 3
+    - path: reports/train/film_gate.json
+      hash: md5
+      md5: 106a7ae456116ae2d5ebe1aa9c48a754
+      size: 1475
+  evaluate@image_only:
+    cmd: python -m src.evaluate --exp image_only
+    deps:
+    - path: data/features
+      hash: md5
+      md5: eea4f53469cfb76af6a4e6bbb5118164.dir
+      size: 459252690
+      nfiles: 4
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: models/image_only
+      hash: md5
+      md5: ad74f4a622b9b128cc0edc0d01d40c52.dir
+      size: 3242853
+      nfiles: 3
+    - path: src/evaluate.py
+      hash: md5
+      md5: 48432e265e0a625dd5cc00e44907f4c1
+      size: 9177
+    outs:
+    - path: data/predictions/image_only.npz
+      hash: md5
+      md5: c5d434c434c4f9b731d5460f4f998640
+      size: 2826253
+    - path: reports/eval/image_only.json
+      hash: md5
+      md5: 26c0480f0232d58760e7b0ed11263b74
+      size: 3482
+    - path: reports/plots/image_only
+      hash: md5
+      md5: 4e54e1e124dd1aee5b4ce47e85c4d307.dir
+      size: 164163
+      nfiles: 3
+  evaluate@tabular_only:
+    cmd: python -m src.evaluate --exp tabular_only
+    deps:
+    - path: data/features
+      hash: md5
+      md5: eea4f53469cfb76af6a4e6bbb5118164.dir
+      size: 459252690
+      nfiles: 4
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: models/tabular_only
+      hash: md5
+      md5: 151e4eb065f463e29f4a017741af7db9.dir
+      size: 315585
+      nfiles: 3
+    - path: src/evaluate.py
+      hash: md5
+      md5: 48432e265e0a625dd5cc00e44907f4c1
+      size: 9177
+    outs:
+    - path: data/predictions/tabular_only.npz
+      hash: md5
+      md5: c0688391c2831e6d467b24eedf005df5
+      size: 2341926
+    - path: reports/eval/tabular_only.json
+      hash: md5
+      md5: bac471ed6704fb019059db93b213bbb6
+      size: 3475
+    - path: reports/plots/tabular_only
+      hash: md5
+      md5: dbe1b47cb67f5c1686d868337556d97b.dir
+      size: 158263
+      nfiles: 3
+  evaluate@late:
+    cmd: python -m src.evaluate --exp late
+    deps:
+    - path: data/features
+      hash: md5
+      md5: eea4f53469cfb76af6a4e6bbb5118164.dir
+      size: 459252690
+      nfiles: 4
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: models/late
+      hash: md5
+      md5: 8fa7d94853a260bdb69649f88c15ff6b.dir
+      size: 3546069
+      nfiles: 3
+    - path: src/evaluate.py
+      hash: md5
+      md5: 48432e265e0a625dd5cc00e44907f4c1
+      size: 9177
+    outs:
+    - path: data/predictions/late.npz
+      hash: md5
+      md5: 3bc1386aa61c91970747926dc5ab0c6b
+      size: 3053869
+    - path: reports/eval/late.json
+      hash: md5
+      md5: 0a08f248218c8d26eb319d0e8ae1a4ac
+      size: 4012
+    - path: reports/plots/late
+      hash: md5
+      md5: 2ba7942a709bcc6a2ce601d4e450ea50.dir
+      size: 150002
+      nfiles: 3
+  evaluate@concat:
+    cmd: python -m src.evaluate --exp concat
+    deps:
+    - path: data/features
+      hash: md5
+      md5: eea4f53469cfb76af6a4e6bbb5118164.dir
+      size: 459252690
+      nfiles: 4
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: models/concat
+      hash: md5
+      md5: d715fde1da6a1e9f88dae8c37dcb5d30.dir
+      size: 3496977
+      nfiles: 3
+    - path: src/evaluate.py
+      hash: md5
+      md5: 48432e265e0a625dd5cc00e44907f4c1
+      size: 9177
+    outs:
+    - path: data/predictions/concat.npz
+      hash: md5
+      md5: cfad7c7dd7bc7819a8352e8789219bb1
+      size: 2845426
+    - path: reports/eval/concat.json
+      hash: md5
+      md5: 53d891de7f6c7e46a9f674d7e1507dd6
+      size: 4016
+    - path: reports/plots/concat
+      hash: md5
+      md5: 3b4b9f5e46b14f7e4491d1ae7a1472f9.dir
+      size: 160307
+      nfiles: 3
+  evaluate@film_gate:
+    cmd: python -m src.evaluate --exp film_gate
+    deps:
+    - path: data/features
+      hash: md5
+      md5: eea4f53469cfb76af6a4e6bbb5118164.dir
+      size: 459252690
+      nfiles: 4
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: models/film_gate
+      hash: md5
+      md5: 79df6ef3c410caf7279ecdbef5c43742.dir
+      size: 8620953
+      nfiles: 3
+    - path: src/evaluate.py
+      hash: md5
+      md5: 48432e265e0a625dd5cc00e44907f4c1
+      size: 9177
+    outs:
+    - path: data/predictions/film_gate.npz
+      hash: md5
+      md5: 8436f9e460c71c17ce771d343d1267f8
+      size: 2834182
+    - path: reports/eval/film_gate.json
+      hash: md5
+      md5: 260f38f39d2643cd2a8b0b782c640a9f
+      size: 4258
+    - path: reports/plots/film_gate
+      hash: md5
+      md5: 949ee662c614b9b5f5b10f2b29dc118c.dir
+      size: 172051
+      nfiles: 3
+  compare:
+    cmd: python -m src.compare
+    deps:
+    - path: data/predictions/concat.npz
+      hash: md5
+      md5: cfad7c7dd7bc7819a8352e8789219bb1
+      size: 2845426
+    - path: data/predictions/film_gate.npz
+      hash: md5
+      md5: 8436f9e460c71c17ce771d343d1267f8
+      size: 2834182
+    - path: data/predictions/image_only.npz
+      hash: md5
+      md5: c5d434c434c4f9b731d5460f4f998640
+      size: 2826253
+    - path: data/predictions/late.npz
+      hash: md5
+      md5: 3bc1386aa61c91970747926dc5ab0c6b
+      size: 3053869
+    - path: data/predictions/tabular_only.npz
+      hash: md5
+      md5: c0688391c2831e6d467b24eedf005df5
+      size: 2341926
+    - path: reports/eval/concat.json
+      hash: md5
+      md5: 53d891de7f6c7e46a9f674d7e1507dd6
+      size: 4016
+    - path: reports/eval/film_gate.json
+      hash: md5
+      md5: 260f38f39d2643cd2a8b0b782c640a9f
+      size: 4258
+    - path: reports/eval/image_only.json
+      hash: md5
+      md5: 26c0480f0232d58760e7b0ed11263b74
+      size: 3482
+    - path: reports/eval/late.json
+      hash: md5
+      md5: 0a08f248218c8d26eb319d0e8ae1a4ac
+      size: 4012
+    - path: reports/eval/tabular_only.json
+      hash: md5
+      md5: bac471ed6704fb019059db93b213bbb6
+      size: 3475
+    - path: src/compare.py
+      hash: md5
+      md5: e5b58e934b1611e6bdb6ec7746249422
+      size: 7715
+    outs:
+    - path: reports/comparison.json
+      hash: md5
+      md5: 63f397d46bb95748e51f936d8211fe40
+      size: 872
+    - path: reports/metrics.json
+      hash: md5
+      md5: 0e9128739d495a008c1dd2a53291fcf1
+      size: 691
+    - path: reports/plots/comparison
+      hash: md5
+      md5: 6aee3d6b4a306f582428c5a855afb3bf.dir
+      size: 110961
+      nfiles: 2
+    - path: reports/results.md
+      hash: md5
+      md5: 8e925bc2e32864e567708c9c8f74925e
+      size: 1382

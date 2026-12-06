@@ -1,0 +1,32 @@
+{
+  "image_only": {
+    "test_auc_mean": 0.7362,
+    "test_auc_std": 0.0009,
+    "test_ap_mean": 0.1811,
+    "test_ap_std": 0.0005
+  },
+  "tabular_only": {
+    "test_auc_mean": 0.6372,
+    "test_auc_std": 0.0019,
+    "test_ap_mean": 0.1093,
+    "test_ap_std": 0.0006
+  },
+  "late": {
+    "test_auc_mean": 0.7368,
+    "test_auc_std": 0.0017,
+    "test_ap_mean": 0.1813,
+    "test_ap_std": 0.0029
+  },
+  "concat": {
+    "test_auc_mean": 0.7392,
+    "test_auc_std": 0.002,
+    "test_ap_mean": 0.184,
+    "test_ap_std": 0.0011
+  },
+  "film_gate": {
+    "test_auc_mean": 0.7352,
+    "test_auc_std": 0.0035,
+    "test_ap_mean": 0.179,
+    "test_ap_std": 0.0007
+  }
+}

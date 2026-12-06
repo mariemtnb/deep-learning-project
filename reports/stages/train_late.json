@@ -1,0 +1,25 @@
+{
+  "stage": "train_late",
+  "started_at": "2026-12-06T23:55:32",
+  "git_commit": "f2700a2",
+  "config": "configs/params.yaml",
+  "inputs": {
+    "data/processed/dataset.parquet": "d58e942c28f13a44325bc81d4c53f046"
+  },
+  "outputs": {
+    "reports/train/late.json": "7b6f64b08d5b0f2aefff8d7d374a318f",
+    "models/late/seed0.pt": "72f3d7f3c999fc2832146d9144d383cc",
+    "models/late/seed1.pt": "c90342e94cffc993b8caf211a96c31f4",
+    "models/late/seed2.pt": "1f594c10079808044d848472d03153b8"
+  },
+  "stats": {
+    "seeds": 3,
+    "best_val_auc": [
+      0.7769,
+      0.7782,
+      0.7767
+    ]
+  },
+  "status": "ok",
+  "duration_s": 49.0
+}

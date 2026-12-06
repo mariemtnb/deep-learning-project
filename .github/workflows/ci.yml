@@ -19,7 +19,8 @@ jobs:
       - name: Installation
         run: |
           pip install -r requirements.txt
-          pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
+          pip install torch==2.14.1 torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install mlflow==3.12.0 matplotlib==3.10.9 psutil==7.2.2
 
       - name: Lint
         run: ruff check .
@@ -30,7 +31,16 @@ jobs:
       - name: Pipeline sur l'échantillon (data/sample)
         run: python -m src.cli all --config configs/sample.yaml
 
-      - name: Tests unitaires, tests de données, prototype de fusion
+      - name: Entraînement de fumée (1 époque, CPU, échantillon) pour les 5 modèles
+        run: |
+          python -m src.features --config configs/sample.yaml
+          for exp in image_only tabular_only late concat film_gate; do
+            python -m src.train --config configs/sample.yaml --exp $exp
+            python -m src.evaluate --config configs/sample.yaml --exp $exp
+          done
+          python -m src.compare --config configs/sample.yaml --n-boot 20
+
+      - name: Tests (données, chargement, modèles, reproductibilité)
         run: pytest -v
 
       - name: Échec contrôlé (le pipeline doit s'arrêter)
@@ -45,3 +55,4 @@ jobs:
             build/sample/reports
             build/sample/outputs
             build/sample/logs
+            build/sample/reports/results.md

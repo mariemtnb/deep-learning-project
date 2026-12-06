@@ -1,0 +1,17 @@
+{
+  "stage": "evaluate_film_gate",
+  "started_at": "2026-12-06T23:58:52",
+  "git_commit": "f2700a2",
+  "config": "configs/params.yaml",
+  "inputs": {},
+  "outputs": {
+    "reports/eval/film_gate.json": "260f38f39d2643cd2a8b0b782c640a9f",
+    "data/predictions/film_gate.npz": "8436f9e460c71c17ce771d343d1267f8"
+  },
+  "stats": {
+    "test_auc": 0.7352,
+    "test_auc_std": 0.0035
+  },
+  "status": "ok",
+  "duration_s": 5.77
+}

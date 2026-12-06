@@ -1,0 +1,25 @@
+{
+  "stage": "train_film_gate",
+  "started_at": "2026-12-06T23:57:12",
+  "git_commit": "f2700a2",
+  "config": "configs/params.yaml",
+  "inputs": {
+    "data/processed/dataset.parquet": "d58e942c28f13a44325bc81d4c53f046"
+  },
+  "outputs": {
+    "reports/train/film_gate.json": "106a7ae456116ae2d5ebe1aa9c48a754",
+    "models/film_gate/seed0.pt": "91921440f16bad73027905370b190392",
+    "models/film_gate/seed1.pt": "deae425254e90b5dfc76387b9d08a971",
+    "models/film_gate/seed2.pt": "18667a8c4e72051ac23a2b78e5314b92"
+  },
+  "stats": {
+    "seeds": 3,
+    "best_val_auc": [
+      0.7788,
+      0.7789,
+      0.7791
+    ]
+  },
+  "status": "ok",
+  "duration_s": 55.27
+}

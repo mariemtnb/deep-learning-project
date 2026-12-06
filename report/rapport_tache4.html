@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tâche 4 – Implémentation et entraînement des modèles multimodaux</title>
+<style>
+@page { size: A4; margin: 18mm 18mm 18mm 18mm;
+  @bottom-center { content: counter(page) " / " counter(pages); font: 9pt "Segoe UI", sans-serif; color: #777; } }
+@page :first { @bottom-center { content: none; } }
+* { box-sizing: border-box; }
+body { font: 10.1pt/1.45 "Cambria", "Georgia", serif; color: #1c1c1c; margin: 0; }
+h1, h2, h3, .cover, th, .fig-cap, pre, code { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+h1 { font-size: 15pt; margin: 16pt 0 7pt; color: #12324a; break-after: avoid; }
+h2 { font-size: 12pt; margin: 13pt 0 5pt; color: #12324a; break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 9pt 0 3pt; break-after: avoid; }
+p { margin: 0 0 6pt; text-align: justify; hyphens: auto; }
+ul, ol { margin: 0 0 7pt; padding-left: 18pt; } li { margin-bottom: 2pt; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 8.9pt; line-height: 1.35; }
+tr { break-inside: avoid; }
+th { background: #eaf0f5; text-align: left; font-weight: 600; font-size: 8.6pt; }
+th, td { border: 0.6pt solid #c9d3dc; padding: 3.5pt 5pt; vertical-align: top; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.hl td { background: #f6f9fc; font-weight: 600; }
+code { font-size: 8.8pt; background: #f2f4f6; padding: 0 2pt; border-radius: 2pt; }
+pre { font-size: 8.3pt; line-height: 1.38; background: #f6f7f9; border: 0.6pt solid #dde2e7; padding: 7pt 9pt; white-space: pre-wrap; break-inside: avoid; margin: 4pt 0 9pt; }
+.fig { margin: 8pt 0 10pt; break-inside: avoid; text-align: center; }
+.fig img { max-width: 100%; }
+.fig-cap { font-size: 8.6pt; color: #555; margin-top: 3pt; }
+.eq { font-family: "Cambria Math", "Cambria", serif; font-size: 10.4pt; margin: 4pt 0 7pt 18pt; line-height: 1.7; }
+.box { border-left: 3pt solid #2f6f95; background: #f3f7fa; padding: 6pt 9pt; margin: 6pt 0 9pt; break-inside: avoid; }
+.cover { height: 250mm; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .top { font-size: 10pt; color: #555; }
+.cover .t { display: block; font-size: 25pt; line-height: 1.2; color: #12324a; font-weight: 600; margin: 70mm 0 6mm; }
+.cover .sub { font-size: 13pt; color: #2f6f95; margin-bottom: 18mm; }
+.cover table { width: auto; font-size: 10pt; } .cover td { border: 0; padding: 2pt 14pt 2pt 0; }
+.toc { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; } .toc div { margin: 1.5pt 0; }
+ol.ref { font-size: 9pt; padding-left: 20pt; } ol.ref li { margin-bottom: 3pt; text-align: left; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="top">Université SESAME · Module Deep Learning · Projet en équipe · A.U. 2026-2027</div>
+  <div>
+    <span class="t">Diagnostic assisté sur radiographie thoracique</span>
+    <div class="sub">Tâche 4 : implémentation et entraînement<br>des modèles multimodaux</div>
+    <table>
+      <tr><td><b>Équipe</b></td><td>{{AUTEURS}}</td></tr>
+      <tr><td><b>Encadrante</b></td><td>Aroua Hedhili</td></tr>
+      <tr><td><b>Dépôt</b></td><td>{{DEPOT}} (tag <code>task4</code>)</td></tr>
+      <tr><td><b>Date</b></td><td>Décembre 2026</td></tr>
+    </table>
+  </div>
+  <div class="toc">
+    <div><b>Sommaire</b></div>
+    <div>1. Objectifs et rappel</div>
+    <div>2. Chargement des données pour l'apprentissage</div>
+    <div>3. Modèles de référence</div>
+    <div>4. Implémentation de la fusion retenue et écarts avec la Tâche 3</div>
+    <div>5. Protocole d'entraînement, pipeline et suivi d'expériences</div>
+    <div>6. Résultats</div>
+    <div>7. Analyse et pistes pour la Tâche 5</div>
+    <div>Références</div>
+  </div>
+</section>
+
+<h1 style="break-before: page; margin-top: 0">1. Objectifs et rappel</h1>
+<p>En Tâche 3 nous avons construit un pipeline DataOps qui produit, à partir de NIH ChestX-ray14,
+une table de 112&nbsp;120 radiographies appariées à quatre variables cliniques (âge, sexe, vue AP/PA,
+numéro de suivi), découpée par patient en train (77&nbsp;724), validation (8&nbsp;800) et test officiel
+(25&nbsp;596). Nous avions retenu une fusion intermédiaire : la clinique module les canaux visuels par
+FiLM, puis une porte apprise dose son apport direct.</p>
+<p>Cette tâche passe à l'implémentation. Nous avons entraîné cinq modèles sur exactement les mêmes
+données et le même protocole : deux modèles unimodaux, deux fusions simples (tardive et
+concaténation) et la fusion retenue, chacun avec trois graines. Une seule commande,
+<code>dvc repro compare</code>, enchaîne le calcul des représentations, les quinze entraînements,
+l'évaluation et le tableau comparatif, et chaque entraînement est enregistré dans MLflow.</p>
+<div class="box"><b>Résultat principal.</b> Sur le test, la meilleure fusion (concaténation) atteint une AUC
+macro de 0,7392 contre 0,7362 pour l'image seule. L'écart est faible mais net : +0,0030, IC 95&nbsp;%
+[+0,0012&nbsp;; +0,0047] par bootstrap sur les patients. La fusion retenue (FiLM + porte) n'apporte
+<i>pas</i> de gain : 0,7352, soit −0,0045 par rapport à la concaténation, écart lui aussi
+significatif. Avec un encodeur image figé, l'image porte presque toute l'information et la
+modulation FiLM n'a rien de plus à moduler que ce qu'une concaténation exploite déjà. La section 7
+explique pourquoi et ce que nous en tirons pour la Tâche 5.</div>
+
+<h1>2. Chargement des données pour l'apprentissage</h1>
+
+<h2>2.1 Dataset multimodal</h2>
+<p>La classe <code>MultimodalDataset</code> (<code>src/data/dataset.py</code>) lit
+<code>data/processed/dataset.parquet</code> produit par le pipeline et garde les lignes dont la colonne
+<code>split</code> vaut l'ensemble demandé. Il n'y a aucun découpage dans le code d'entraînement : le test
+<code>test_dataset_reads_pipeline_split_only</code> vérifie que les trois ensembles redonnent exactement la
+table, chacun avec son étiquette. Chaque échantillon est un dictionnaire :</p>
+<pre>{"inputs": {"image": Tensor(3,224,224) ou Tensor(1024) ou None,
+            "tabular": Tensor(4) ou None},
+ "mask":   {"image": bool, "tabular": bool},       # présence par modalité
+ "y":      Tensor(14),                               # multi-label
+ "index":  int}</pre>
+<p>L'image a deux sources possibles, choisies par la configuration (<code>model.encoders.image</code>) :
+<code>densenet121</code> lit le PNG, le passe en niveaux de gris, le réduit à 224×224 et le normalise
+(ImageNet, gris répliqué sur trois canaux) ; <code>densenet121_cached</code> lit le vecteur 1024 déjà
+calculé par l'étape <code>features</code> (section 2.4). La clinique utilise exactement l'encodage de la
+Tâche 3 (âge centré-réduit, sexe, AP, log(1&nbsp;+&nbsp;suivi)), écrit une seule fois dans
+<code>src/data/transforms.py</code>. Le masque vient des colonnes <code>has_image</code> et
+<code>has_tabular</code> du pipeline : le Dataset ne recalcule rien.</p>
+
+<h2>2.2 Fonction collate</h2>
+<p><code>multimodal_collate</code> empile chaque modalité séparément. Une modalité absente pour un échantillon
+est remplacée par un tenseur nul de même forme et son masque passe à <code>False</code> ; si elle manque
+pour tout le batch, elle vaut <code>None</code>. Nos images ont toutes la même taille après
+redimensionnement, mais la fonction complète quand même par des zéros jusqu'à la plus grande taille du
+batch : elle servira telle quelle si nous ajoutons une modalité séquentielle (compte rendu textuel, par
+exemple). Un test le vérifie avec deux images de tailles différentes et une clinique absente. En mode
+« cached », le Dataset implémente <code>__getitems__</code> et assemble le batch entier en une
+opération vectorisée : 150 lots de 512 par époque au lieu de 78&nbsp;000 appels Python.</p>
+
+<h2>2.3 Augmentations</h2>
+<table>
+  <tr><th>Modalité</th><th>Augmentation (entraînement seulement)</th><th>Ce que nous évitons, et pourquoi</th></tr>
+  <tr><td>Image</td><td>Rotation ±7°, translation ±5&nbsp;%, zoom 0,95 à 1,05, luminosité et contraste ±10&nbsp;%</td><td>Pas de retournement horizontal : il mettrait le cœur à droite et rendrait faux les cas annotés par boîte. Pas de recadrage fort : un épanchement ou un pneumothorax est souvent en périphérie et sortirait du champ, le label deviendrait faux.</td></tr>
+  <tr><td>Clinique</td><td>Bruit gaussien sur l'âge (σ = 1 an)</td><td>On ne modifie jamais le sexe, la vue ni le suivi : ce sont des faits liés au cliché. Un cliché AP présenté comme PA rendrait la paire image/clinique incohérente.</td></tr>
+</table>
+<p>Les augmentations dépendent d'un générateur initialisé par (graine, époque, indice), donc elles sont
+reproductibles. Le test <code>test_augmentations_train_only_and_coherent</code> vérifie qu'en validation
+deux lectures sont identiques, et qu'en entraînement l'image change d'une époque à l'autre alors que les
+labels, le sexe, la vue et le suivi restent identiques et que l'âge ne bouge que de quelques mois.</p>
+
+<h2>2.4 Mise en cache des représentations</h2>
+<p>L'encodeur image est figé pour cette tâche (section 4.2). Recalculer DenseNet-121 sur 1024×1024 à chaque
+époque n'aurait donc aucun intérêt. La nouvelle étape DVC <code>features</code> lit les 112&nbsp;120 images,
+calcule une fois la moyenne spatiale de la dernière carte (vecteur 1024) et la stocke en float16 dans
+<code>data/features/</code>, versionné par DVC (2 × 230 Mo). Elle calcule aussi une vue augmentée de
+chaque image d'entraînement ; à chaque époque, chaque échantillon prend au hasard la vue propre ou la
+vue augmentée. Sur la RTX 4070 l'étape prend 9 minutes (330 images/s, limitée par le décodage des
+PNG) ; ensuite, une époque d'entraînement dure environ une seconde. Un fichier
+<code>manifest.json</code> garde l'empreinte de l'ordre des lignes, ce qui permet de vérifier
+l'alignement avec <code>dataset.parquet</code>.</p>
+
+<h1>3. Modèles de référence</h1>
+<p>Tous les modèles partagent les mêmes briques (<code>src/models/</code>) : l'encodeur image DenseNet-121
+ImageNet figé (vecteur 1024, standardisé avec la moyenne et l'écart-type du train), l'encodeur clinique
+MLP 4&nbsp;→&nbsp;64&nbsp;→&nbsp;64 (ReLU), et une tête Dropout(0,2)&nbsp;+&nbsp;Linéaire vers 14 logits. Seul
+le module de fusion change.</p>
+<table>
+  <tr><th>Modèle</th><th>Module</th><th>Représentation</th><th class="n">Param. entraînés</th></tr>
+  <tr><td>Unimodal image</td><td><code>single_image</code></td><td><i>z</i> = ReLU(<i>W</i>·<i>v</i>), <i>v</i> ∈ ℝ<sup>1024</sup></td><td class="n">267 022</td></tr>
+  <tr><td>Unimodal clinique</td><td><code>single_tabular</code></td><td><i>z</i> = ReLU(<i>W</i>·<i>t</i>), <i>t</i> ∈ ℝ<sup>64</sup></td><td class="n">24 782</td></tr>
+  <tr><td>Fusion tardive</td><td><code>late</code></td><td>une branche complète par modalité, chacune avec sa perte ; <i>p</i> = moyenne des probabilités des modalités présentes</td><td class="n">291 804</td></tr>
+  <tr><td>Fusion simple</td><td><code>concat</code></td><td><i>z</i> = ReLU(<i>W</i>[<i>v</i>&nbsp;;&nbsp;<i>t</i>])</td><td class="n">287 950</td></tr>
+  <tr><td>Fusion retenue</td><td><code>film_gate</code></td><td>FiLM + porte + tête auxiliaire (section 4)</td><td class="n">714 460</td></tr>
+</table>
+<p>Le modèle clinique de la Tâche 3 était une régression logistique (AUC de validation 0,66). Nous
+l'avons remplacé par un MLP qui utilise le même encodeur clinique que les fusions, pour que la seule
+différence entre modèles soit la fusion. Il obtient 0,673 en validation, ce qui confirme la mesure de la
+Tâche 3. La fusion tardive est entraînée comme deux modèles unimodaux indépendants (une perte par
+branche), dans le même passage par commodité. Elle sert de référence « sans interaction ».</p>
+
+<h1>4. Implémentation de la fusion retenue et écarts avec la Tâche 3</h1>
+
+<h2>4.1 Architecture modulaire</h2>
+<pre>src/models/
+├── encoders/image.py      DenseNetEncoder (pixels → (B,1024,49)), CachedImageEncoder (→ (B,1024,1))
+├── encoders/tabular.py    TabularMLP
+├── fusion/                single.py, late.py, concat.py, film_gate.py  (même interface)
+└── multimodal.py          MultimodalModel : encodeurs + jetons d'absence + fusion + tête(s)</pre>
+<p>Les encodeurs image renvoient tous des « jetons » de forme (B, C, N) : N&nbsp;=&nbsp;49 positions
+pour DenseNet sur une image 224, N&nbsp;=&nbsp;1 pour le vecteur en cache. Les modules de fusion
+travaillent sur cette forme et fonctionnent donc dans les deux modes. Une expérience se décrit dans
+<code>configs/params.yaml</code> par quelques modifications de la section <code>model</code> :</p>
+<pre>model:      {modalities: [image, tabular], encoders: {image: densenet121_cached, tabular: mlp},
+             fusion: film_gate, tab_dim: 64, dim: 256, dropout: 0.2,
+             modality_dropout: {image: 0.0, tabular: 0.2}, aux_image_head: true, aux_weight: 0.3}
+experiments: {image_only: {modalities: [image], fusion: single_image},
+              tabular_only: {modalities: [tabular], fusion: single_tabular},
+              late: {fusion: late}, concat: {fusion: concat, aux_image_head: false}, film_gate: {}}</pre>
+<p>Passer à l'entraînement de bout en bout ne demande que <code>encoders.image: densenet121</code> ; le
+code d'entraînement ne change pas (le test <code>test_forward_end_to_end_from_pixels</code> le vérifie).</p>
+
+<h2>4.2 Fidélité à la Tâche 3 et écarts</h2>
+<p>Le module <code>film_gate.py</code> reprend les équations de la Tâche 3 sans modification :</p>
+<div class="eq">
+[γ&nbsp;;&nbsp;β] = <i>W</i><sub>f</sub><i>t</i> + <i>b</i><sub>f</sub> (initialisés à 0), &nbsp;
+<i>F</i>′ = (1+γ)&nbsp;⊙&nbsp;<i>F</i> + β, &nbsp; <i>v</i> = moyenne<sub>N</sub>(<i>F</i>′)<br>
+<i>g</i> = σ(<i>W</i><sub>g</sub>[<i>v</i>&nbsp;;&nbsp;<i>t</i>]), &nbsp; <i>z</i> = <i>P</i><sub>v</sub><i>v</i> + <i>g</i>&nbsp;⊙&nbsp;<i>P</i><sub>t</sub><i>t</i>, &nbsp;
+ŷ = <i>W</i><sub>h</sub><i>z</i>, &nbsp; ŷ<sub>img</sub> = <i>W</i><sub>a</sub>&nbsp;moyenne<sub>N</sub>(<i>F</i>)<br>
+𝓛 = BCE<sub><i>w</i></sub>(ŷ, <i>y</i>) + 0,3 · BCE<sub><i>w</i></sub>(ŷ<sub>img</sub>, <i>y</i>), &nbsp;
+<i>w</i><sub>k</sub> = √((<i>N</i> − <i>P</i><sub>k</sub>)/<i>P</i><sub>k</sub>)
+</div>
+<table>
+  <tr><th style="width:24%">Point</th><th style="width:30%">Tâche 3</th><th>Tâche 4 et justification</th></tr>
+  <tr><td>Encodeur image</td><td>DenseNet-121 affiné (lr 10× plus faible)</td><td><b>Figé</b>. La Tâche 3 prévoyait déjà de commencer ainsi (cache des cartes). Le dégel est implémenté (<code>train.unfreeze_after</code>, <code>train.lr_encoder</code>, deux groupes de paramètres AdamW) mais pas encore utilisé : c'est la première piste de la Tâche 5.</td></tr>
+  <tr><td>FiLM sur la carte 7×7</td><td>Modulation puis moyenne spatiale</td><td>FiLM appliqué au vecteur moyenné. <b>Ce n'est pas une approximation</b> : la modulation est affine canal par canal et la moyenne est linéaire, donc moyenne((1+γ)<i>F</i>+β) = (1+γ)·moyenne(<i>F</i>)+β. Le résultat est identique et le cache 49 fois plus petit (230 Mo au lieu de 11 Go).</td></tr>
+  <tr><td>Normalisation des caractéristiques</td><td>Non prévue</td><td>Ajoutée : standardisation par canal avec les statistiques du train (tampons fixes). Sans elle, les canaux quasi constants explosaient en précision mixte (pertes NaN sur l'échantillon CI).</td></tr>
+  <tr><td>Augmentation image</td><td>À la volée</td><td>Une vue augmentée mise en cache par image de train, tirée une fois sur deux. C'est moins de diversité qu'à la volée ; nous l'acceptons tant que l'encodeur est figé.</td></tr>
+  <tr><td>Jeton « image absente »</td><td>Image absente refusée</td><td>Ajouté pour pouvoir mesurer la dépendance à la clinique en masquant l'image au test. Jamais utilisé à l'entraînement (pas d'abandon d'image).</td></tr>
+  <tr><td>Fusion tardive</td><td>Moyenne pondérée puis stacking</td><td>Moyenne simple des probabilités ; le stacking est reporté en Tâche 5.</td></tr>
+  <tr><td>Bootstrap</td><td>1000 tirages</td><td>500 tirages par comparaison, pour garder l'étape <code>compare</code> sous 3 minutes ; à augmenter pour le rapport final.</td></tr>
+</table>
+
+<h2>4.3 Points techniques</h2>
+<p><b>Modalités manquantes.</b> Chaque modalité a un jeton d'absence appris (ℝ<sup>1024</sup> pour
+l'image, ℝ<sup>64</sup> pour la clinique) qui remplace sa représentation quand le masque vaut 0. Les
+données réelles n'ont aucune absence (100&nbsp;% d'échantillons complets, contrôlé par le pipeline). Nous
+entraînons donc avec un abandon aléatoire de la clinique (p&nbsp;=&nbsp;0,2, ModDrop [4]) pour que le jeton
+apprenne quelque chose et que le modèle reste utilisable si la vue ou l'âge manquent.<br>
+<b>Déséquilibre entre modalités.</b> Nous l'avons mesuré par la norme du gradient de l'encodeur clinique,
+journalisée à chaque époque. Dans la concaténation, elle vaut 0,008 pour une norme totale de 0,19 :
+la clinique reçoit environ 4&nbsp;% du signal d'apprentissage, l'image domine. Dans le modèle FiLM, le
+chemin de modulation porte cette part à environ 20&nbsp;% (0,05 sur 0,23), et la porte se stabilise vers 0,44.
+La tête auxiliaire image seule (λ&nbsp;=&nbsp;0,3) protège la branche image du raccourci clinique, comme le
+recommandent Wang et al. [2].<br>
+<b>Déséquilibre des classes.</b> Poids positifs √((<i>N</i>−<i>P</i>)/<i>P</i>) calculés sur le train (de 2,3 pour
+Infiltration à 24,7 pour Hernia), et métriques insensibles au seuil (section 5.3).</p>
+
+<h2>4.4 Tests du modèle</h2>
+<p>24 nouveaux tests (<code>tests/test_models.py</code>), soit 37 au total, tous exécutés par la CI sur l'échantillon :</p>
+<ul>
+  <li><b>dimensions</b> : passe avant de chacun des cinq modèles sur un vrai batch du DataLoader (logits 8×14), plus un passage de bout en bout depuis les pixels (2×3×224×224 → 2×14) ;</li>
+  <li><b>modalité manquante</b> : pour les trois fusions et chacune des deux modalités, la passe avant fonctionne avec la modalité à <code>None</code>, et remplacer ses valeurs par du bruit ×50 ne change pas la sortie quand elle est masquée ;</li>
+  <li><b>sur-apprentissage d'un batch</b> : sur 16 exemples, 150 itérations Adam ramènent la perte sous 2&nbsp;% de sa valeur initiale pour quatre modèles ;</li>
+  <li><b>reproductibilité</b> : deux entraînements de deux époques avec la même graine sur CPU donnent les mêmes pertes et des poids identiques au bit près ;</li>
+  <li>chargement : découpage repris du pipeline, collate avec tailles variables et absence, augmentations, alignement du cache, et FiLM qui démarre bien à l'identité (γ&nbsp;=&nbsp;0).</li>
+</ul>
+
+<h1>5. Protocole d'entraînement, pipeline et suivi d'expériences</h1>
+
+<h2>5.1 Entraînement</h2>
+<pre>pour chaque expérience e et chaque graine s ∈ {0, 1, 2} :
+  fixer les graines (random, NumPy, torch, CUDA) ; algorithmes déterministes ; cuDNN déterministe
+  modèle ← MultimodalModel(config(e)) ; AdamW(lr 1e-3, décroissance 1e-4)
+  lr : 1 époque d'échauffement puis décroissance cosinus sur 40 époques au plus
+  pour chaque époque :
+    pour chaque lot de 512 : passe avant (précision mixte sur GPU), perte, rétropropagation,
+                             écrêtage du gradient à 1,0, pas de l'optimiseur
+    évaluer sur la VALIDATION (AUC macro) ; journaliser perte, AUC, temps, mémoire, porte, gradients
+    garder le meilleur point de contrôle ; arrêt si 6 époques sans amélioration
+  sauver models/e/seed{s}.pt
+évaluation (étape séparée) : chaque meilleur modèle est évalué UNE fois sur le test</pre>
+<p>La sélection du modèle et l'arrêt anticipé n'utilisent que la validation. Le test n'est lu que par
+<code>src/evaluate.py</code>, une fois par modèle final. Les seuils des matrices de confusion sont choisis
+sur la validation (F1 maximal par classe). Sur CPU, l'entraînement est reproductible au bit près (test
+dédié). Sur GPU, quelques opérations restent non déterministes (sommes atomiques) : deux exécutions peuvent
+différer très légèrement, ce que l'écart-type sur trois graines englobe largement.</p>
+
+<h2>5.2 Intégration au pipeline et CI</h2>
+<p>Quatre étapes ont été ajoutées à <code>dvc.yaml</code> : <code>features</code>, <code>train@&lt;exp&gt;</code> et
+<code>evaluate@&lt;exp&gt;</code> (définies avec <code>foreach</code> sur les cinq expériences), puis <code>compare</code>.
+Chaque étape d'entraînement déclare les paramètres qu'elle lit (<code>model</code>, <code>train</code>,
+<code>experiments.&lt;exp&gt;</code>) : modifier une seule expérience ne relance qu'elle. Les métriques
+(<code>reports/eval/*.json</code>, <code>reports/metrics.json</code>) sont suivies par
+<code>dvc metrics</code>, et les graphiques par <code>dvc plots</code>. L'exécution complète a pris 8&nbsp;min&nbsp;15&nbsp;s
+pour les 15 entraînements, l'évaluation et le bootstrap. La CI exécute à chaque push, sur l'échantillon
+et sur CPU, le calcul des représentations, une époque d'entraînement et l'évaluation des cinq modèles,
+la comparaison, puis les 37 tests.</p>
+
+<h2>5.3 Suivi des expériences (MLflow)</h2>
+<table>
+  <tr><th>Élément</th><th>Ce qui est enregistré pour chaque exécution (une par modèle et par graine)</th></tr>
+  <tr><td>Paramètres</td><td>Configuration complète aplatie : modèle (encodeurs, fusion, dimensions, abandon de modalité), entraînement (lr, lot, époques, patience…), caractéristiques, nombre de paramètres</td></tr>
+  <tr><td>Traçabilité</td><td>Tags <code>git_commit</code>, <code>git_dirty</code>, <code>dvc_lock_md5</code>, <code>data_md5</code> (dataset.parquet), <code>features_manifest_md5</code></td></tr>
+  <tr><td>Métriques</td><td>Par époque : pertes train et validation, AUC et AP de validation, temps, mémoire, lr, normes de gradient, moyenne de la porte. En fin d'évaluation : AUC et AP de test, AUC avec chaque modalité masquée</td></tr>
+  <tr><td>Artefacts</td><td>Meilleur modèle, configuration, AUC par classe, courbes d'apprentissage, matrices de confusion</td></tr>
+  <tr><td>Tags</td><td><code>model_type</code> (unimodal-image, unimodal-tabulaire, fusion-simple, fusion-retenue), <code>author</code>, graine</td></tr>
+</table>
+<p><b>Métriques.</b> La métrique principale est l'AUC-ROC macro sur les 14 pathologies. Elle ne dépend
+pas d'un seuil, elle est peu sensible à la prévalence, et c'est la référence sur ce jeu de données, ce
+qui permet de nous comparer à la littérature. La métrique secondaire est l'AP macro (aire sous la courbe
+précision-rappel). Elle est beaucoup plus sévère pour les classes rares : un modèle peut avoir une bonne
+AUC sur Hernia (0,2&nbsp;% de positifs) tout en ayant une précision très faible.</p>
+
+<h1>6. Résultats</h1>
+<table>
+  <tr><th>Modèle</th><th>Modalités</th><th class="n">AUC macro test</th><th class="n">AP macro test</th><th class="n">Param. entraînés</th><th class="n">Param. totaux</th><th class="n">Temps / époque</th></tr>
+  <tr><td>Unimodal image</td><td>image</td><td class="n">0,7362 ± 0,0009</td><td class="n">0,1811 ± 0,0005</td><td class="n">267 k</td><td class="n">7,22 M</td><td class="n">0,97 s</td></tr>
+  <tr><td>Unimodal clinique</td><td>clinique</td><td class="n">0,6372 ± 0,0019</td><td class="n">0,1093 ± 0,0006</td><td class="n">25 k</td><td class="n">25 k</td><td class="n">0,54 s</td></tr>
+  <tr><td>Fusion tardive</td><td>image + clinique</td><td class="n">0,7368 ± 0,0017</td><td class="n">0,1813 ± 0,0029</td><td class="n">292 k</td><td class="n">7,25 M</td><td class="n">1,21 s</td></tr>
+  <tr class="hl"><td>Fusion simple (concaténation)</td><td>image + clinique</td><td class="n">0,7392 ± 0,0020</td><td class="n">0,1840 ± 0,0011</td><td class="n">288 k</td><td class="n">7,24 M</td><td class="n">1,08 s</td></tr>
+  <tr><td>Fusion retenue (FiLM + porte)</td><td>image + clinique</td><td class="n">0,7352 ± 0,0035</td><td class="n">0,1790 ± 0,0007</td><td class="n">714 k</td><td class="n">7,67 M</td><td class="n">1,28 s</td></tr>
+</table>
+<p class="fig-cap" style="text-align:left">Moyenne ± écart-type sur 3 graines, test officiel NIH (25&nbsp;596 images, 2&nbsp;797 patients).
+Les paramètres totaux incluent DenseNet-121 figé (6,95 M). Temps par époque sur RTX 4070, à partir des
+caractéristiques en cache ; le calcul unique du cache prend 9 min.</p>
+
+<table>
+  <tr><th>Comparaison (probabilités moyennées sur les graines)</th><th class="n">Écart d'AUC</th><th class="n">IC 95 % (bootstrap patients)</th><th>Conclusion</th></tr>
+  <tr><td>Concaténation − image seule</td><td class="n">+0,0030</td><td class="n">[+0,0012 ; +0,0047]</td><td>gain faible mais significatif</td></tr>
+  <tr><td>Fusion tardive − image seule</td><td class="n">−0,0005</td><td class="n">[−0,0030 ; +0,0021]</td><td>pas de différence</td></tr>
+  <tr><td>FiLM + porte − image seule</td><td class="n">−0,0014</td><td class="n">[−0,0041 ; +0,0015]</td><td>pas de différence</td></tr>
+  <tr><td>FiLM + porte − concaténation</td><td class="n">−0,0045</td><td class="n">[−0,0069 ; −0,0020]</td><td>FiLM significativement moins bon</td></tr>
+  <tr><td>FiLM + porte − fusion tardive</td><td class="n">−0,0009</td><td class="n">[−0,0037 ; +0,0019]</td><td>pas de différence</td></tr>
+</table>
+
+<table>
+  <tr><th>Modèle</th><th class="n">AUC test</th><th class="n">image masquée</th><th class="n">clinique masquée</th><th class="n">perte sans clinique</th></tr>
+  <tr><td>Fusion tardive</td><td class="n">0,7368</td><td class="n">0,6354</td><td class="n">0,7345</td><td class="n">−0,002</td></tr>
+  <tr><td>Concaténation</td><td class="n">0,7392</td><td class="n">0,5853</td><td class="n">0,7341</td><td class="n">−0,005</td></tr>
+  <tr><td>FiLM + porte</td><td class="n">0,7352</td><td class="n">0,6011</td><td class="n">0,7239</td><td class="n">−0,011</td></tr>
+</table>
+
+<div class="fig"><img src="../reports/plots/comparison/auc_per_class.png" style="width:100%">
+<div class="fig-cap">Figure 1 – AUC de test par pathologie (moyenne des 3 graines).</div></div>
+
+<div class="fig"><img src="../reports/plots/film_gate/learning_curves.png" style="width:96%">
+<div class="fig-cap">Figure 2 – Courbes du modèle FiLM + porte, 3 graines. La perte d'entraînement est pondérée
+(poids positifs), celle de validation ne l'est pas : leurs niveaux ne se comparent pas, seules leurs
+tendances le font.</div></div>
+
+<h1>7. Analyse et pistes pour la Tâche 5</h1>
+
+<h3>La fusion apporte-t-elle un gain sur le meilleur modèle unimodal ?</h3>
+<p>Oui pour la concaténation, et ce gain n'est pas dû au hasard des graines : +0,0030 d'AUC, avec un écart-type
+entre graines de 0,001 à 0,002 et un intervalle bootstrap par patient qui exclut zéro. Mais le gain est
+petit : moins d'un demi-point d'AUC, alors que la clinique seule atteint 0,637. Le gain se concentre là
+où la Tâche 3 l'attendait : Infiltration (0,662 → 0,668), Pneumothorax (0,803 → 0,815), Emphysema (0,806 → 0,817),
+les classes où la vue AP et le suivi changent la prévalence. La fusion tardive n'apporte rien : moyenner
+une probabilité à 0,74 d'AUC avec une probabilité à 0,64 dilue la meilleure autant qu'elle l'enrichit.</p>
+
+<h3>La fusion retenue fait-elle mieux que la fusion simple ?</h3>
+<p>Non. FiLM + porte est significativement en dessous de la concaténation (−0,0045), pour 2,5 fois plus
+de paramètres entraînés et 18&nbsp;% de temps en plus par époque. Le surcoût n'est pas justifié en l'état.
+Nous pensons que l'explication tient à l'encodeur figé. FiLM est utile quand la modulation agit sur des
+caractéristiques qui seront encore transformées ensuite : Perez et al. [11] placent FiLM dans chaque bloc
+résiduel, en amont des non-linéarités. Ici il n'y a plus rien en aval de la modulation, sauf une
+projection linéaire. La modulation (1+γ)<i>v</i>&nbsp;+&nbsp;β revient alors à des termes d'interaction
+d'ordre 2 entre clinique et image, que la concaténation suivie d'un ReLU approche déjà, avec moins de
+paramètres à estimer. Les paramètres en plus (133 k pour γ et β, environ 300 k pour la porte et les
+projections) n'apportent rien que la projection de la concaténation ne fasse déjà.</p>
+
+<h3>Que se passe-t-il quand on masque une modalité ?</h3>
+<p>Masquer l'image fait tomber les trois fusions vers 0,59–0,64, au niveau du modèle clinique seul ou en
+dessous : <b>les modèles dépendent d'abord de l'image</b>. Masquer la clinique coûte 0,002 à la fusion
+tardive, 0,005 à la concaténation et 0,011 au modèle FiLM. FiLM utilise donc plus la clinique que les
+autres (la porte reste à 0,44 en moyenne, et la norme du gradient de l'encodeur clinique est environ six fois
+plus forte que dans la concaténation), mais cette dépendance supplémentaire ne se traduit pas en
+performance. Notre hypothèse : FiLM exploite davantage la vue et le suivi, qui sont des raccourcis vers
+« patient grave ». Or ces raccourcis se transfèrent mal du train vers le test, où la proportion de
+clichés AP et le nombre moyen de suivis sont bien plus élevés (34,8&nbsp;% → 56,6&nbsp;% d'AP, 5 → 20 suivis).</p>
+
+<h3>Sur-apprentissage ou sous-apprentissage ?</h3>
+<p>Les deux, à des niveaux différents. La tête sur-apprend vite : la perte d'entraînement baisse
+régulièrement alors que l'AUC de validation plafonne dès les époques 2 à 6, puis oscille (figure 2).
+L'arrêt anticipé s'est déclenché avant la 14<sup>e</sup> époque (sur 40 possibles) pour tous les
+modèles qui voient l'image ; seul le modèle clinique, moins expressif, va jusqu'à 28. Mais le modèle dans
+son ensemble est limité par sa représentation : avec un DenseNet ImageNet figé, l'image seule atteint
+0,736, le niveau de Wang et al. [12] (0,745 en moyenne avec un ResNet-50 pré-entraîné sur ImageNet), loin des 0,84 de
+CheXNet [13] (DenseNet-121 entièrement affiné, autre découpage). L'écart validation/test (≈&nbsp;0,78
+contre 0,74 pour tous les modèles) correspond à ce que le contrôle de prévalence de la Tâche 3 annonçait :
+le test officiel est plus difficile que la validation.</p>
+
+<div class="box"><b>Bilan.</b> Résultat en partie négatif mais établi proprement : sur des caractéristiques
+figées, la concaténation est la meilleure fusion et la seule qui dépasse l'image seule, de peu ; FiLM ne
+justifie pas son coût. Le goulot d'étranglement est la représentation de l'image, pas la fusion.</div>
+
+<h3>Pistes pour la Tâche 5</h3>
+<ol>
+  <li><b>Dégeler l'encodeur</b> (<code>unfreeze_after</code>, lr 10<sup>−4</sup>) et entraîner de bout en bout depuis les pixels. Le code est prêt et testé. Estimation : environ 4 min par époque sur la RTX 4070, limitée par le décodage des PNG ; pré-réduire les images en 256×256 dans une étape du pipeline divisera ce temps.</li>
+  <li><b>FiLM dans les blocs intermédiaires de DenseNet</b> (après les blocs denses 3 et 4), ce qui correspond au cas d'usage où FiLM a montré son intérêt. C'est le test le plus direct de notre hypothèse.</li>
+  <li><b>Ablations prévues en Tâche 3</b> : retrait de <code>followup</code> (raccourci), permutation de la clinique dans le batch, λ ∈ {0 ; 0,3 ; 1}, abandon de modalité de 0 à 0,5, attention croisée de la clinique sur les 49 positions.</li>
+  <li><b>Hyperparamètres</b> : lr (10<sup>−4</sup> à 3·10<sup>−3</sup>), dimension de fusion, dropout et décroissance. La tête sur-apprend en 4 époques, une régularisation plus forte est probablement utile. Recherche avec <code>dvc exp run</code> et MLflow.</li>
+  <li><b>Évaluation</b> : calibration (ECE), AUC par sous-groupe (sexe, âge, vue), et explicabilité (Grad-CAM sur la carte modulée, analyse de γ par vue).</li>
+</ol>
+
+<h2>Références</h2>
+<ol class="ref">
+  <li>T. Baltrušaitis, C. Ahuja, L.-P. Morency, « Multimodal Machine Learning: A Survey and Taxonomy », <i>IEEE TPAMI</i>, 41(2), 2019.</li>
+  <li>W. Wang, D. Tran, M. Feiszli, « What Makes Training Multi-Modal Classification Networks Hard? », <i>CVPR</i>, 2020.</li>
+  <li>X. Peng, Y. Wei, A. Deng, D. Wang, D. Hu, « Balanced Multimodal Learning via On-the-fly Gradient Modulation », <i>CVPR</i>, 2022.</li>
+  <li>N. Neverova, C. Wolf, G. Taylor, F. Nebout, « ModDrop: Adaptive Multi-Modal Gesture Recognition », <i>IEEE TPAMI</i>, 38(8), 2016.</li>
+  <li>J. Howard, S. Ruder, « Universal Language Model Fine-tuning for Text Classification », <i>ACL</i>, 2018.</li>
+  <li>K. He, X. Zhang, S. Ren, J. Sun, « Deep Residual Learning for Image Recognition », <i>CVPR</i>, 2016.</li>
+  <li>G. Huang, Z. Liu, L. van der Maaten, K. Q. Weinberger, « Densely Connected Convolutional Networks », <i>CVPR</i>, 2017.</li>
+  <li>I. Loshchilov, F. Hutter, « Decoupled Weight Decay Regularization », <i>ICLR</i>, 2019.</li>
+  <li>I. Loshchilov, F. Hutter, « SGDR: Stochastic Gradient Descent with Warm Restarts », <i>ICLR</i>, 2017.</li>
+  <li>Documentation officielle : PyTorch (Dataset / DataLoader, reproductibilité), MLflow Tracking, DVC (pipelines, metrics, plots, experiments).</li>
+  <li>E. Perez, F. Strub, H. de Vries, V. Dumoulin, A. Courville, « FiLM: Visual Reasoning with a General Conditioning Layer », <i>AAAI</i>, 2018.</li>
+  <li>X. Wang, Y. Peng, L. Lu, Z. Lu, M. Bagheri, R. M. Summers, « ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks… », <i>CVPR</i>, 2017.</li>
+  <li>P. Rajpurkar et al., « CheXNet: Radiologist-Level Pneumonia Detection on Chest X-Rays with Deep Learning », arXiv:1711.05225, 2017.</li>
+</ol>
+</body>
+</html>

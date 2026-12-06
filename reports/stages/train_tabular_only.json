@@ -1,0 +1,25 @@
+{
+  "stage": "train_tabular_only",
+  "started_at": "2026-12-06T23:54:46",
+  "git_commit": "f2700a2",
+  "config": "configs/params.yaml",
+  "inputs": {
+    "data/processed/dataset.parquet": "d58e942c28f13a44325bc81d4c53f046"
+  },
+  "outputs": {
+    "reports/train/tabular_only.json": "4e8bdfd1d02faf029daa4d85dcbcf2b6",
+    "models/tabular_only/seed0.pt": "a2723163793ae890bb1932570bdb5054",
+    "models/tabular_only/seed1.pt": "8ba5d1737302bf43a09b417095dd0553",
+    "models/tabular_only/seed2.pt": "2cdaa77797b5fc709c5a2ef8b4371ade"
+  },
+  "stats": {
+    "seeds": 3,
+    "best_val_auc": [
+      0.6737,
+      0.6723,
+      0.6729
+    ]
+  },
+  "status": "ok",
+  "duration_s": 40.87
+}

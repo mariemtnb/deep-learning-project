@@ -11,6 +11,8 @@ paths:
   reports: build/sample/reports
   outputs: build/sample/outputs
   logs: build/sample/logs
+  features: build/sample/features
+  models: build/sample/models
 
 images:
   check_sample: 1000          # tout l'échantillon est contrôlé
@@ -23,3 +25,18 @@ quality:
 
 drift:
   reference: build/sample/reports/reference_profile.json
+
+features:
+  pretrained: false           # pas de téléchargement de poids dans la CI
+  batch_size: 16
+  num_workers: 0
+
+train:
+  seeds: [0]
+  epochs: 1
+  batch_size: 32
+  patience: 1
+
+tracking:
+  uri: sqlite:///build/sample/mlflow.db
+  experiment: chest-xray-fusion-ci
