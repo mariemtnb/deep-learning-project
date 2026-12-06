@@ -1,11 +1,11 @@
 {
   "stage": "evaluate_tabular_only",
-  "started_at": "2026-12-07T00:11:54",
-  "git_commit": "57e265b",
+  "started_at": "2026-12-07T00:21:23",
+  "git_commit": "049553a",
   "config": "configs/params.yaml",
   "inputs": {},
   "outputs": {
-    "reports/eval/tabular_only.json": "07bfe3fc0b840b35da83870ad1a887a7",
+    "reports/eval/tabular_only.json": "ba1c022ebee2366d9c8a0720a3112456",
     "data/predictions/tabular_only.npz": "c0688391c2831e6d467b24eedf005df5"
   },
   "stats": {
@@ -13,5 +13,5 @@
     "test_auc_std": 0.0019
   },
   "status": "ok",
-  "duration_s": 4.06
+  "duration_s": 4.09
 }

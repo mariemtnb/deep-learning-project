@@ -1,16 +1,16 @@
 {
   "stage": "train_tabular_only",
-  "started_at": "2026-12-07T00:07:56",
-  "git_commit": "57e265b",
+  "started_at": "2026-12-07T00:17:27",
+  "git_commit": "049553a",
   "config": "configs/params.yaml",
   "inputs": {
     "data/processed/dataset.parquet": "d58e942c28f13a44325bc81d4c53f046"
   },
   "outputs": {
-    "reports/train/tabular_only.json": "7ffeeadc1dd20d25ea5429a7ebc6e8d7",
-    "models/tabular_only/seed0.pt": "2217368505531ba5258a2d6e5649ae53",
-    "models/tabular_only/seed1.pt": "4c78a4f342da4040165a28f4d164ea38",
-    "models/tabular_only/seed2.pt": "904d6ebcc35a581f8ce729550da24c2b"
+    "reports/train/tabular_only.json": "aad424ec924f29d55b83b0155f9dadf8",
+    "models/tabular_only/seed0.pt": "56ab29a7815fca3bd5cae836a06ed380",
+    "models/tabular_only/seed1.pt": "18fdd708d838ba47d351f1a9f75eacf6",
+    "models/tabular_only/seed2.pt": "df91d91b118337172a9670b1dda7397c"
   },
   "stats": {
     "seeds": 3,
@@ -21,5 +21,5 @@
     ]
   },
   "status": "ok",
-  "duration_s": 44.37
+  "duration_s": 44.32
 }

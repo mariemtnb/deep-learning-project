@@ -1,16 +1,16 @@
 {
   "stage": "train_image_only",
-  "started_at": "2026-12-07T00:07:11",
-  "git_commit": "57e265b",
+  "started_at": "2026-12-07T00:16:43",
+  "git_commit": "049553a",
   "config": "configs/params.yaml",
   "inputs": {
     "data/processed/dataset.parquet": "d58e942c28f13a44325bc81d4c53f046"
   },
   "outputs": {
-    "reports/train/image_only.json": "a167e69bd63efab1149ad025624c914b",
-    "models/image_only/seed0.pt": "c3faa62423c917de14a92065438860d3",
-    "models/image_only/seed1.pt": "967881c7e7133b11f53ec2cb8e232d37",
-    "models/image_only/seed2.pt": "ad55187bbbe9a69cfcdb899b73aede15"
+    "reports/train/image_only.json": "95c01eae61ed9ce2383294677ae90812",
+    "models/image_only/seed0.pt": "078c6af9d0dc1fc32d94fedc341cacac",
+    "models/image_only/seed1.pt": "14604f885689bccec9dc8eb0744d5663",
+    "models/image_only/seed2.pt": "3fa40a213a53b9465f1491d53003b0f6"
   },
   "stats": {
     "seeds": 3,
@@ -21,5 +21,5 @@
     ]
   },
   "status": "ok",
-  "duration_s": 39.73
+  "duration_s": 37.92
 }

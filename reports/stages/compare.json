@@ -1,11 +1,11 @@
 {
   "stage": "compare",
-  "started_at": "2026-12-07T00:12:35",
-  "git_commit": "57e265b",
+  "started_at": "2026-12-07T00:22:05",
+  "git_commit": "049553a",
   "config": "configs/params.yaml",
   "inputs": {},
   "outputs": {
-    "reports/results.md": "37075dbad5b7af3080a13a2d5b325308",
+    "reports/results.md": "3b84d0f2699b33b89f5c33b0e991f9e5",
     "reports/metrics.json": "0e9128739d495a008c1dd2a53291fcf1",
     "reports/comparison.json": "63f397d46bb95748e51f936d8211fe40"
   },
@@ -13,5 +13,5 @@
     "models": 5
   },
   "status": "ok",
-  "duration_s": 189.12
+  "duration_s": 215.93
 }

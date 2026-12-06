@@ -1,11 +1,11 @@
 {
   "stage": "evaluate_film_gate",
-  "started_at": "2026-12-07T00:12:26",
-  "git_commit": "57e265b",
+  "started_at": "2026-12-07T00:21:56",
+  "git_commit": "049553a",
   "config": "configs/params.yaml",
   "inputs": {},
   "outputs": {
-    "reports/eval/film_gate.json": "5edfbba3d52e6058b37d50b477c9d966",
+    "reports/eval/film_gate.json": "f682f696d72a4464dfa841c06ac6dea1",
     "data/predictions/film_gate.npz": "8436f9e460c71c17ce771d343d1267f8"
   },
   "stats": {
@@ -13,5 +13,5 @@
     "test_auc_std": 0.0035
   },
   "status": "ok",
-  "duration_s": 5.89
+  "duration_s": 5.99
 }

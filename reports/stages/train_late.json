@@ -1,16 +1,16 @@
 {
   "stage": "train_late",
-  "started_at": "2026-12-07T00:08:46",
-  "git_commit": "57e265b",
+  "started_at": "2026-12-07T00:18:17",
+  "git_commit": "049553a",
   "config": "configs/params.yaml",
   "inputs": {
     "data/processed/dataset.parquet": "d58e942c28f13a44325bc81d4c53f046"
   },
   "outputs": {
-    "reports/train/late.json": "fec2af61d13a099b6cb9188f6209b68a",
-    "models/late/seed0.pt": "c3bad6658e0396f97284e997b7cad4ed",
-    "models/late/seed1.pt": "ffd28f1cda639bccacb2b5b2d363291c",
-    "models/late/seed2.pt": "197e54e15347806032773e40330947f2"
+    "reports/train/late.json": "0a70334800b033c841673847b647f29d",
+    "models/late/seed0.pt": "4f372cd5bae8312fb785bc5c054c2c53",
+    "models/late/seed1.pt": "30ef736d4a75a3bab52d1bfcc733fa93",
+    "models/late/seed2.pt": "179c3761159420d0e67ecaff715b0403"
   },
   "stats": {
     "seeds": 3,
@@ -21,5 +21,5 @@
     ]
   },
   "status": "ok",
-  "duration_s": 53.79
+  "duration_s": 54.1
 }

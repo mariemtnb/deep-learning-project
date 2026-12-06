@@ -1,16 +1,16 @@
 {
   "stage": "train_film_gate",
-  "started_at": "2026-12-07T00:10:36",
-  "git_commit": "57e265b",
+  "started_at": "2026-12-07T00:20:06",
+  "git_commit": "049553a",
   "config": "configs/params.yaml",
   "inputs": {
     "data/processed/dataset.parquet": "d58e942c28f13a44325bc81d4c53f046"
   },
   "outputs": {
-    "reports/train/film_gate.json": "8a7016ff4d2f874f16f533046989fbc2",
-    "models/film_gate/seed0.pt": "811d1f0cf4924081aa19edeed2f82aca",
-    "models/film_gate/seed1.pt": "05f1f63592eda9900eb35072800db179",
-    "models/film_gate/seed2.pt": "188e1ed85aacf30c74f7305ea9b0f8d6"
+    "reports/train/film_gate.json": "c8d2975454f37b315689a4c7b6498b98",
+    "models/film_gate/seed0.pt": "1b5fc05123bd2f6cf719ae64c03aa341",
+    "models/film_gate/seed1.pt": "81674ccc6c99af6f5f89f98dfb1fb10c",
+    "models/film_gate/seed2.pt": "bf643aae29c8e62655e45ed382b908a8"
   },
   "stats": {
     "seeds": 3,
@@ -21,5 +21,5 @@
     ]
   },
   "status": "ok",
-  "duration_s": 62.45
+  "duration_s": 61.81
 }

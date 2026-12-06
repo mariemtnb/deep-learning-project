@@ -35,8 +35,8 @@
     "std": 0.00015931841168079789
   },
   "epoch_time_s": {
-    "mean": 1.455310968337239,
-    "std": 0.02456195918711383
+    "mean": 1.4392554692305424,
+    "std": 0.007996815372209122
   },
   "params_trainable": 714460,
   "auc_per_class": {
@@ -79,7 +79,7 @@
       ],
       "best_val_auc": 0.7788072059133506,
       "best_epoch": 5,
-      "epoch_time_s": 1.4271794833336269,
+      "epoch_time_s": 1.4301066999996692,
       "params": {
         "trainable": 714460,
         "total": 714460
@@ -111,7 +111,7 @@
       ],
       "best_val_auc": 0.7788797742865805,
       "best_epoch": 4,
-      "epoch_time_s": 1.466253490909532,
+      "epoch_time_s": 1.44491339999976,
       "params": {
         "trainable": 714460,
         "total": 714460
@@ -143,7 +143,7 @@
       ],
       "best_val_auc": 0.7791121859173996,
       "best_epoch": 6,
-      "epoch_time_s": 1.472499930768558,
+      "epoch_time_s": 1.4427463076921971,
       "params": {
         "trainable": 714460,
         "total": 714460

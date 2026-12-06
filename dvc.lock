@@ -502,6 +502,10 @@ stages:
       md5: ad34e0c3f450821434d83050fa3514ea.dir
       size: 10646
       nfiles: 3
+    - path: src/mlops.py
+      hash: md5
+      md5: db04a273eb15f5bfb90419f1c04f7cba
+      size: 2737
     - path: src/models
       hash: md5
       md5: c5272c29d92ffc284665ab95ce7ca1a1.dir
@@ -557,12 +561,12 @@ stages:
     outs:
     - path: models/image_only
       hash: md5
-      md5: 6de614b7f87655e4998ef6692aa2c99e.dir
+      md5: 6ed4f7d304728edd2d86c68d752ef4a3.dir
       size: 3242853
       nfiles: 3
     - path: reports/train/image_only.json
       hash: md5
-      md5: a167e69bd63efab1149ad025624c914b
+      md5: 95c01eae61ed9ce2383294677ae90812
       size: 1480
   train@tabular_only:
     cmd: python -m src.train --exp tabular_only
@@ -581,6 +585,10 @@ stages:
       md5: ad34e0c3f450821434d83050fa3514ea.dir
       size: 10646
       nfiles: 3
+    - path: src/mlops.py
+      hash: md5
+      md5: db04a273eb15f5bfb90419f1c04f7cba
+      size: 2737
     - path: src/models
       hash: md5
       md5: c5272c29d92ffc284665ab95ce7ca1a1.dir
@@ -636,12 +644,12 @@ stages:
     outs:
     - path: models/tabular_only
       hash: md5
-      md5: 74b5500922e1f05cfaef495fc2a474d7.dir
+      md5: c30dcca232bf7ce36c6cee4efd343c3a.dir
       size: 315585
       nfiles: 3
     - path: reports/train/tabular_only.json
       hash: md5
-      md5: 7ffeeadc1dd20d25ea5429a7ebc6e8d7
+      md5: aad424ec924f29d55b83b0155f9dadf8
       size: 1490
   train@late:
     cmd: python -m src.train --exp late
@@ -660,6 +668,10 @@ stages:
       md5: ad34e0c3f450821434d83050fa3514ea.dir
       size: 10646
       nfiles: 3
+    - path: src/mlops.py
+      hash: md5
+      md5: db04a273eb15f5bfb90419f1c04f7cba
+      size: 2737
     - path: src/models
       hash: md5
       md5: c5272c29d92ffc284665ab95ce7ca1a1.dir
@@ -713,12 +725,12 @@ stages:
     outs:
     - path: models/late
       hash: md5
-      md5: f7dd76c35afaaa87d5b8b89654e3101e.dir
+      md5: 7b9901a214ffaf17c162c6c1386f3693.dir
       size: 3546069
       nfiles: 3
     - path: reports/train/late.json
       hash: md5
-      md5: fec2af61d13a099b6cb9188f6209b68a
+      md5: 0a70334800b033c841673847b647f29d
       size: 1437
   train@concat:
     cmd: python -m src.train --exp concat
@@ -737,6 +749,10 @@ stages:
       md5: ad34e0c3f450821434d83050fa3514ea.dir
       size: 10646
       nfiles: 3
+    - path: src/mlops.py
+      hash: md5
+      md5: db04a273eb15f5bfb90419f1c04f7cba
+      size: 2737
     - path: src/models
       hash: md5
       md5: c5272c29d92ffc284665ab95ce7ca1a1.dir
@@ -791,12 +807,12 @@ stages:
     outs:
     - path: models/concat
       hash: md5
-      md5: 06555f24740c4a2997187127dc0b8a61.dir
+      md5: 638b871985e4fbe0635f6c0cfc6288af.dir
       size: 3496977
       nfiles: 3
     - path: reports/train/concat.json
       hash: md5
-      md5: 526bd354532d3badfff70187cdfdb576
+      md5: a4714324bad3666f5511be74f4d8b9d6
       size: 1453
   train@film_gate:
     cmd: python -m src.train --exp film_gate
@@ -815,6 +831,10 @@ stages:
       md5: ad34e0c3f450821434d83050fa3514ea.dir
       size: 10646
       nfiles: 3
+    - path: src/mlops.py
+      hash: md5
+      md5: db04a273eb15f5bfb90419f1c04f7cba
+      size: 2737
     - path: src/models
       hash: md5
       md5: c5272c29d92ffc284665ab95ce7ca1a1.dir
@@ -867,12 +887,12 @@ stages:
     outs:
     - path: models/film_gate
       hash: md5
-      md5: ad35eb88741c8814fd1e5fd0d55d539d.dir
+      md5: 2436646b6a17e0f76d2542f4b33810d1.dir
       size: 8620953
       nfiles: 3
     - path: reports/train/film_gate.json
       hash: md5
-      md5: 8a7016ff4d2f874f16f533046989fbc2
+      md5: c8d2975454f37b315689a4c7b6498b98
       size: 1473
   evaluate@image_only:
     cmd: python -m src.evaluate --exp image_only
@@ -888,7 +908,7 @@ stages:
       size: 1692294
     - path: models/image_only
       hash: md5
-      md5: 6de614b7f87655e4998ef6692aa2c99e.dir
+      md5: 6ed4f7d304728edd2d86c68d752ef4a3.dir
       size: 3242853
       nfiles: 3
     - path: src/evaluate.py
@@ -902,7 +922,7 @@ stages:
       size: 2826253
     - path: reports/eval/image_only.json
       hash: md5
-      md5: 324d791d09c683b6d6630c5d5b79c4b5
+      md5: 35cef2e10b34476f9b87b5af989a6a4e
       size: 3484
     - path: reports/plots/image_only
       hash: md5
@@ -923,7 +943,7 @@ stages:
       size: 1692294
     - path: models/tabular_only
       hash: md5
-      md5: 74b5500922e1f05cfaef495fc2a474d7.dir
+      md5: c30dcca232bf7ce36c6cee4efd343c3a.dir
       size: 315585
       nfiles: 3
     - path: src/evaluate.py
@@ -937,7 +957,7 @@ stages:
       size: 2341926
     - path: reports/eval/tabular_only.json
       hash: md5
-      md5: 07bfe3fc0b840b35da83870ad1a887a7
+      md5: ba1c022ebee2366d9c8a0720a3112456
       size: 3475
     - path: reports/plots/tabular_only
       hash: md5
@@ -958,7 +978,7 @@ stages:
       size: 1692294
     - path: models/late
       hash: md5
-      md5: f7dd76c35afaaa87d5b8b89654e3101e.dir
+      md5: 7b9901a214ffaf17c162c6c1386f3693.dir
       size: 3546069
       nfiles: 3
     - path: src/evaluate.py
@@ -972,7 +992,7 @@ stages:
       size: 3053869
     - path: reports/eval/late.json
       hash: md5
-      md5: 778a799891d105b04c6281946cc155e7
+      md5: 7545d230b8c8617637599db36008468a
       size: 4013
     - path: reports/plots/late
       hash: md5
@@ -993,7 +1013,7 @@ stages:
       size: 1692294
     - path: models/concat
       hash: md5
-      md5: 06555f24740c4a2997187127dc0b8a61.dir
+      md5: 638b871985e4fbe0635f6c0cfc6288af.dir
       size: 3496977
       nfiles: 3
     - path: src/evaluate.py
@@ -1007,8 +1027,8 @@ stages:
       size: 2845426
     - path: reports/eval/concat.json
       hash: md5
-      md5: 6ce41375884e1d619ad431790a886ca2
-      size: 4017
+      md5: b29e10d8a3cb273b35a36d1e761c5fe1
+      size: 4016
     - path: reports/plots/concat
       hash: md5
       md5: 3b4b9f5e46b14f7e4491d1ae7a1472f9.dir
@@ -1028,7 +1048,7 @@ stages:
       size: 1692294
     - path: models/film_gate
       hash: md5
-      md5: ad35eb88741c8814fd1e5fd0d55d539d.dir
+      md5: 2436646b6a17e0f76d2542f4b33810d1.dir
       size: 8620953
       nfiles: 3
     - path: src/evaluate.py
@@ -1042,8 +1062,8 @@ stages:
       size: 2834182
     - path: reports/eval/film_gate.json
       hash: md5
-      md5: 5edfbba3d52e6058b37d50b477c9d966
-      size: 4254
+      md5: f682f696d72a4464dfa841c06ac6dea1
+      size: 4256
     - path: reports/plots/film_gate
       hash: md5
       md5: 949ee662c614b9b5f5b10f2b29dc118c.dir
@@ -1074,23 +1094,23 @@ stages:
       size: 2341926
     - path: reports/eval/concat.json
       hash: md5
-      md5: 6ce41375884e1d619ad431790a886ca2
-      size: 4017
+      md5: b29e10d8a3cb273b35a36d1e761c5fe1
+      size: 4016
     - path: reports/eval/film_gate.json
       hash: md5
-      md5: 5edfbba3d52e6058b37d50b477c9d966
-      size: 4254
+      md5: f682f696d72a4464dfa841c06ac6dea1
+      size: 4256
     - path: reports/eval/image_only.json
       hash: md5
-      md5: 324d791d09c683b6d6630c5d5b79c4b5
+      md5: 35cef2e10b34476f9b87b5af989a6a4e
       size: 3484
     - path: reports/eval/late.json
       hash: md5
-      md5: 778a799891d105b04c6281946cc155e7
+      md5: 7545d230b8c8617637599db36008468a
       size: 4013
     - path: reports/eval/tabular_only.json
       hash: md5
-      md5: 07bfe3fc0b840b35da83870ad1a887a7
+      md5: ba1c022ebee2366d9c8a0720a3112456
       size: 3475
     - path: src/compare.py
       hash: md5
@@ -1112,5 +1132,5 @@ stages:
       nfiles: 2
     - path: reports/results.md
       hash: md5
-      md5: 37075dbad5b7af3080a13a2d5b325308
+      md5: 3b84d0f2699b33b89f5c33b0e991f9e5
       size: 1382

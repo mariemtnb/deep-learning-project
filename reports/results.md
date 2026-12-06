@@ -1,10 +1,10 @@
 | Modèle | Modalités | AUC macro test (moy. ± é.-t.) | AP macro test | Paramètres entraînés | Paramètres totaux | Temps / époque |
 |---|---|---|---|---|---|---|
-| Unimodal image | image | 0.7362 ± 0.0009 | 0.1811 ± 0.0005 | 267,022 | 7,220,878 | 0.97 s |
+| Unimodal image | image | 0.7362 ± 0.0009 | 0.1811 ± 0.0005 | 267,022 | 7,220,878 | 0.93 s |
 | Unimodal clinique | clinique | 0.6372 ± 0.0019 | 0.1093 ± 0.0006 | 24,782 | 24,782 | 0.59 s |
-| Fusion tardive (moyenne) | image + clinique | 0.7368 ± 0.0017 | 0.1813 ± 0.0029 | 291,804 | 7,245,660 | 1.33 s |
+| Fusion tardive (moyenne) | image + clinique | 0.7368 ± 0.0017 | 0.1813 ± 0.0029 | 291,804 | 7,245,660 | 1.34 s |
 | Fusion simple (concaténation) | image + clinique | 0.7392 ± 0.0020 | 0.1840 ± 0.0011 | 287,950 | 7,241,806 | 1.15 s |
-| Fusion retenue (FiLM + porte) | image + clinique | 0.7352 ± 0.0035 | 0.1790 ± 0.0007 | 714,460 | 7,668,316 | 1.46 s |
+| Fusion retenue (FiLM + porte) | image + clinique | 0.7352 ± 0.0035 | 0.1790 ± 0.0007 | 714,460 | 7,668,316 | 1.44 s |
 
 | Modèle | AUC test | sans image | sans clinique |
 |---|---|---|---|

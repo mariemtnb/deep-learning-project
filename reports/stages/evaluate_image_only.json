@@ -1,11 +1,11 @@
 {
   "stage": "evaluate_image_only",
-  "started_at": "2026-12-07T00:11:44",
-  "git_commit": "57e265b",
+  "started_at": "2026-12-07T00:21:14",
+  "git_commit": "049553a",
   "config": "configs/params.yaml",
   "inputs": {},
   "outputs": {
-    "reports/eval/image_only.json": "324d791d09c683b6d6630c5d5b79c4b5",
+    "reports/eval/image_only.json": "35cef2e10b34476f9b87b5af989a6a4e",
     "data/predictions/image_only.npz": "c5d434c434c4f9b731d5460f4f998640"
   },
   "stats": {
@@ -13,5 +13,5 @@
     "test_auc_std": 0.0009
   },
   "status": "ok",
-  "duration_s": 4.5
+  "duration_s": 4.48
 }
