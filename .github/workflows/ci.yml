@@ -39,6 +39,7 @@ jobs:
             python -m src.evaluate --config configs/sample.yaml --exp $exp
           done
           python -m src.compare --config configs/sample.yaml --n-boot 20
+          python -m src.reporting.results_page --config configs/sample.yaml
 
       - name: Tests (données, chargement, modèles, reproductibilité)
         run: pytest -v

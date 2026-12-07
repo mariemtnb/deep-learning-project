@@ -1134,3 +1134,39 @@ stages:
       hash: md5
       md5: 3b84d0f2699b33b89f5c33b0e991f9e5
       size: 1382
+  results_page:
+    cmd: python -m src.reporting.results_page
+    deps:
+    - path: reports/comparison.json
+      hash: md5
+      md5: 63f397d46bb95748e51f936d8211fe40
+      size: 872
+    - path: reports/eval/concat.json
+      hash: md5
+      md5: b29e10d8a3cb273b35a36d1e761c5fe1
+      size: 4016
+    - path: reports/eval/film_gate.json
+      hash: md5
+      md5: f682f696d72a4464dfa841c06ac6dea1
+      size: 4256
+    - path: reports/eval/image_only.json
+      hash: md5
+      md5: 35cef2e10b34476f9b87b5af989a6a4e
+      size: 3484
+    - path: reports/eval/late.json
+      hash: md5
+      md5: 7545d230b8c8617637599db36008468a
+      size: 4013
+    - path: reports/eval/tabular_only.json
+      hash: md5
+      md5: ba1c022ebee2366d9c8a0720a3112456
+      size: 3475
+    - path: src/reporting/results_page.py
+      hash: md5
+      md5: e81f04cfed7deba6831a4132dd8cceaa
+      size: 16831
+    outs:
+    - path: outputs/results.html
+      hash: md5
+      md5: d7318b5bd1c5980cbad3f38f12904f99
+      size: 508571

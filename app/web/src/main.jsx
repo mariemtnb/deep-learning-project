@@ -257,9 +257,12 @@ function App() {
         {REPORT.map(([label, anchor]) => (
           <button key={label} className={view === `r:${anchor}` ? "on" : ""} onClick={() => setView(`r:${anchor}`)}>{label}</button>
         ))}
+        <p>Task 4</p>
+        <button className={view === "results" ? "on" : ""} onClick={() => setView("results")}>Model results</button>
       </nav>
       <main>
         {view === "tools" ? <DataTools /> :
+          view === "results" ? <iframe title="Model results" key={view} src="/results" /> :
           <iframe title="Project report" key={view} src={`/report#${view.slice(2)}`} />}
       </main>
     </div>

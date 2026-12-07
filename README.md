@@ -162,6 +162,7 @@ python -m src.train --exp concat --seeds 0 --epochs 5      # hors DVC
 | `train@<exp>` | entraîne l'expérience pour chaque graine, sélection sur l'AUC de validation, arrêt anticipé | `models/<exp>/seed*.pt` |
 | `evaluate@<exp>` | test (une fois par modèle final), modalité masquée, graphiques | `reports/eval/<exp>.json`, `reports/plots/<exp>/` |
 | `compare` | tableau comparatif, IC bootstrap par patient | `reports/results.md`, `reports/metrics.json` |
+| `results_page` | page « Model results » de l'interface (graphiques, IC, courbes) | `outputs/results.html` |
 
 Les expériences sont décrites dans `configs/params.yaml` (sections `model`,
 `experiments`, `train`) : changer d'encodeur ou de fusion se fait dans la configuration
@@ -184,8 +185,9 @@ métriques de test, le meilleur modèle et les graphiques.
 python app/run.py      # http://localhost:8000
 ```
 
-Elle lit `data/processed/dataset.parquet` (après `dvc pull` ou `dvc repro`) et
-`outputs/dashboard.html`. Pour modifier le front : `npm install` puis `npm run build`
+Elle lit `data/processed/dataset.parquet` (après `dvc pull` ou `dvc repro`),
+`outputs/dashboard.html` (données, Tâches 2–3) et `outputs/results.html` (onglet
+« Model results » : résultats des modèles de la Tâche 4). Pour modifier le front : `npm install` puis `npm run build`
 dans `app/web`.
 
 ## Docker

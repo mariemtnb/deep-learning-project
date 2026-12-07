@@ -249,3 +249,17 @@ stages:
     plots:
       - reports/plots/comparison:
           cache: false
+
+  results_page:
+    cmd: python -m src.reporting.results_page
+    deps:
+      - src/reporting/results_page.py
+      - reports/eval/image_only.json
+      - reports/eval/tabular_only.json
+      - reports/eval/late.json
+      - reports/eval/concat.json
+      - reports/eval/film_gate.json
+      - reports/comparison.json
+    outs:
+      - outputs/results.html:
+          cache: false

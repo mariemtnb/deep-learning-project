@@ -385,6 +385,14 @@ def report():
     return send_file(OUT / "dashboard.html")
 
 
+@app.get("/results")
+def results():
+    page = OUT / "results.html"
+    if not page.exists():
+        raise HTTPException(404, "outputs/results.html is missing: run `dvc repro results_page`")
+    return send_file(page)
+
+
 @app.get("/")
 @app.get("/<path:path>")
 def web(path: str = "index.html"):
