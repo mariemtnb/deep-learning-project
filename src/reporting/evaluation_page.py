@@ -141,8 +141,9 @@ def build(r: dict) -> str:
         ["Test AUC of this model", num(S["metrics"]["auc"])],
         ["Time per X-ray, CPU", f"{lat['onnx_cpu']['p50_ms']:.0f} ms (p95 "
                                 f"{lat['onnx_cpu']['p95_ms']:.0f} ms)"],
-        ["Time per X-ray, GPU", f"{lat['torch_gpu']['p50_ms']:.0f} ms (p95 "
-                                f"{lat['torch_gpu']['p95_ms']:.0f} ms)"],
+        *([["Time per X-ray, GPU", f"{lat['torch_gpu']['p50_ms']:.0f} ms (p95 "
+                                   f"{lat['torch_gpu']['p95_ms']:.0f} ms)"]]
+          if "torch_gpu" in lat else []),               # évalué sur une machine sans GPU
         ["Size", f"{S['size_mb']['encoder_fp32'] + S['size_mb']['head']:.0f} MB"],
         ["8-bit version (not used)", f"{qz['size_mb']:.0f} MB, AUC {qz['auc_int8']:.3f} against "
                                      f"{qz['auc_fp32']:.3f} on the same {qz['n']:,} X-rays"]])

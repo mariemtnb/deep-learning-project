@@ -52,12 +52,6 @@ jobs:
           done
           python -m src.reporting.evaluation_page --config configs/sample.yaml
 
-      - name: Site web
-        run: npm ci --prefix app/web && npm run build --prefix app/web
-
-      - name: Tests (données, chargement, modèles, reproductibilité)
-        run: pytest -v
-
       - name: Échec contrôlé (le pipeline doit s'arrêter)
         run: python scripts/demo_quality_failure.py --fault leak
 
@@ -71,3 +65,26 @@ jobs:
             build/sample/outputs
             build/sample/logs
             build/sample/reports/results.md
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Installation
+        run: |
+          pip install -r requirements.txt -r requirements-app.txt
+          pip install torch==2.14.1 torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-dl.txt
+
+      - name: Site web
+        run: npm ci --prefix app/web && npm run build --prefix app/web
+
+      - name: Tests (données, chargement, modèles, reproductibilité)
+        run: pytest -v
