@@ -21,7 +21,7 @@
 
 ## Tâche 6, vidéo
 
-La vidéo est `report/demo.mp4`. La voix est une voix de synthèse et le texte est aussi écrit en bas de l'écran.
+La vidéo est `report/demo.mp4`. Elle n'a pas de son : le texte est écrit en bas de l'écran.
 Le réentraînement et la simulation de dérive sont accélérés. Texte de la vidéo, à utiliser aussi pour refaire la
 démonstration en direct :
 
