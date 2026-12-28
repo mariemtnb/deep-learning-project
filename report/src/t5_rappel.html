@@ -1,7 +1,7 @@
 <h1 class="first">1. Objectif et point de départ</h1>
-<p>Le projet classe des radiographies thoraciques selon 14 pathologies, à partir de l'image et de quatre variables cliniques : âge, sexe, vue et numéro de suivi. En Tâche 4, cinq modèles ont été comparés sur un encodeur image figé. Trois faits en sont sortis :</p>
-<table><tr><th>Constat de la Tâche 4</th><th>Chiffre</th><th>Question posée à la Tâche 5</th></tr>
-<tr><td>La concaténation dépasse à peine l'image seule</td><td>0,7392 contre 0,7362</td><td>Le gain tient-il avec un meilleur encodeur ?</td></tr>
-<tr><td>FiLM + porte, notre choix, fait moins bien que la concaténation</td><td>−0,0045, significatif</td><td>Était-ce un défaut de réglage ?</td></tr>
-<tr><td>Tous les modèles plafonnent au même niveau</td><td>0,735 à 0,739</td><td>L'encodeur figé est-il bien la limite ?</td></tr></table>
-<p>Ce rapport répond à ces trois questions, puis examine le comportement du modèle quand les entrées se dégradent et ce sur quoi il s'appuie pour décider.</p>
+<p>Notre projet cherche 14 maladies sur des radios du thorax. Le modèle reçoit l'image et quatre informations sur le patient : l'âge, le sexe, la vue et le numéro de suivi. Dans ce rapport, nous appelons ces quatre informations « la clinique ». En Tâche 4, nous avons comparé cinq modèles. Ils utilisaient tous le même encodeur (la partie du réseau qui lit l'image), et cet encodeur était figé : il ne s'entraînait pas. Voici ce que nous avions trouvé :</p>
+<table><tr><th>Résultat de la Tâche 4</th><th>Chiffre</th><th>Question pour la Tâche 5</th></tr>
+<tr><td>La concaténation est à peine meilleure que l'image seule</td><td>0,7392 contre 0,7362</td><td>Est-ce encore vrai avec un meilleur encodeur ?</td></tr>
+<tr><td>FiLM + porte, notre choix, est moins bon que la concaténation</td><td>-0,0045, significatif</td><td>Est-ce qu'il était mal réglé ?</td></tr>
+<tr><td>Tous les modèles avec image ont presque le même score</td><td>0,735 à 0,739</td><td>Est-ce l'encodeur figé qui bloque ?</td></tr></table>
+<p>Ce rapport répond à ces trois questions. Ensuite, nous testons le modèle avec des données abîmées et nous regardons ce qu'il utilise pour décider.</p>

@@ -1,22 +1,22 @@
 <h1>3. Architecture DataOps et MLOps</h1>
 <h2>3.1 Principe</h2>
-<p>Tout ce qui produit un chiffre de ce rapport est une étape de <code>dvc.yaml</code>. Une étape déclare ses entrées, ses paramètres et ses sorties ; DVC ne la relance que si l'un d'eux a changé. Nous n'avons donc pas de notebook à exécuter dans le bon ordre, et un résultat peut être rattaché au code et aux données qui l'ont produit.</p>
-<table><tr><th>Phase</th><th>Étapes</th><th>Sortie principale</th></tr>
-<tr><td>Données</td><td>ingestion, validation brute, nettoyage, appariement, découpage, validation finale</td><td><code>dataset.parquet</code>, une ligne par radio</td></tr>
-<tr><td>Tâche 4</td><td><code>features</code>, <code>train@…</code>, <code>evaluate@…</code>, <code>compare</code></td><td>Cinq modèles sur encodeur figé</td></tr>
-<tr><td>Tâche 5</td><td><code>image_cache</code>, <code>finetune</code>, <code>optimize</code>, <code>protocol</code>, <code>ablation</code>, <code>robustness</code>, <code>explain</code>, <code>select</code></td><td>Modèle retenu et ses preuves</td></tr>
-<tr><td>Tâche 6</td><td>scénario de dérive, service, réentraînement</td><td>API, site, versions du registre</td></tr></table>
-<h2>3.2 Des contrôles qui bloquent</h2>
-<p>Les données sont contrôlées deux fois, avant et après le nettoyage, avec des schémas pandera et des règles écrites pour ce jeu. Un contrôle bloquant arrête le pipeline. Les plus utiles ont été :</p>
-<ul><li><b>Aucun patient commun</b> entre entraînement, validation et test ;</li>
-<li><b>Couverture image–clinique</b> de 100 %, appariée par nom de fichier ;</li>
-<li><b>Âges plausibles</b>, qui a révélé les 16 âges impossibles ;</li>
-<li><b>Écart de prévalence</b> entre ensembles, simple avertissement, mais c'est lui qui nous a appris que le test officiel est plus difficile que la validation.</li></ul>
-<h2>3.3 Trois outils, trois rôles</h2>
-<table><tr><th>Outil</th><th>Ce qu'il versionne</th><th>Question à laquelle il répond</th></tr>
-<tr><td>Git</td><td>Code, configuration, <code>dvc.lock</code>, rapports</td><td>Quel code a produit ce résultat ?</td></tr>
-<tr><td>DVC</td><td>Données, vecteurs, modèles</td><td>Avec quelles données exactement ?</td></tr>
-<tr><td>MLflow</td><td>Exécutions, métriques, versions du modèle</td><td>Quel essai était le meilleur, et lequel est en service ?</td></tr></table>
-<p>Chaque exécution MLflow porte le commit Git et l'empreinte MD5 de <code>dataset.parquet</code>. Les images brutes (47 Go) ne sont ni dans Git ni dans DVC : l'empreinte des données et la procédure de téléchargement suffisent à les retrouver.</p>
-<h2>3.4 Reproductibilité</h2>
-<p>Les paramètres sont regroupés dans <code>configs/params.yaml</code> et les graines sont fixées. En Tâche 4, relancer les 15 entraînements sur le commit final a redonné exactement les mêmes scores. Un échantillon de quelques dizaines de patients accompagne le dépôt : il permet à la CI, et à toute personne sans les 47 Go, d'exécuter la chaîne complète. Ses scores n'ont aucune valeur, il vérifie seulement que le code tourne.</p>
+<p>Chaque étape du projet est écrite dans le fichier <code>dvc.yaml</code>, avec ses entrées, ses paramètres et ses sorties. DVC relance une étape seulement si quelque chose a changé. Nous n'avons pas besoin de lancer des notebooks dans le bon ordre, et nous savons toujours quel code et quelles données ont donné un résultat.</p>
+<table><tr><th>Partie</th><th>Étapes</th><th>Résultat</th></tr>
+<tr><td>Données</td><td>lecture, premier contrôle, nettoyage, liaison image et clinique, découpage, contrôle final</td><td><code>dataset.parquet</code>, une ligne par radio</td></tr>
+<tr><td>Tâche 4</td><td><code>features</code>, <code>train</code>, <code>evaluate</code>, <code>compare</code></td><td>Cinq modèles avec encodeur figé</td></tr>
+<tr><td>Tâche 5</td><td><code>image_cache</code>, <code>finetune</code>, <code>optimize</code>, <code>protocol</code>, <code>ablation</code>, <code>robustness</code>, <code>explain</code>, <code>select</code></td><td>Le modèle final et son évaluation</td></tr>
+<tr><td>Tâche 6</td><td>simulation de dérive, service, réentraînement</td><td>API, site web, versions du modèle</td></tr></table>
+<h2>3.2 Contrôle des données</h2>
+<p>Nous contrôlons les données deux fois, avant et après le nettoyage, avec pandera et avec nos propres règles. Si un contrôle important échoue, le pipeline s'arrête. Voici les plus utiles :</p>
+<ul><li><b>Aucun patient en commun</b> entre l'entraînement, la validation et le test ;</li>
+<li><b>Chaque image a sa ligne clinique</b>, retrouvée grâce au nom du fichier ;</li>
+<li><b>Les âges sont possibles</b> : c'est ce contrôle qui a trouvé les 16 âges faux ;</li>
+<li><b>Les maladies ont une fréquence proche dans chaque ensemble.</b> Ce contrôle donne seulement un avertissement. Grâce à lui, nous avons vu que le test officiel est plus difficile que la validation.</li></ul>
+<h2>3.3 Git, DVC et MLflow</h2>
+<table><tr><th>Outil</th><th>Ce qu'il garde</th><th>À quoi il nous sert</th></tr>
+<tr><td>Git</td><td>Le code, la configuration, <code>dvc.lock</code>, les rapports</td><td>Savoir quel code a donné un résultat</td></tr>
+<tr><td>DVC</td><td>Les données, les vecteurs, les modèles</td><td>Savoir quelles données ont été utilisées</td></tr>
+<tr><td>MLflow</td><td>Les essais, les scores, les versions du modèle</td><td>Comparer les essais et savoir quel modèle est en service</td></tr></table>
+<p>Chaque essai dans MLflow garde le commit Git et l'empreinte MD5 de <code>dataset.parquet</code>. Les images (47 Go) ne sont ni dans Git ni dans DVC, car elles sont trop lourdes. On peut les télécharger de nouveau en suivant le README.</p>
+<h2>3.4 Refaire les résultats</h2>
+<p>Tous les paramètres sont dans <code>configs/params.yaml</code> et les graines sont fixées. En Tâche 4, nous avons relancé les 15 entraînements et nous avons eu exactement les mêmes scores. Le dépôt contient aussi un petit échantillon de patients. Il permet de lancer toute la chaîne sans télécharger les 47 Go, sur GitHub ou sur un autre PC. Les scores de cet échantillon ne veulent rien dire, il sert seulement à vérifier que le code marche.</p>

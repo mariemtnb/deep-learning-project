@@ -1,7 +1,7 @@
 {
   "stage": "results_page",
-  "started_at": "2026-12-07T07:29:12",
-  "git_commit": "cb4a447",
+  "started_at": "2026-12-28T08:04:59",
+  "git_commit": "c9c8c58",
   "config": "configs/params.yaml",
   "inputs": {
     "reports/eval/image_only.json": "35cef2e10b34476f9b87b5af989a6a4e",
@@ -11,11 +11,11 @@
     "reports/eval/film_gate.json": "f682f696d72a4464dfa841c06ac6dea1"
   },
   "outputs": {
-    "outputs/results.html": "d7318b5bd1c5980cbad3f38f12904f99"
+    "outputs/results.html": "4d20cbf6300b8c0a133d5e2d27c7b8e6"
   },
   "stats": {
     "models": 5
   },
   "status": "ok",
-  "duration_s": 0.07
+  "duration_s": 0.11
 }

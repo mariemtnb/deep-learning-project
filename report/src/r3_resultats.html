@@ -1,36 +1,36 @@
 <h1>4. Résultats</h1>
-<h2>4.1 Affiner l'encodeur change tout, sauf l'intérêt de la fusion</h2>
+<h2>4.1 Comparaison des cinq modèles</h2>
 {{RES_MAIN}}
-<p class="fig-cap">Moyenne ± écart-type sur 5 graines, test officiel. L'ensemble fait la moyenne des probabilités des 5 graines ; c'est lui que le bootstrap évalue.</p>
-<p>Tous les modèles qui voient l'image gagnent environ 0,07 d'AUC par rapport à la Tâche 4 (0,811 contre 0,736 pour l'image seule). L'hypothèse formulée alors est confirmée : <b>c'est la représentation de l'image qui limitait les scores.</b></p>
-<p>L'autre résultat est moins agréable. En Tâche 4, la concaténation battait l'image seule de 0,003. Avec un bon encodeur, cet avantage disparaît.</p>
+<p class="fig-cap">Moyenne ± écart-type sur 5 graines, test officiel. L'ensemble est la moyenne des probabilités des 5 graines. Le bootstrap est fait sur cet ensemble.</p>
+<p>Tous les modèles qui utilisent l'image gagnent environ 0,07 d'AUC par rapport à la Tâche 4. L'image seule passe de 0,736 à 0,811. Notre idée de la Tâche 4 était donc bonne : <b>c'était l'encodeur qui limitait les scores.</b></p>
+<p>L'autre résultat nous a déçus. En Tâche 4, la concaténation était meilleure que l'image seule de 0,003. Avec le nouvel encodeur, cet avantage n'existe plus.</p>
 {{RES_TESTS}}
-<p class="fig-cap">Écart entre ensembles. McNemar : nombre de pathologies où les décisions diffèrent après correction de Holm.</p>
-<ul><li><b>Aucune fusion ne bat l'image seule.</b> La concaténation est à égalité (l'intervalle contient zéro). FiLM + porte et la fusion tardive sont légèrement en dessous, et l'écart est significatif.</li>
-<li><b>Ces écarts sont minuscules.</b> 0,002 d'AUC n'aurait aucune conséquence pratique. Avec 25&nbsp;596 images, un test détecte des différences sans importance.</li>
-<li><b>McNemar et l'AUC ne disent pas la même chose.</b> Les décisions diffèrent sur 10 à 13 pathologies, parce que les seuils d'alerte tombent à des endroits différents, pas parce qu'un modèle classe mieux.</li>
-<li><b>Wilcoxon</b> donne au mieux p = 0,062, sa limite avec 5 paires (section 2.3).</li></ul>
-<h2>4.2 Pourquoi la clinique n'apporte plus rien</h2>
-<p>La clinique seule atteint 0,633 : elle contient bien une information. Pourquoi ne s'ajoute-t-elle pas à l'image ? Une explication possible est que l'image la contient déjà. Nous l'avons vérifié avec une sonde linéaire : un modèle linéaire essaie de retrouver chaque variable clinique à partir du seul vecteur image, que l'encodeur a appris sans jamais voir ces variables.</p>
+<p class="fig-cap">Écart entre ensembles. McNemar : nombre de maladies où les décisions sont différentes après la correction de Holm.</p>
+<ul><li><b>Aucune fusion n'est meilleure que l'image seule.</b> La concaténation est à égalité, car son intervalle contient zéro. FiLM + porte et la fusion tardive sont un peu en dessous, et cet écart est significatif.</li>
+<li><b>Ces écarts sont très petits.</b> Une différence de 0,002 ne changerait rien en pratique. Le test contient 25&nbsp;596 images, donc même un écart sans importance peut être significatif.</li>
+<li><b>McNemar trouve des différences sur 10 à 13 maladies.</b> Cela vient surtout des seuils d'alerte, qui ne sont pas placés au même endroit. Cela ne veut pas dire qu'un modèle classe mieux.</li>
+<li><b>Wilcoxon</b> donne au mieux p = 0,062, la plus petite valeur possible avec 5 paires (section 2.3).</li></ul>
+<h2>4.2 Pourquoi la clinique n'aide pas</h2>
+<p>Avec la clinique seule, l'AUC est de 0,633. Elle contient donc une information utile. Alors pourquoi n'aide-t-elle pas quand on l'ajoute à l'image ? Nous avons pensé que l'image contenait déjà cette information. Pour le vérifier, nous avons entraîné un petit modèle linéaire qui essaie de retrouver l'âge, le sexe, la vue et le suivi en utilisant seulement le vecteur de l'image. L'encodeur n'a jamais vu ces variables pendant son entraînement.</p>
 {{PROBE}}
-<p class="fig-cap">Sonde apprise sur 12 000 radios du train, mesurée sur 12 000 radios du test (graine 0).</p>
-<p><b>La radio dit presque tout ce que la clinique dit.</b> La vue y est lisible à coup sûr, le sexe presque toujours, l'âge à 9 ans près en moyenne. Donner ces variables une seconde fois n'apprend presque rien au modèle. Avec l'encodeur figé de la Tâche 4, moins adapté aux radios, elles gardaient une petite utilité. Notre conclusion ne vaut que pour ces quatre variables : des symptômes, une température ou un bilan sanguin ne se lisent pas sur une radio et pourraient apporter davantage.</p>
-<h2>4.3 Résultats par pathologie</h2>
+<p class="fig-cap">Petit modèle entraîné sur 12 000 radios d'entraînement et testé sur 12 000 radios du test (graine 0).</p>
+<p><b>La radio contient déjà une grande partie de la clinique.</b> On retrouve la vue presque à chaque fois, le sexe très souvent, et l'âge avec une erreur moyenne de 9 ans. Donner ces informations une deuxième fois n'apprend presque rien au modèle. Cette conclusion est valable pour nos quatre variables seulement. Des symptômes, une température ou une prise de sang ne se voient pas sur une radio et pourraient aider davantage.</p>
+<h2>4.3 Résultats par maladie</h2>
 {{RES_CLASSES}}
-<p>Les écarts entre pathologies dépassent largement les écarts entre modèles. Emphysema et Hernia dépassent 0,90 ; Infiltration et Pneumonia restent vers 0,70. Ces deux dernières désignent des opacités qui se ressemblent, et leurs étiquettes viennent de textes rédigés de façon variable. Hernia compte très peu de cas : son score varie d'un modèle à l'autre sans que l'on puisse en tirer une conclusion.</p>
+<p>Les scores changent beaucoup d'une maladie à l'autre, bien plus que d'un modèle à l'autre. Emphysema et Hernia dépassent 0,90. Infiltration et Pneumonia restent autour de 0,70. Ces deux maladies se ressemblent sur une radio, et les comptes rendus ne les décrivent pas toujours de la même façon. Hernia a très peu de cas, donc il ne faut pas trop se fier à ses différences entre modèles.</p>
 {{FIG_ROC}}
-<p>Les courbes précision-rappel rappellent une réalité que l'AUC cache : sur une pathologie rare, la plupart des alertes sont fausses. Pour Pneumonia, au seuil choisi, la précision est de 6 %.</p>
+<p>Les courbes précision-rappel montrent un problème que l'AUC ne montre pas : pour une maladie rare, la plupart des alertes sont fausses. Pour Pneumonia, au seuil choisi, seulement 6 % des alertes sont justes.</p>
 {{FIG_CONF}}
-<h2>4.4 Les probabilités sont-elles fiables ?</h2>
+<h2>4.4 Peut-on croire les probabilités ?</h2>
 {{RES_ECE}}
 {{FIG_REL}}
-<p>Les sorties brutes sont trop élevées, conséquence de la pondération des classes rares. La calibration de Platt divise l'erreur par dix environ, sans changer le classement ni l'AUC. Quand le modèle annonce 40 %, la pathologie est présente dans environ 40 % des cas.</p>
+<p>Avant correction, les probabilités sont trop hautes, parce que nous donnons plus de poids aux maladies rares. La méthode de Platt divise l'erreur par 10 environ. Elle ne change pas l'AUC. Après correction, quand le modèle annonce 40 %, la maladie est présente dans environ 40 % des cas.</p>
 <h2>4.5 Où le modèle se trompe</h2>
 {{RES_SUB}}
-<p class="fig-cap">AUC macro moyenne par sous-groupe.</p>
-<p>Le modèle est moins bon sur les clichés AP, souvent pris au lit, chez les moins de 30 ans et chez les patients très suivis. Ce ne sont pas des détails : les patients alités et très suivis sont aussi les plus malades. L'écart entre femmes et hommes est de 0,003.</p>
+<p class="fig-cap">AUC macro moyenne par groupe de patients.</p>
+<p>Le modèle est moins bon sur les vues AP (souvent prises au lit), chez les moins de 30 ans et chez les patients qui ont beaucoup de radios. C'est un vrai problème, car les patients au lit ou très suivis sont souvent les plus malades. Entre les femmes et les hommes, l'écart est seulement de 0,003.</p>
 {{RES_ERR}}
-<p>Le taux d'erreur augmente quand les deux modalités se contredisent, et surtout avec le nombre de pathologies présentes sur l'image.</p>
+<p>Le modèle se trompe plus souvent quand l'image et la clinique ne sont pas d'accord, et surtout quand il y a plusieurs maladies sur la même radio.</p>
 {{RES_CONF}}
-<p class="fig-cap">Erreurs commises avec une forte confiance (extrait).</p>
-<p>Plusieurs « faux positifs » à plus de 0,7 portent l'étiquette <i>No Finding</i>, ou une étiquette voisine (Infiltration prédite, Consolidation notée). Certains sont peut-être des erreurs d'étiquetage plutôt que du modèle, mais seul un radiologue pourrait le dire.</p>
+<p class="fig-cap">Exemples d'erreurs où le modèle était très sûr de lui.</p>
+<p>Plusieurs erreurs avec une probabilité de plus de 0,7 concernent des radios notées <i>No Finding</i>, ou une maladie proche (Infiltration prédite, Consolidation notée). Il est possible que l'étiquette soit fausse et pas le modèle, mais il faudrait un radiologue pour le dire.</p>

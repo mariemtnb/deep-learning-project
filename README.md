@@ -195,7 +195,7 @@ Les expériences sont décrites dans `configs/params.yaml` (sections `model`,
 **Consulter les expériences :**
 
 ```bash
-mlflow ui --backend-store-uri sqlite:///mlflow.db     # http://127.0.0.1:5000
+python scripts/mlflow_ui.py     # http://127.0.0.1:5000
 ```
 
 Chaque exécution (une par modèle et par graine) contient la configuration complète,
@@ -260,8 +260,8 @@ Pour les reconstruire : `python report/compose.py`, `python report/build_report.
 
 1. `dvc repro train@film_gate` après une modification de `train.lr` : seules les étapes
    de ce modèle tournent.
-2. `mlflow ui --backend-store-uri sqlite:///mlflow.db` : sélectionner les exécutions et
+2. `python scripts/mlflow_ui.py` : sélectionner les exécutions et
    « Compare » (courbes d'AUC de validation, tags, paramètres).
 3. `pytest tests/test_models.py -v -k "overfits or missing or reproducible"`.
 
-**Tâches 5 et 6 :** le déroulé minuté est dans `report/script_demo.md`.
+**Tâches 5 et 6 :** le déroulé minuté est dans `report/script_demo.md`, la vidéo dans `report/demo.mp4`.

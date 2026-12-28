@@ -1,17 +1,18 @@
 <h2>2.1 Ce qui change par rapport à la Tâche 4</h2>
-<p>La Tâche 4 s'arrêtait sur une hypothèse : l'encodeur image, pré-entraîné sur des photos ordinaires et jamais adapté aux radios, limitait tous les modèles. Nous commençons donc par l'affiner. Le DenseNet-121 est réentraîné en entier sur les 77&nbsp;724 radios du train, pendant 5 époques, avec un taux d'apprentissage maximal de 2·10<sup>−4</sup> pour l'encodeur et de 10<sup>−3</sup> pour la tête. L'opération est répétée avec 5 graines, ce qui donne 5 encodeurs différents.</p>
-<p>Chaque encodeur sert ensuite à calculer un vecteur de 1&nbsp;024 valeurs par image, mis en cache. Les têtes de fusion s'entraînent sur ces vecteurs, en quelques secondes au lieu de plusieurs minutes. C'est ce qui rend possibles 40 essais d'optimisation pour chacune des 5 familles, puis 5 graines par variante d'ablation.</p>
-<div class="box"><b>La limite de ce choix.</b> L'encodeur est affiné sur l'image seule, puis figé pendant l'entraînement de la fusion. Ce n'est pas un entraînement de bout en bout : la clinique ne peut pas influencer les couches de convolution. FiLM agit donc toujours en fin de réseau.</div>
+<p>À la fin de la Tâche 4, nous pensions que l'encodeur limitait tous les modèles, car il avait appris sur des photos ordinaires et jamais sur des radios. Nous avons donc commencé par l'affiner, c'est-à-dire continuer son entraînement sur nos radios. Le DenseNet-121 est réentraîné en entier sur les 77&nbsp;724 radios d'entraînement, pendant 5 époques. Le taux d'apprentissage maximal est de 2·10<sup>-4</sup> pour l'encodeur et de 10<sup>-3</sup> pour la tête (la dernière partie du réseau, qui donne les scores). Nous avons fait cet entraînement 5 fois avec 5 graines. Une graine fixe le hasard de l'entraînement, donc nous obtenons 5 encodeurs différents.</p>
+<p>Chaque encodeur transforme ensuite chaque image en un vecteur de 1&nbsp;024 nombres, que nous gardons sur le disque. Les têtes de fusion s'entraînent sur ces vecteurs en quelques secondes au lieu de plusieurs minutes. Grâce à cela, nous avons pu faire 40 essais de réglage pour chacun des 5 modèles.</p>
+<div class="box"><b>La limite de ce choix.</b> L'encodeur est affiné avec l'image seule, puis il est figé quand nous entraînons la fusion. La clinique ne peut donc pas changer la façon dont l'encodeur lit l'image. FiLM agit seulement à la fin du réseau.</div>
 <h2>2.2 Règles fixées avant de regarder les résultats</h2>
-<ul><li>Le test officiel (25&nbsp;596 images, 2&nbsp;797 patients) ne sert ni à régler, ni à choisir. Le code d'optimisation ne le charge pas pour calculer son objectif.</li>
-<li>Toutes les familles reçoivent le même budget d'optimisation, modèles unimodaux compris. Un modèle proposé bien réglé face à des références laissées par défaut gagnerait sans mérite.</li>
-<li>Chaque résultat est donné sur 5 graines, avec moyenne et écart-type.</li>
-<li>Les critères de choix du modèle final sont écrits dans le code avant l'évaluation (section 8).</li></ul>
+<ul><li>Le test officiel (25&nbsp;596 images, 2&nbsp;797 patients) ne sert ni à régler les modèles, ni à en choisir un.</li>
+<li>Chaque modèle a le même nombre d'essais de réglage, même les modèles simples. Sinon la comparaison ne serait pas juste.</li>
+<li>Chaque résultat est calculé sur 5 graines. Nous donnons la moyenne et l'écart-type.</li>
+<li>Les critères pour choisir le modèle final sont écrits dans le code avant l'évaluation (section 8).</li></ul>
 <h2>2.3 Statistiques</h2>
+<p>Notre mesure principale est l'AUC : 0,5 veut dire que le modèle répond au hasard, 1 veut dire qu'il classe parfaitement. L'AUC macro est la moyenne sur les 14 maladies. « IC à 95 % » veut dire intervalle de confiance.</p>
 <table><tr><th>Question</th><th>Méthode</th><th>Pourquoi</th></tr>
-<tr><td>Quelle est l'incertitude due au test ?</td><td>Bootstrap de 500 tirages sur les <b>patients</b>, IC à 95 %</td><td>Un patient a jusqu'à 184 images : les tirer une par une donnerait des intervalles trop étroits</td></tr>
-<tr><td>Deux modèles diffèrent-ils ?</td><td>Mêmes tirages pour les deux, IC sur la différence</td><td>L'appariement retire la variabilité commune</td></tr>
-<tr><td>Leurs décisions diffèrent-elles ?</td><td>McNemar exact par pathologie, correction de Holm</td><td>14 tests à la fois : sans correction, un faux positif est probable</td></tr>
-<tr><td>L'écart tient-il d'une graine à l'autre ?</td><td>Wilcoxon sur les 5 paires</td><td>Demandé par l'énoncé, mais avec 5 paires la plus petite valeur p possible est 0,0625 : ce test ne peut pas conclure seul à 5 %</td></tr>
-<tr><td>Les probabilités sont-elles fiables ?</td><td>ECE avant et après calibration de Platt, réglée sur la validation</td><td>La pondération des classes rares gonfle les probabilités brutes</td></tr></table>
-<p>McNemar suppose des observations indépendantes, ce qui n'est pas tout à fait vrai ici puisqu'un patient a plusieurs images. Nous le donnons parce qu'il est demandé, mais nos conclusions s'appuient sur le bootstrap par patient.</p>
+<tr><td>Le score dépend-il des patients du test ?</td><td>Bootstrap : 500 tirages au hasard de <b>patients</b>, IC à 95 %</td><td>Un patient a jusqu'à 184 images. Tirer les images une par une donnerait un intervalle trop petit</td></tr>
+<tr><td>Deux modèles sont-ils différents ?</td><td>Les mêmes tirages pour les deux, IC sur la différence</td><td>Les deux modèles sont comparés sur les mêmes patients</td></tr>
+<tr><td>Donnent-ils les mêmes décisions ?</td><td>Test de McNemar par maladie, correction de Holm</td><td>Nous faisons 14 tests, donc il faut corriger le risque de se tromper par hasard</td></tr>
+<tr><td>La différence reste-t-elle avec d'autres graines ?</td><td>Test de Wilcoxon sur les 5 paires</td><td>Demandé dans l'énoncé. Avec 5 paires, la plus petite valeur p possible est 0,0625, donc ce test ne peut jamais passer sous 5 %</td></tr>
+<tr><td>Les probabilités sont-elles justes ?</td><td>Erreur de calibration (ECE), avant et après la méthode de Platt</td><td>Nous donnons plus de poids aux maladies rares, ce qui rend les probabilités trop hautes</td></tr></table>
+<p>Le test de McNemar suppose que les images sont indépendantes. Ce n'est pas tout à fait vrai, car un patient peut avoir plusieurs images. Nous le donnons parce qu'il est demandé, mais nos conclusions viennent du bootstrap par patient.</p>

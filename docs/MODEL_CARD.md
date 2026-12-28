@@ -67,12 +67,12 @@ Le modèle est moins bon chez les moins de 30 ans, sur les clichés AP et chez l
 
 ## 5. Limites connues
 
-- **Les données cliniques n'apportent rien de mesurable.** L'écart avec l'image seule est de −0,0004
-  (IC 95 % : −0,0018 à +0,0009). Remplacer les données cliniques par celles d'un autre patient ne
+- **Les données cliniques n'apportent rien de mesurable.** L'écart avec l'image seule est de -0,0004
+  (IC 95 % : -0,0018 à +0,0009). Remplacer les données cliniques par celles d'un autre patient ne
   change pas l'AUC.
 - **Sensible à la qualité de l'image.** Un bruit léger (σ = 0,03) fait passer l'AUC de 0,81 à 0,67 ;
   le flou et la compression JPEG la dégradent aussi. La luminosité a peu d'effet.
-- **Étiquettes bruitées**, extraites automatiquement des comptes rendus, y compris dans le test.
+- **Étiquettes avec des erreurs**, extraites automatiquement des comptes rendus, y compris dans le test.
 - **Un seul hôpital** américain. Sur 624 radios pédiatriques d'un autre hôpital, l'AUC de Pneumonia est de 0,66.
 - **La carte de chaleur est grossière.** Son maximum tombe dans la boîte du radiologue 34 fois sur 100
   (hasard : 8 sur 100). Elle montre une zone d'influence, pas une lésion.

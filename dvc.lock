@@ -1114,8 +1114,8 @@ stages:
       size: 3475
     - path: src/compare.py
       hash: md5
-      md5: 50b8b34117d2b2888467aca0bb3c57cf
-      size: 7869
+      md5: 35bc76b8d5228a558d7a90e83b73e095
+      size: 7712
     outs:
     - path: reports/comparison.json
       hash: md5
@@ -1132,8 +1132,8 @@ stages:
       nfiles: 2
     - path: reports/results.md
       hash: md5
-      md5: 3b84d0f2699b33b89f5c33b0e991f9e5
-      size: 1382
+      md5: 54dcc4df6fe0bd9b139f2f82dce92943
+      size: 1356
   results_page:
     cmd: python -m src.reporting.results_page
     deps:
@@ -1163,13 +1163,13 @@ stages:
       size: 3475
     - path: src/reporting/results_page.py
       hash: md5
-      md5: e81f04cfed7deba6831a4132dd8cceaa
-      size: 16831
+      md5: 0a6b32c14ab43261c084284d89491a38
+      size: 16497
     outs:
     - path: outputs/results.html
       hash: md5
-      md5: d7318b5bd1c5980cbad3f38f12904f99
-      size: 508571
+      md5: 4d20cbf6300b8c0a133d5e2d27c7b8e6
+      size: 508566
   image_cache:
     cmd: python -m src.finetune cache
     deps:
@@ -1753,10 +1753,10 @@ stages:
       nfiles: 12
     - path: src/reporting/evaluation_page.py
       hash: md5
-      md5: 14ae1877a5b25cd2b51ec49e8bd23e4f
-      size: 11241
+      md5: 2b55cef5001df68114fd2d94835df4fb
+      size: 11221
     outs:
     - path: outputs/evaluation.html
       hash: md5
-      md5: 2d4984cc9b0f61fd044a65c449321f91
-      size: 39961
+      md5: a0973c144be63db767259077b7b775be
+      size: 39939

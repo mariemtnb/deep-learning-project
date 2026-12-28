@@ -3,9 +3,21 @@ auteurs: "Abir Mhamdi · Mariem Tanabene · Nouhe Laaroussi"
 depot: "github.com/mariemtnb/deep-learning-project"
 date: "Novembre 2026"
 
-# Section 9.5 du rapport final : qui a fait quoi. Écrivez une phrase par personne entre les
-# guillemets, puis : python report/compose.py && python report/build_report.py rapport_final
+# Section 9.5 du rapport final : qui est responsable de quoi. Après modification :
+# python report/compose.py && python report/build_report.py rapport_final
 repartition:
-  Abir Mhamdi: ""
-  Mariem Tanabene: ""
-  Nouhe Laaroussi: ""
+  Abir Mhamdi:
+    "1 à 3": "Collecte et nettoyage des données, contrôles de qualité, découpage par patient"
+    "4": "Préparation des images et des vecteurs, poids des maladies rares"
+    "5": "Ablation et tests de robustesse"
+    "6": "Surveillance, simulation de dérive, Prometheus et Grafana"
+  Mariem Tanabene:
+    "1 à 3": "Pipeline DVC, architecture du projet, tests automatiques"
+    "4": "Code des cinq modèles, entraînement, suivi dans MLflow"
+    "5": "Affinage de l'encodeur et réglages avec Optuna"
+    "6": "Export ONNX, API, boucle de réentraînement"
+  Nouhe Laaroussi:
+    "1 à 3": "Exploration des données, état de l'art, choix de la fusion"
+    "4": "Métriques, comparaison des modèles, page des résultats"
+    "5": "Tests statistiques, explicabilité, choix du modèle final"
+    "6": "Site web, Docker et GitHub Actions, IA responsable"

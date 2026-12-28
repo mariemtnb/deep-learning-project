@@ -71,7 +71,7 @@ d.text(s, ["**Découpage par patient.** Un patient a jusqu'à 184 clichés : le 
        8.7, 2.0, 4, 4.5, 17, gap=16)
 
 # 4
-s = d.slide("Chaque chiffre vient d'une étape que l'on peut relancer",
+s = d.slide("Les étapes de notre projet",
             "DVC relie données, code et résultats. MLflow garde les essais et le registre des modèles. "
             "La boucle du bas ramène un nouveau modèle en service, sur décision humaine.")
 top = [("Données", "Contrôles pandera, découpage par patient, versions DVC"),
@@ -88,7 +88,7 @@ arrow(s, 11.3, 3.7, 9.55, 5.3)
 arrow(s, 8.2, 4.75, 8.2, 3.7)
 
 # 5
-s = d.slide("Cinq modèles qui ne diffèrent que par la fusion",
+s = d.slide("Nous comparons cinq modèles",
             "Même encodeur DenseNet-121, même tête, mêmes données. FiLM était notre proposition de la Tâche 3 : "
             "la clinique modifie la façon de lire l'image, et la porte dose son apport.")
 d.table(s, [["Modèle", "Comment les deux sources se rencontrent", "Rôle"],
@@ -102,7 +102,7 @@ d.text(s, "Si une source manque, un vecteur appris la remplace. Tous les modèle
        .65, 5.3, 12, .8, 17)
 
 # 6
-s = d.slide("Adapter l'encodeur aux radios apporte 0,07 d'AUC à tous les modèles qui voient l'image",
+s = d.slide("Affiner l'encodeur sur nos radios apporte 0,07 d'AUC",
             "En Tâche 4, l'encodeur venait d'ImageNet et restait figé : tous les modèles plafonnaient vers 0,74. "
             "En Tâche 5, nous l'avons affiné sur les radios, avec 5 graines. Le gain est le même partout.")
 d.chart(s, MODELES, {"Tâche 4, encodeur figé": [.7362, .6372, .7368, .7392, .7352],
@@ -116,9 +116,9 @@ s = d.slide("Avec un bon encodeur, aucune fusion ne bat l'image seule",
             "La concaténation est à égalité : son intervalle contient zéro. Les deux autres sont un peu en dessous. "
             "Ces écarts sont trop petits pour compter en pratique. Le gain de 0,003 vu en Tâche 4 a disparu.")
 d.table(s, [["Comparé à l'image seule", "Écart d'AUC", "Intervalle à 95 %", "Conclusion"],
-            ["Concaténation", "−0,0004", "[−0,0018 ; +0,0009]", "Pas de différence"],
-            ["Fusion tardive", "−0,0016", "[−0,0031 ; −0,0001]", "Légèrement en dessous"],
-            ["FiLM + porte", "−0,0018", "[−0,0037 ; −0,0003]", "Légèrement en dessous"]],
+            ["Concaténation", "-0,0004", "[-0,0018 ; +0,0009]", "Pas de différence"],
+            ["Fusion tardive", "-0,0016", "[-0,0031 ; -0,0001]", "Légèrement en dessous"],
+            ["FiLM + porte", "-0,0018", "[-0,0037 ; -0,0003]", "Légèrement en dessous"]],
         .65, 1.8, 12, [3.4, 2, 3, 3], 18, hl=(1,))
 d.text(s, ["**Même budget pour tous.** 40 essais Optuna par famille, puis 5 graines.",
            "**Intervalles par patient.** 500 tirages de patients entiers, car leurs radios se ressemblent.",
@@ -137,7 +137,7 @@ d.text(s, "Cette conclusion vaut pour nos quatre variables. Des symptômes ou un
           "radio et pourraient apporter davantage.", .65, 4.8, 11.8, 1, 18)
 
 # 9
-s = d.slide("Deux éléments portent le modèle : l'image et l'encodeur affiné",
+s = d.slide("L'image et l'encodeur affiné comptent le plus",
             "On part de FiLM + porte et on retire une chose à la fois. Sans pondération des classes, la perte est faible "
             "mais significative. La clinique, FiLM et l'abandon de modalité n'ont pas d'effet mesurable.")
 d.chart(s, ["Sans image", "Encodeur figé", "Sans pondération des classes", "Fusion tardive au lieu de FiLM",
@@ -146,10 +146,10 @@ d.chart(s, ["Sans image", "Encodeur figé", "Sans pondération des classes", "Fu
         .65, 1.7, 8.2, 5.0, "bar", fmt="0.000", lo=-.03, hi=.21, title="AUC perdue par rapport au modèle complet")
 d.text(s, ["Seules les trois premières pertes sont significatives.",
            "Les valeurs négatives sont de légers gains, dans la marge d'erreur.",
-           "**Notre proposition de départ était plus compliquée que nécessaire.**"], 9.2, 2.3, 3.5, 3.6, 18, gap=16)
+           "**Notre modèle de départ était trop compliqué.**"], 9.2, 2.3, 3.5, 3.6, 18, gap=16)
 
 # 10
-s = d.slide("Sans la radio, le modèle ne sait plus conclure",
+s = d.slide("Sans la radio, le modèle ne marche plus",
             "À l'entraînement, nous retirions parfois la clinique, jamais l'image. Sans radio, la concaténation tombe "
             "presque au hasard, sous la clinique seule. Le service refuse donc de conclure dans ce cas.")
 miss = robust["missing"]["image"]
@@ -167,32 +167,32 @@ d.card(s, 8.5, 4.3, 4.2, 2.1, "0,81 → 0,67", "avec un bruit à peine visible s
 g = Image.open(ROOT / "reports/plots/t5/gallery.png").convert("RGB")
 crop = HERE / "img" / "gradcam.png"
 g.crop((0, 0, 540, round(g.height / 2))).save(crop)
-s = d.slide("Les cartes de chaleur sont utiles, à condition de les contrôler",
+s = d.slide("Les cartes de chaleur aident, mais il faut les vérifier",
             "Trois exemples justes. Une carte plausible ne prouve rien, donc nous avons fait trois contrôles. Le service "
             "utilise Grad-CAM pour sa vitesse. L'occlusion est plus fiable mais trop lente pour une réponse immédiate.")
 d.image(s, crop, .65, 1.65, 4.2, 5.2)
 d.table(s, [["Méthode", "Pointe dans la boîte du radiologue", "Suit bien le modèle ?"],
             ["Grad-CAM", "34 %", "Oui, avec prudence"],
             ["Integrated Gradients", "49 %", "Non, change peu si on détruit le modèle"],
-            ["Occlusion", "37 %", "Oui, la plus fiable"], ["Hasard", "8 %", "–"]],
+            ["Occlusion", "37 %", "Oui, la plus fiable"], ["Hasard", "8 %", ""]],
         5.3, 1.9, 7.4, [2.3, 2.4, 3], 15, hl=(1,))
 d.text(s, ["Le meilleur score sur les boîtes n'est pas la meilleure explication.",
            "Les petites lésions restent mal localisées : 11 % pour Nodule avec Grad-CAM."], 5.3, 4.8, 7.3, 1.6, 18, gap=12)
 
 # 12
-s = d.slide("Le modèle est en service, sur un site que l'on peut essayer",
+s = d.slide("Notre site web permet d'essayer le modèle",
             "Démonstration ou vidéo ici. Une prédiction avec sa carte, puis l'ajout d'une radio avec description. "
             "Le modèle se trompe parfois sur les exemples proposés ; nous les avons laissés.")
 d.image(s, HERE / "img/site_predict.jpg", .65, 1.7, 7.6, 5.05)
 p = load["predict"]["1"]
-d.text(s, [f"**Rapide.** {p['p50_ms']:.0f} ms par prédiction en médiane, sur processeur.",
-           "**Prudent.** Il avertit si l'image ne ressemble pas à une radio du thorax, et ne conclut pas sans radio.",
-           "**Discret.** Une prédiction n'enregistre ni l'image, ni l'âge exact.",
-           "**Reproductible.** Cinq conteneurs, image publiée après les tests.",
-           "**Ouvert.** On ajoute des radios, des descriptions et des jeux de données."], 8.7, 1.85, 4, 4.9, 17, gap=13)
+d.text(s, [f"**Temps.** {p['p50_ms']:.0f} ms par prédiction en médiane, sur processeur.",
+           "**Vérification.** Le site prévient si l'image ne ressemble pas à une radio du thorax, et ne donne pas de diagnostic sans radio.",
+           "**Vie privée.** Le site ne garde pas l'image ni l'âge exact.",
+           "**Docker.** Cinq services, publiés après les tests.",
+           "**Ajouts.** On peut ajouter des radios, des descriptions et des jeux de données."], 8.7, 1.85, 4, 4.9, 17, gap=13)
 
 # 13
-s = d.slide("La surveillance voit la dérive avant que les prédictions ne bougent",
+s = d.slide("L'alerte arrive avant que les prédictions changent",
             "Dix fenêtres de 100 requêtes. À partir de la cinquième, les radios s'assombrissent. Les images déclenchent "
             "l'alerte à la fenêtre 7. Les prédictions ne dépassent leur seuil qu'à la fenêtre 10.")
 d.chart(s, [str(i) for i in range(1, 11)],
@@ -203,7 +203,7 @@ d.card(s, 8.9, 1.9, 3.8, 2.1, "Fenêtre 7", "alerte sur les images, à 70 % de l
 d.card(s, 8.9, 4.3, 3.8, 2.1, "Fenêtre 10", "alerte sur les prédictions, à 40 % de luminosité", WARM)
 
 # 14
-s = d.slide("Réentraîner fonctionne, mais ne répare pas cette dérive",
+s = d.slide("Le réentraînement marche, mais ne corrige pas ce problème",
             "Nous avons ajouté 3 000 radios assombries. Le nouveau modèle passe les règles mais ne regagne presque rien. "
             "Le défaut vient de l'encodeur, que la boucle ne réentraîne pas.")
 d.table(s, [["AUC au test", "Radios normales", "Radios assombries de moitié"],
@@ -221,7 +221,7 @@ s = d.slide("Ce modèle ne doit pas servir à un diagnostic",
 d.chart(s, ["Première radio", "30 à 60 ans", "Vue PA", "60 ans et plus", "Suivi de 10 radios et plus",
             "Vue AP (alité)", "Moins de 30 ans"], {"AUC": [.871, .824, .823, .812, .794, .792, .778]},
         .65, 1.7, 6.8, 5.0, "bar", lo=.7, hi=.9, title="AUC du modèle par groupe de patients (axe à partir de 0,70)")
-d.text(s, ["**Il manque des malades.** Sensibilité de 26 % pour Pneumonia au test.",
+d.text(s, ["**Il rate des malades.** Il trouve seulement 26 % des cas de Pneumonia au test.",
            "**Un seul hôpital.** Rien ne garantit ces scores ailleurs.",
            "**Étiquettes automatiques.** Extraites des comptes rendus, avec des erreurs connues.",
            "**Aucune validation médicale.** Ni radiologue, ni étude clinique."], 7.9, 1.95, 4.8, 4.5, 18, gap=16)
@@ -229,10 +229,10 @@ d.text(s, ["**Il manque des malades.** Sensibilité de 26 % pour Pneumonia au te
 # 16
 s = d.slide("Ce que nous retenons", "Reprendre la question du début et y répondre. Puis ouvrir aux questions.", dark=True)
 for i, (a, b) in enumerate([
-        ("La fusion n'a pas aidé ici", "Nos quatre variables se devinent en grande partie sur la radio."),
-        ("L'encodeur a tout changé", "+0,07 d'AUC, plus de vingt fois le gain de fusion mesuré en Tâche 4."),
-        ("La suite", "Entraîner avec des images dégradées, puis chercher une clinique qui ne se voit pas : "
-                     "symptômes, constantes, biologie.")]):
+        ("La fusion n'a pas aidé ici", "On retrouve déjà une grande partie de nos quatre variables sur la radio."),
+        ("L'encodeur a le plus aidé", "+0,07 d'AUC, plus de vingt fois le gain de fusion mesuré en Tâche 4."),
+        ("La suite", "Entraîner avec des images abîmées, puis utiliser des données qui ne se voient pas sur la radio : "
+                     "symptômes, température, prise de sang.")]):
     d.text(s, a, .65, 1.9 + i * 1.45, 11.5, .5, 24, "FFFFFF", True, "Cambria")
     d.text(s, b, .65, 2.42 + i * 1.45, 11.5, .7, 18, "C9D8DE")
 d.text(s, "github.com/mariemtnb/deep-learning-project", .65, 6.5, 11, .4, 16, "C9D8DE")

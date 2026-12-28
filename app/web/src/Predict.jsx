@@ -30,7 +30,7 @@ function Signed({ rows }) {
   const max = Math.max(...rows.map(([, v]) => Math.abs(v)), 0.05);
   return <div className="signed">{rows.map(([k, v]) => (
     <div key={k}><span>{k}</span><i><b className={v > 0 ? "up" : "down"} style={{ width: `${50 * Math.abs(v) / max}%`, [v > 0 ? "left" : "right"]: "50%" }} /></i>
-      <em>{Math.abs(v) < 0.005 ? "none" : `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}`}</em></div>
+      <em>{Math.abs(v) < 0.005 ? "none" : `${v > 0 ? "+" : "-"}${Math.abs(v).toFixed(2)}`}</em></div>
   ))}</div>;
 }
 

@@ -1,8 +1,8 @@
 <h1>8. Choix du modèle final</h1>
-<p>L'objet du projet est la fusion, donc le choix porte sur les trois modèles multimodaux. Les critères, écrits avant l'évaluation, s'appliquent dans l'ordre et sur la validation seulement :</p>
-<ol><li>garder les modèles dont l'AUC est à moins d'un écart-type de la meilleure ;</li><li>parmi eux, garder les plus robustes quand la moitié des données manque (à 0,002 près) ;</li><li>puis le plus léger.</li></ol>
+<p>Le projet porte sur la fusion, donc nous choisissons parmi les trois modèles qui utilisent l'image et la clinique. Nous avions écrit les critères avant l'évaluation. On les applique dans l'ordre, sur la validation seulement :</p>
+<ol><li>garder les modèles dont l'AUC est à moins d'un écart-type de la meilleure ;</li><li>parmi eux, garder les plus solides quand la moitié des données manque (à 0,002 près) ;</li><li>puis prendre le plus léger.</li></ol>
 {{SEL_CAND}}
-<p><b>La concaténation est retenue</b>, avec la graine 2, la meilleure en validation. Son AUC de test est de 0,810 et son ECE de 0,011. Sa tête compte quatre fois moins de paramètres que FiLM + porte.</p>
-<p>Un modèle image seule ferait aussi bien. Nous gardons la fusion parce qu'elle ne coûte rien, qu'elle accepte l'absence de clinique et qu'elle pourra recevoir des variables plus utiles. Ce n'est pas un gain de performance.</p>
+<p><b>Nous avons choisi la concaténation</b>, avec la graine 2 qui est la meilleure en validation. Son AUC de test est de 0,810 et son erreur de calibration de 0,011. Sa tête a environ quatre fois moins de paramètres que celle de FiLM + porte.</p>
+<p>L'image seule donne un score aussi bon. Nous gardons quand même la fusion, parce qu'elle ne coûte presque rien, qu'elle marche sans clinique et qu'on pourra lui ajouter des variables plus utiles plus tard.</p>
 {{SEL_LAT}}
-<p>La compression en entiers 8 bits divise la taille par 3,6, mais elle est plus lente sur notre processeur et fait passer l'AUC de 0,812 à 0,791 sur 4&nbsp;000 radios. Nous ne l'utilisons pas. Le modèle est enregistré dans le registre MLflow sous l'alias <code>champion</code> ; sa fiche est en annexe.</p>
+<p>Nous avons aussi testé une version compressée en 8 bits. Elle est 3,6 fois plus petite, mais plus lente sur notre processeur, et l'AUC passe de 0,812 à 0,791 sur 4&nbsp;000 radios. Nous ne l'utilisons pas. Le modèle choisi est enregistré dans MLflow sous le nom <code>champion</code>. Sa fiche est en annexe.</p>

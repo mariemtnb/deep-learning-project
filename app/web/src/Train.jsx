@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { api, ClinicalFields, emptyClinical, FindingChecks, ImagePicker, label, pct, sendJson, useApi, when } from "./lib.jsx";
 
 const LOG = 4;
-const signed = (v) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(LOG)}`;
+const signed = (v) => `${v >= 0 ? "+" : "-"}${Math.abs(v).toFixed(LOG)}`;
 
 function AddXray({ classes, onAdded }) {
   const [file, setFile] = useState(null);

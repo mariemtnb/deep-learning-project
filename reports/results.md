@@ -14,8 +14,8 @@
 
 | Comparaison | Écart d'AUC (ensemble des graines) | IC 95 % bootstrap patients |
 |---|---|---|
-| film_gate − image_only | -0.0014 | [-0.0041 ; +0.0015] |
-| film_gate − concat | -0.0045 | [-0.0069 ; -0.0020] |
-| concat − image_only | +0.0030 | [+0.0012 ; +0.0047] |
-| late − image_only | -0.0005 | [-0.0030 ; +0.0021] |
-| film_gate − late | -0.0009 | [-0.0037 ; +0.0019] |
+| film_gate vs image_only | -0.0014 | [-0.0041 ; +0.0015] |
+| film_gate vs concat | -0.0045 | [-0.0069 ; -0.0020] |
+| concat vs image_only | +0.0030 | [+0.0012 ; +0.0047] |
+| late vs image_only | -0.0005 | [-0.0030 ; +0.0021] |
+| film_gate vs late | -0.0009 | [-0.0037 ; +0.0019] |

@@ -1,18 +1,18 @@
 <h1>6. Robustesse</h1>
-<h2>6.1 Modalité manquante</h2>
+<h2>6.1 Quand une donnée manque</h2>
 {{FIG_MISS}}
-<p>Retirer la clinique ne change rien, même à 100 %. Retirer l'image fait chuter tous les modèles.</p>
+<p>Si on enlève la clinique, rien ne change, même à 100 %. Si on enlève l'image, tous les modèles baissent beaucoup.</p>
 {{MISS_IMG}}
-<p>Un détail nous a surpris. Sans aucune image, la concaténation tombe à 0,518, alors que la clinique seule vaut 0,633. Le modèle a donc l'information et ne sait pas s'en servir. La cause est dans l'entraînement : l'abandon de modalité ne retire que la clinique, jamais l'image, parce que l'image est toujours présente dans nos données. Le jeton « image absente » n'a donc rien appris. La fusion tardive résiste mieux (0,589), car sa branche clinique est entraînée séparément.</p>
-<div class="box"><b>Conséquence sur le service.</b> Sans radio, l'API ne donne pas de diagnostic : elle répond <code>Undetermined</code> et ne lève aucune alerte.</div>
-<h2>6.2 Corruptions de l'image</h2>
+<p>Un résultat nous a surpris. Sans aucune image, la concaténation tombe à 0,518, alors que le modèle clinique seul fait 0,633. Elle reçoit la même clinique mais ne sait pas s'en servir. Cela vient de l'entraînement : nous avons parfois caché la clinique, mais jamais l'image. Le modèle n'a donc jamais appris à travailler sans image. La fusion tardive résiste mieux (0,589), car sa partie clinique est entraînée à part.</p>
+<div class="box"><b>Ce que nous avons fait dans le service.</b> Sans radio, l'API ne donne pas de diagnostic. Elle répond <code>Undetermined</code> et n'affiche aucune alerte.</div>
+<h2>6.2 Images abîmées</h2>
 {{FIG_CORR}}
-<p>Le bruit est le point faible le plus net : un écart-type de 0,03, à peine visible à l'œil, fait passer l'AUC de 0,81 à 0,67. Le flou et une compression JPEG forte coûtent cher aussi. La luminosité a peu d'effet jusqu'à une division par deux. Ajouter du bruit et du flou aux augmentations de l'encodeur serait la première amélioration à essayer. Toutes les fusions se dégradent comme l'image seule : la clinique ne compense pas une mauvaise image.</p>
-<h2>6.3 Corruptions de la clinique et paires incohérentes</h2>
+<p>Le bruit est le plus gros problème. Un bruit de 0,03, presque invisible à l'œil, fait passer l'AUC de 0,81 à 0,67. Le flou et une forte compression JPEG font aussi baisser le score. La luminosité change peu le résultat, même divisée par deux. La première amélioration à essayer serait d'ajouter du bruit et du flou pendant l'entraînement de l'encodeur. Les fusions baissent autant que l'image seule, donc la clinique ne rattrape pas une mauvaise image.</p>
+<h2>6.3 Clinique fausse</h2>
 {{FIG_CTAB}}
-<p>Bruiter l'âge, inverser le sexe ou la vue ne change presque rien. Une erreur d'unité (âge multiplié par 10) fait en revanche chuter FiLM + porte jusqu'à 0,65, parce que la valeur sort du domaine connu et que FiLM multiplie tous les canaux de l'image. La concaténation y résiste mieux. L'API refuse d'ailleurs tout âge supérieur à 120.</p>
+<p>Changer un peu l'âge, inverser le sexe ou inverser la vue ne change presque rien. Par contre, un âge multiplié par 10 fait tomber FiLM + porte à 0,65. Le modèle n'a jamais vu une valeur aussi grande, et FiLM s'en sert pour multiplier tous les canaux de l'image. La concaténation résiste mieux. Dans notre API, un âge de plus de 120 ans est refusé.</p>
 {{MISMATCH}}
-<p>Associer à chaque radio la clinique d'un autre patient laisse l'AUC de la concaténation à 0,810. Sa sortie est corrélée à 0,998 avec celle qu'elle donne sans clinique. <b>Elle suit l'image et ignore la clinique.</b></p>
-<h2>6.4 Autre hôpital, autres patients</h2>
+<p>Nous avons aussi donné à chaque radio la clinique d'un autre patient. L'AUC de la concaténation reste à 0,810, et ses réponses sont presque les mêmes que sans clinique (corrélation de 0,998). <b>Le modèle suit l'image et ne tient presque pas compte de la clinique.</b></p>
+<h2>6.4 Un autre hôpital</h2>
 {{SHIFT}}
-<p>Les 624 radios pédiatriques de Kermany et al. viennent d'un autre hôpital et d'enfants, absents de nos données. L'image y a une étiquette binaire, pneumonie ou normal, et aucune clinique. Notre sortie Pneumonia n'y vaut que 0,57 à 0,66, mais la sortie Consolidation atteint 0,82 à 0,87. Le modèle voit bien une opacité et lui donne un autre nom, ce qui reflète le flou des étiquettes NIH. Il ne faut pas pour autant l'utiliser sur des enfants.</p>
+<p>Nous avons testé 624 radios d'enfants d'un autre hôpital (Kermany et al.). Elles sont seulement notées « pneumonie » ou « normal », sans clinique. Notre score Pneumonia ne fait que 0,57 à 0,66, mais notre score Consolidation atteint 0,82 à 0,87. Le modèle voit donc bien la zone blanche, mais il lui donne un autre nom. Dans les étiquettes NIH aussi, ces deux maladies sont souvent mélangées. Malgré cela, il ne faut pas utiliser ce modèle sur des enfants.</p>

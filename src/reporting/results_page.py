@@ -41,7 +41,7 @@ def svg_open(w: int, h: int) -> str:
 
 
 def auc_chart(ev: dict, exps: list[str]) -> str:
-    """Point ± écart-type sur 3 graines. Axe tronqué (0.60–0.76), indiqué sur le graphe."""
+    """Point ± écart-type sur 3 graines. Axe tronqué (0.60 à 0.76), indiqué sur le graphe."""
     w, label_w, right = 680, 200, 70
     lo, hi = 0.60, 0.76
     row, top = 34, 10
@@ -93,7 +93,7 @@ def forest(comp: dict) -> str:
         col = (ACC if d > 0 else NEG) if sig else FAINT
         lhs, rhs = k.split("_vs_")
         out.append(f'<text x="{label_w-10}" y="{y+4}" text-anchor="end" font-size="12.5" '
-                   f'fill="{INK}">{esc(SHORT.get(lhs, lhs))} − {esc(SHORT.get(rhs, rhs))}</text>')
+                   f'fill="{INK}">{esc(SHORT.get(lhs, lhs))} vs {esc(SHORT.get(rhs, rhs))}</text>')
         out.append(f'<line x1="{px(a):.1f}" y1="{y}" x2="{px(b):.1f}" y2="{y}" '
                    f'stroke="{col}" stroke-width="2.5"/>')
         out.append(f'<circle cx="{px(d):.1f}" cy="{y}" r="5" fill="{col}"/>')

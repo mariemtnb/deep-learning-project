@@ -102,7 +102,7 @@ def run(cfg: Config, n_boot: int = 500) -> dict:
         lines += ["", "| Comparaison | Écart d'AUC (ensemble des graines) | IC 95 % bootstrap patients |",
                   "|---|---|---|"]
         for k, v in comp.items():
-            lines.append(f"| {k.replace('_vs_', ' − ')} | {v['diff']:+.4f} | "
+            lines.append(f"| {k.replace('_vs_', ' vs ')} | {v['diff']:+.4f} | "
                          f"[{v['ci95'][0]:+.4f} ; {v['ci95'][1]:+.4f}] |")
 
         out_md = cfg.report("results.md")

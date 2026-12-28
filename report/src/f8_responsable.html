@@ -1,17 +1,17 @@
 <h1>8. IA responsable, éthique et confidentialité</h1>
-<h2>8.1 Mauvais usages et conséquences d'une erreur</h2>
-<p>Le risque principal est qu'on utilise l'outil pour un vrai diagnostic. Une pathologie manquée retarde une prise en charge ; une fausse alerte entraîne des examens inutiles. Les deux erreurs n'ont pas le même poids, et le bon compromis est une décision médicale, pas un réglage informatique. Nous affichons donc, avec chaque explication, la sensibilité et la spécificité mesurées pour la pathologie concernée.</p>
-<h2>8.2 Biais</h2>
-<ul><li><b>Population.</b> Un seul hôpital américain, très peu d'enfants. Rien ne garantit les performances sur des patients tunisiens ni sur un autre appareil.</li>
-<li><b>Étiquettes.</b> Extraites automatiquement de comptes rendus, avec des erreurs documentées [23]. Un bon score signifie « d'accord avec ces étiquettes », pas « médicalement juste ».</li>
-<li><b>Raccourcis.</b> La vue et le suivi indiquent un patient grave. Zech et al. [21] ont montré qu'un modèle peut reconnaître l'hôpital plutôt que la maladie.</li>
-<li><b>Sous-groupes.</b> Seyyed-Kalantari et al. [22] ont mesuré davantage de sous-diagnostics chez certains groupes avec des modèles entraînés sur ces mêmes données. Nous publions nos scores par sexe, âge et vue (section 6).</li></ul>
+<h2>8.1 Les risques</h2>
+<p>Le plus grand risque est que quelqu'un utilise notre site pour un vrai diagnostic. Si le modèle rate une maladie, le patient peut être soigné trop tard. S'il donne une fausse alerte, le patient fait des examens pour rien. C'est à un médecin de décider quelle erreur est la plus grave. Pour aider l'utilisateur, nous affichons avec chaque explication la part de vrais cas trouvés et la part de fausses alertes évitées.</p>
+<h2>8.2 Les biais</h2>
+<ul><li><b>Les patients.</b> Les données viennent d'un seul hôpital américain, avec très peu d'enfants. Nous ne savons pas si le modèle marcherait avec des patients tunisiens ou un autre appareil.</li>
+<li><b>Les étiquettes.</b> Elles sont extraites automatiquement des comptes rendus et contiennent des erreurs [23]. Un bon score veut dire que le modèle est d'accord avec les étiquettes, et elles peuvent être fausses.</li>
+<li><b>Les raccourcis.</b> La vue et le suivi donnent une idée de la gravité. Zech et al. [21] ont montré qu'un modèle peut apprendre à reconnaître l'hôpital au lieu de la maladie.</li>
+<li><b>Les groupes de patients.</b> Seyyed-Kalantari et al. [22] ont montré que des modèles entraînés sur ce type de données ratent plus de malades dans certains groupes. Nous donnons donc nos scores par sexe, âge et vue (section 6).</li></ul>
 <h2>8.3 Données personnelles</h2>
-<p>Les données de santé sont sensibles, au sens de la loi organique tunisienne n° 2004-63 comme du RGPD (article 9). Les données d'entraînement sont publiques et dé-identifiées ; le risque porte sur les radios envoyées au site.</p>
-<table><tr><th>Principe</th><th>Mise en œuvre</th></tr>
-<tr><td>Minimisation</td><td>Une prédiction n'enregistre ni l'image, ni le nom du fichier, ni l'âge exact. Un test automatique le vérifie</td></tr>
-<tr><td>Conservation limitée</td><td>Le journal est effacé après 90 jours</td></tr>
-<tr><td>Choix de la personne</td><td>Une radio n'entre dans l'entraînement que par un ajout explicite</td></tr>
-<tr><td>Effacement</td><td>Un bouton supprime l'image et sa ligne. Son influence sur un modèle déjà entraîné reste jusqu'au réentraînement suivant</td></tr>
-<tr><td>Localisation</td><td>Aucune donnée n'est envoyée à un service externe</td></tr></table>
-<p>Avant un usage réel, il faudrait étudier les formalités auprès de l'INPDP, mener une analyse d'impact, établir une base légale ou recueillir un consentement, et traiter la question du statut de dispositif médical. L'analyse complète est dans <code>docs/RESPONSIBLE_AI.md</code>. Elle ne remplace pas un avis juridique.</p>
+<p>Les données de santé sont protégées par la loi tunisienne n° 2004-63 et par le RGPD (article 9). Nos données d'entraînement sont publiques et anonymisées. Il faut surtout protéger les radios envoyées sur le site.</p>
+<table><tr><th>Règle</th><th>Ce que nous avons fait</th></tr>
+<tr><td>Garder le minimum</td><td>Pour une prédiction, nous n'enregistrons pas l'image, le nom du fichier ou l'âge exact. Un test le vérifie</td></tr>
+<tr><td>Ne pas garder trop longtemps</td><td>Le journal est effacé après 90 jours</td></tr>
+<tr><td>Laisser le choix</td><td>Une radio sert à l'entraînement seulement si l'utilisateur l'ajoute lui-même</td></tr>
+<tr><td>Pouvoir effacer</td><td>Un bouton supprime la radio et ses informations. Un modèle déjà entraîné avec elle ne change qu'au prochain réentraînement</td></tr>
+<tr><td>Garder les données sur place</td><td>Rien n'est envoyé à un service externe</td></tr></table>
+<p>Pour un vrai usage, il faudrait voir les démarches avec l'INPDP, étudier les risques, demander l'accord des patients et vérifier les règles sur les dispositifs médicaux. Le document <code>docs/RESPONSIBLE_AI.md</code> donne plus de détails. Il ne remplace pas l'avis d'un juriste.</p>

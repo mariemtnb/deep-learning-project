@@ -4,7 +4,7 @@
 
 - Fermer les autres applications, passer le navigateur en plein écran.
 - Lancer `start.bat`. Le site s'ouvre sur http://localhost:8000.
-- Dans un second terminal : `mlflow ui --backend-store-uri sqlite:///mlflow.db`, puis http://127.0.0.1:5000.
+- Dans un second terminal : `python scripts/mlflow_ui.py`, puis http://127.0.0.1:5000.
 - MLflow et le réentraînement utilisent les fichiers locaux : faire la démonstration sur le PC du projet.
 
 ## Tâche 5 (environ 7 minutes)
@@ -19,21 +19,36 @@
 | 5:30 | Page *Final evaluation*, robustesse | Sans image, l'AUC tombe à 0,52. Un bruit presque invisible la fait passer de 0,81 à 0,67. |
 | 6:30 | Même page, choix du modèle | Concaténation : à égalité avec la meilleure, plus robuste que FiLM, quatre fois moins de paramètres. |
 
-## Tâche 6, vidéo (environ 6 minutes)
+## Tâche 6, vidéo
 
-| Temps | À l'écran | À dire |
-|---|---|---|
-| 0:00 | Page *Predict*, une radio, le résultat | Ce que fait le système. Usage pédagogique, pas de diagnostic réel. |
-| 1:00 | Même page, exemple Cardiomegaly | Le modèle se trompe ici. On le montre plutôt que de le cacher. |
-| 1:40 | http://localhost:8000/docs, `POST /predict` | Le site utilise la même API que n'importe quel client. |
-| 2:10 | Page *Training X-rays*, ajouter une radio, sa description, ses étiquettes | La radio va dans l'entraînement seulement ; la validation et le test ne changent pas. |
-| 3:00 | Lancer le réentraînement, attendre la comparaison (moins d'une minute) | Trois règles comparent le nouveau modèle à l'actuel. Une personne décide. |
-| 4:00 | Page *Monitoring*, lancer la simulation de dérive | L'alerte arrive à la fenêtre 7, avant que les prédictions ne bougent. |
-| 4:50 | `docker compose up -d`, puis Grafana sur http://localhost:3000 | Cinq services, le même modèle, les métriques en direct. |
-| 5:30 | GitHub, onglet *Actions* | Les tests passent avant la construction et la publication de l'image. |
+La vidéo est `report/demo.mp4`. La voix est une voix de synthèse et le texte est aussi écrit en bas de l'écran.
+Le réentraînement et la simulation de dérive sont accélérés. Texte de la vidéo, à utiliser aussi pour refaire la
+démonstration en direct :
 
-Après la vidéo : supprimer la radio ajoutée sur la page *Training X-rays*. Ne pas promouvoir le nouveau modèle,
-ou revenir à la version 1, pour que le site corresponde au rapport.
+1. Bonjour. Voici le projet de deep learning de Abir Mhamdi, Mariem Tanabene et Nouhe Laaroussi.
+2. Notre site reçoit une radio du thorax et quelques informations sur le patient. Il donne la probabilité de 14 maladies.
+3. Nous choisissons une radio du test. L'âge, le sexe, la vue et le suivi sont remplis automatiquement.
+4. Le modèle trouve bien Effusion. Les barres orange montrent les maladies qui dépassent le seuil d'alerte.
+5. La zone rouge montre où le modèle a regardé. Plus bas, on voit que la décision vient surtout de l'image.
+6. Le modèle se trompe aussi. Ici, la radio montre une cardiomégalie, et il ne la trouve pas.
+7. Ce site est un projet d'étudiants. Il ne faut pas l'utiliser pour un vrai diagnostic.
+8. Le site utilise notre API. On peut aussi l'appeler depuis un autre programme.
+9. Sur cette page, on peut ajouter une radio et écrire sa description.
+10. Le site propose les maladies à partir du texte. Il faut toujours les vérifier avant d'enregistrer.
+11. La radio est ajoutée aux données d'entraînement. La validation et le test ne changent pas.
+12. Nous lançons maintenant le réentraînement. Cette partie de la vidéo est accélérée.
+13. Le nouveau modèle est comparé à l'ancien avec trois règles. Ensuite, c'est l'utilisateur qui choisit la version à utiliser.
+14. Ici, nous simulons un appareil mal réglé. Les radios deviennent de plus en plus sombres.
+15. L'alerte arrive à la fenêtre 7, quand il reste 70 % de la luminosité. Il n'y a pas de fausse alerte avant.
+16. La page Datasets permet d'ajouter un jeu de données et de changer sa description.
+17. Voici les résultats sur le test. L'image seule et la concaténation ont presque le même score, environ 0,81.
+18. MLflow garde tous nos essais, avec leurs réglages et leurs scores.
+19. Avec Docker, Prometheus et Grafana suivent les requêtes et le temps de réponse. Cette image vient d'un test précédent.
+20. À chaque changement, GitHub lance les tests. Pour une nouvelle version, il publie aussi l'image Docker.
+21. Dans notre projet, les données cliniques n'ont pas amélioré le modèle. Ce qui a aidé, c'est d'affiner l'encodeur sur les radios. Merci.
+
+Après une démonstration en direct : supprimer la radio ajoutée sur la page *Training X-rays* et garder la version 1
+du modèle, pour que le site corresponde au rapport.
 
 Si une étape échoue pendant la soutenance, passer à la vidéo et continuer à commenter.
 

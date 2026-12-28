@@ -1,13 +1,23 @@
 <h1>1. Introduction et problématique</h1>
-<p>Une radiographie thoracique est l'examen d'imagerie le plus courant, et sa lecture est difficile : une même image peut montrer plusieurs anomalies, certaines très discrètes, et l'interprétation dépend du contexte. Le radiologue ne regarde pas seulement l'image. Il sait si le patient a 25 ou 80 ans, s'il a été radiographié debout ou au lit, et si c'est son premier cliché ou le vingtième.</p>
-<p>Notre projet part de cette remarque. <b>Un modèle qui reçoit l'image et quelques données cliniques fait-il mieux qu'un modèle qui ne voit que l'image ?</b> Et si oui, est-ce parce qu'il comprend mieux l'image, ou parce qu'il exploite des raccourcis ? La tâche est une classification multi-label : pour chaque radiographie, estimer la probabilité de 14 pathologies.</p>
-<p>La question n'est pas gagnée d'avance. Les données cliniques disponibles se résument à quatre nombres (âge, sexe, vue, rang du cliché dans le suivi) face à une image d'un million de pixels. L'intérêt de la multimodalité doit donc être mesuré, pas supposé.</p>
-<p>Le projet a aussi un objectif d'ingénierie : construire un système complet, de la donnée brute à un service surveillé que l'on peut réentraîner. Le tableau résume le chemin parcouru.</p>
-<table><tr><th>Tâche</th><th>Ce qui a été fait</th><th>Ce qu'on en a retenu</th></tr>
-<tr><td>1 et 2</td><td>Choix des sources, analyse exploratoire, premier nettoyage</td><td>Découper par patient ; les classes rares demandent un traitement à part</td></tr>
-<tr><td>3</td><td>Pipeline DataOps, étude des fusions</td><td>Le test officiel est plus « malade » que la validation ; FiLM + porte retenu</td></tr>
-<tr><td>4</td><td>Cinq modèles entraînés sur un encodeur figé</td><td>La représentation de l'image est le goulot d'étranglement, pas la fusion</td></tr>
-<tr><td>5</td><td>Encodeur affiné, optimisation, évaluation approfondie</td><td>Affiner l'encodeur apporte 0,07 d'AUC ; aucune fusion ne bat l'image seule</td></tr>
-<tr><td>6</td><td>Service, site web, surveillance, réentraînement</td><td>La dérive des images est détectée avant la perte de qualité ; réentraîner la tête seule la corrige mal</td></tr></table>
-<p><b>La réponse, en bref.</b> Sur nos données, non : avec un bon encodeur, la clinique n'apporte aucun gain mesurable, car la radio la contient déjà en grande partie (section 6.3).</p>
-<div class="box"><b>Usage.</b> Ce travail est pédagogique. Le système n'a été validé par aucun médecin et ne doit pas servir à un diagnostic.</div>
+<p>La radio du thorax est un des examens les plus faits à l'hôpital, mais elle n'est pas facile à lire. Une même radio peut montrer plusieurs maladies, et certaines se voient à peine. Le radiologue ne regarde pas seulement l'image : il connaît aussi l'âge du patient, il sait s'il était debout ou au lit, et si c'est sa première radio ou la vingtième.</p>
+<p>Notre projet part de cette idée. <b>Est-ce qu'un modèle qui reçoit l'image et quelques données sur le patient est meilleur qu'un modèle qui voit seulement l'image ?</b> Pour chaque radio, le modèle donne la probabilité de 14 maladies. Plusieurs maladies peuvent être présentes en même temps, on parle donc de classification multi-label.</p>
+<p>Au départ, nous ne savions pas si cela allait marcher. Nous avons seulement quatre informations sur le patient (âge, sexe, vue, numéro de la radio dans le suivi) et une image d'un million de pixels. Il fallait donc mesurer le résultat.</p>
+<p>Le projet a aussi une partie technique : construire un système complet, qui part des données et arrive à un site web que l'on peut utiliser, surveiller et réentraîner. Le tableau résume nos étapes.</p>
+<table><tr><th>Tâche</th><th>Ce que nous avons fait</th><th>Ce que nous avons appris</th></tr>
+<tr><td>1 et 2</td><td>Choix des données, exploration, premier nettoyage</td><td>Il faut séparer les données par patient et faire attention aux maladies rares</td></tr>
+<tr><td>3</td><td>Pipeline des données, étude des méthodes de fusion</td><td>Les patients du test sont plus malades que ceux de la validation. Nous choisissons FiLM + porte</td></tr>
+<tr><td>4</td><td>Entraînement de cinq modèles avec un encodeur figé</td><td>C'est la lecture de l'image qui limite le score, pas la fusion</td></tr>
+<tr><td>5</td><td>Encodeur affiné, réglages, évaluation complète</td><td>L'affinage apporte 0,07 d'AUC. Aucune fusion ne fait mieux que l'image seule</td></tr>
+<tr><td>6</td><td>API, site web, surveillance, réentraînement</td><td>On détecte le problème sur les images assez tôt, mais réentraîner la tête ne suffit pas à le corriger</td></tr></table>
+<p><b>Notre réponse.</b> Avec nos données, la clinique n'améliore pas le modèle. La radio contient déjà une grande partie de cette information (section 6.3).</p>
+<div class="box"><b>Attention.</b> C'est un projet d'étudiants. Aucun médecin n'a validé ce système et il ne faut pas l'utiliser pour un vrai diagnostic.</div>
+<h3>Les mots que nous utilisons</h3>
+<table><tr><th>Mot</th><th>Sens dans ce rapport</th></tr>
+<tr><td>Clinique</td><td>Les quatre informations sur le patient : âge, sexe, vue, suivi</td></tr>
+<tr><td>Modalité</td><td>Un type de données. Nous en avons deux : l'image et la clinique</td></tr>
+<tr><td>Fusion</td><td>La façon de réunir l'image et la clinique dans un seul modèle</td></tr>
+<tr><td>Encodeur, tête</td><td>L'encodeur transforme l'image en une liste de nombres (un vecteur). La tête utilise ce vecteur pour donner les scores</td></tr>
+<tr><td>Affiner</td><td>Continuer l'entraînement d'un modèle qui existe déjà, sur nos données</td></tr>
+<tr><td>Graine</td><td>Le nombre qui fixe le hasard d'un entraînement. Avec plusieurs graines, on voit si le résultat est stable</td></tr>
+<tr><td>AUC</td><td>Notre score principal : 0,5 pour le hasard, 1 pour un classement parfait</td></tr>
+<tr><td>Dérive</td><td>Quand les nouvelles données ne ressemblent plus à celles de l'entraînement</td></tr></table>

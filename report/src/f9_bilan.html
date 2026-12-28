@@ -1,23 +1,24 @@
 <h1>9. Bilan critique, limites et perspectives</h1>
 <h2>9.1 Réponse à la question de départ</h2>
-<p>La multimodalité n'a pas amélioré le diagnostic dans ce projet. Le modèle retenu, une simple concaténation, atteint une AUC de 0,810, comme le modèle qui ne voit que l'image. Notre proposition de la Tâche 3, FiLM + porte, était plus élaborée et fait un peu moins bien. Ce résultat est négatif, mais il est solide : 5 graines, le même budget de réglage pour tous, des intervalles calculés par patient, et une explication vérifiée. La radio permet de retrouver la vue, le sexe et une bonne partie de l'âge.</p>
-<p>Le vrai progrès est venu d'ailleurs : affiner l'encodeur a rapporté environ 0,07 d'AUC, plus de vingt fois le gain de fusion mesuré en Tâche 4.</p>
+<p>Dans notre projet, ajouter la clinique n'a pas amélioré le diagnostic. Le modèle choisi, une simple concaténation, a une AUC de 0,810, comme le modèle qui voit seulement l'image. FiLM + porte, notre idée de la Tâche 3, est plus compliqué et un peu moins bon. Nous nous attendions à un gain, mais nous avons confiance dans ce résultat. Nous avons utilisé 5 graines, donné le même nombre d'essais à chaque modèle et calculé les intervalles par patient. Nous avons aussi trouvé une explication : on peut retrouver la vue, le sexe et une partie de l'âge à partir de la radio.</p>
+<p>Ce qui a le plus aidé, c'est l'affinage de l'encodeur. Il a apporté environ 0,07 d'AUC, plus de vingt fois le gain de la fusion en Tâche 4.</p>
 <h2>9.2 Ce que nous ferions autrement</h2>
-<table><tr><th>Choix</th><th>Ce que nous en pensons maintenant</th></tr>
-<tr><td>Étudier la fusion avant l'encodeur</td><td>L'ordre inverse aurait été meilleur : comparer des fusions sur un encodeur faible a donné, en Tâche 4, un gain qui a ensuite disparu</td></tr>
-<tr><td>Quatre variables cliniques</td><td>C'était tout ce que NIH fournit. Une sonde sur les images, faite dès la Tâche 2, aurait montré qu'elles étaient redondantes</td></tr>
-<tr><td>Vecteurs en cache</td><td>Bon choix : il a rendu possibles 200 essais et 5 graines. Le prix est l'absence d'entraînement de bout en bout</td></tr>
-<tr><td>Réentraîner la tête seule</td><td>Rapide, mais inefficace contre une dérive de l'image</td></tr></table>
+<table><tr><th>Notre choix</th><th>Ce que nous en pensons maintenant</th></tr>
+<tr><td>Étudier la fusion avant l'encodeur</td><td>Il aurait fallu commencer par l'encodeur. Le petit gain de la fusion en Tâche 4 a disparu avec un meilleur encodeur</td></tr>
+<tr><td>Utiliser quatre variables cliniques</td><td>NIH ne donne rien d'autre. Nous aurions pu vérifier dès la Tâche 2 si la radio les contenait déjà</td></tr>
+<tr><td>Garder les vecteurs sur le disque</td><td>Bon choix. Nous avons pu faire 200 essais et 5 graines. En échange, l'encodeur et la fusion ne s'entraînent pas ensemble</td></tr>
+<tr><td>Réentraîner seulement la tête</td><td>C'est rapide, mais cela ne corrige pas un problème sur les images</td></tr></table>
 <h2>9.3 Limites</h2>
-<ul><li>Un seul hôpital, des étiquettes extraites automatiquement, y compris dans le test.</li>
-<li>Une sensibilité faible pour plusieurs pathologies : 26 % pour Pneumonia sur le test.</li>
-<li>Une forte sensibilité au bruit et au flou de l'image.</li>
-<li>Des explications grossières, contrôlées mais jamais relues par un radiologue.</li>
-<li>Un service sans authentification, prévu pour une seule machine.</li></ul>
+<ul><li>Les données viennent d'un seul hôpital et les étiquettes sont automatiques, même dans le test.</li>
+<li>Le modèle rate beaucoup de cas pour certaines maladies. Pour Pneumonia, il en trouve 26 % sur le test.</li>
+<li>Le bruit et le flou font beaucoup baisser le score.</li>
+<li>Les cartes de chaleur sont peu précises et aucun radiologue ne les a vérifiées.</li>
+<li>Le site n'a pas de connexion avec mot de passe. Il est prévu pour un seul PC.</li></ul>
 <h2>9.4 Perspectives</h2>
-<ol><li>Ajouter du bruit, du flou et des variations de luminosité à l'affinage de l'encodeur : c'est le défaut le plus net et le plus simple à corriger.</li>
-<li>Retirer parfois l'image pendant l'entraînement, pour que le modèle sache utiliser la clinique seule.</li>
-<li>Remplacer nos quatre variables par des données qui ne se voient pas sur la radio : symptômes, constantes vitales, biologie. MIMIC-CXR relié à MIMIC-IV le permettrait. C'est là que la fusion aurait une vraie chance.</li>
-<li>Faire relire un échantillon par un radiologue.</li></ol>
+<ol><li>Ajouter du bruit, du flou et des changements de luminosité pendant l'affinage de l'encodeur. C'est le plus simple à faire en premier.</li>
+<li>Cacher parfois l'image pendant l'entraînement, pour que le modèle apprenne à utiliser la clinique seule.</li>
+<li>Utiliser des données qui ne se voient pas sur la radio, comme les symptômes, la température ou les prises de sang. On peut les trouver dans MIMIC-CXR et MIMIC-IV. La fusion aurait alors plus de chances d'aider.</li>
+<li>Demander à un radiologue de relire une partie des radios.</li></ol>
 <h2>9.5 Répartition du travail</h2>
+<p>Nous avons partagé le projet en trois parts égales. Chaque membre est responsable de sa part dans toutes les tâches et la présente pendant la soutenance.</p>
 {{REPARTITION}}

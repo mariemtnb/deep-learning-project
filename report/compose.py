@@ -23,14 +23,14 @@ def load(name):
 def f(v, d=3):
     if v is not None and v == v and round(v, d) == 0:
         v = 0.0
-    return "–" if v is None or v != v else f"{v:.{d}f}".replace(".", ",").replace("-", "−")
+    return "" if v is None or v != v else f"{v:.{d}f}".replace(".", ",")
 
 
 def sg(v, d=4):
     s = f"{v:+.{d}f}"
     if not s.strip("+-0."):
-        s = s[1:]                                          # pas de « −0,0000 »
-    return s.replace(".", ",").replace("-", "−")
+        s = s[1:]                                          # pas de « -0,0000 »
+    return s.replace(".", ",")
 
 
 def pc(v, d=0):
@@ -125,8 +125,11 @@ def cut(name, start, end):
     return s[i:s.index(end, i)]
 
 
-COMPACT = """body { font-size: 9.7pt; line-height: 1.38; } h1 { margin-top: 12pt; }
+COMPACT = """body { font-size: 9.6pt; line-height: 1.33; } h1 { margin-top: 9pt; }
 table { font-size: 8.4pt; margin: 4pt 0 6pt; } th, td { padding: 2.1pt 5pt; } .fig { margin: 4pt 0 6pt; }
+table:not(:has(tr:nth-child(10))) { break-inside: auto; }
+.fig img { max-height: 46mm; object-fit: contain; } .fig img[src*="gallery"] { max-height: 125mm; }
+.fig img[src*="confusion"] { max-height: 70mm; }
 """
 
 
@@ -168,12 +171,6 @@ def src(*names) -> str:
     return "\n".join((HERE / "src" / f"{n}.html").read_text(encoding="utf-8") for n in names)
 
 
-def etat_art() -> str:
-    """Section 3 du rapport de la Tâche 3, renumérotée en section 4."""
-    s = cut("rapport_tache3", "<h1>3. ", "<h1>4. ")
-    return re.sub(r"(<h[12]>)3\.", r"\g<1>4.", s)
-
-
 def refs() -> str:
     s = (HERE / "rapport_tache3.html").read_text(encoding="utf-8")
     i = s.index("<h2>Références</h2>")
@@ -197,8 +194,8 @@ def tache5(b: dict) -> str:
     toc = ["1. Objectif et point de départ", "2. Protocole d'évaluation", "3. Optimisation",
            "4. Résultats", "5. Ablation", "6. Robustesse", "7. Explicabilité",
            "8. Choix du modèle final", "9. Conclusion", "Annexe. Fiche du modèle"]
-    return page("Tâche 5", "Optimisation, évaluation, ablation, robustesse et explicabilité",
-                "task5", toc, fill(body, b), compact=True)
+    return page("Tâche 5", "Réglages, évaluation, ablation, robustesse et explicabilité",
+                "task5", toc, sans_tirets(fill(body, b)), compact=True)
 
 
 def demote(body: str, num: str) -> str:
@@ -210,11 +207,13 @@ def demote(body: str, num: str) -> str:
 
 def final(b: dict) -> str:
     archi = cut("rapport_tache3", '<div class="fig">\n<svg viewBox="0 0 720 300"', '<div class="fig-cap">Figure 2')
-    archi += ('<div class="fig-cap">FiLM + porte, l\'architecture proposée en Tâche 3. Les dimensions sont '
-              "celles de départ ; la Tâche 5 les a réglées.</div></div>")
-    formel = cut("rapport_tache3", '<div class="eq">\n<i>F</i>', "<h2>5.3 ")
+    archi += ('<div class="fig-cap">FiLM + porte, notre modèle de la Tâche 3. Les tailles sont '
+              "celles du départ. Nous les avons réglées en Tâche 5.</div></div>")
+    formel = cut("rapport_tache3", '<div class="eq">\n<i>F</i>', "<p>Deux détails")
+    formel += ("<p>Au départ, W<sub>f</sub> vaut zéro, donc F′ = F et le modèle lit l'image normalement. La porte g agit "
+               "seulement sur la clinique, l'image passe toujours. La moyenne de g montre combien la clinique est utilisée.</p>")
     algo = cut("rapport_tache3", "<pre>Entrées : batch", "<h2>5.4 ")
-    f5 = src("f5_modeles").replace("<h2>5.2 ", archi + "<h3>Description formelle</h3>" + formel
+    f5 = src("f5_modeles").replace("<h2>5.2 ", archi + "<h3>Les calculs</h3>" + formel
                                    + "<h2>5.2 ", 1)
     f5 = f5.replace("<h2>5.4 ", "<h3>Pseudo-algorithme (valeurs de départ, Tâche 3)</h3>" + algo + "<h2>5.4 ", 1)
     legende = "Moyenne sur 3 graines, test officiel (25 596 images).</p>"
@@ -229,7 +228,7 @@ def final(b: dict) -> str:
                               "r7_choix"), 3):
         six.append(demote(src(name), f"6.{n}"))
     body = "\n".join([
-        src("f1_intro", "f2_donnees", "f3_architecture"), etat_art(), f5, *six,
+        src("f1_intro", "f2_donnees", "f3_architecture"), src("f4_etat_art"), f5, *six,
         src("f7_deploiement", "f8_responsable", "f9_bilan"),
         '<h1 class="new">Annexe A. Fiche du modèle</h1>', fiche("MODEL_CARD"),
         '<h1 class="new">Annexe B. Fiche de données</h1>', fiche("DATA_CARD"),
@@ -242,7 +241,12 @@ def final(b: dict) -> str:
     b = {**b, "SCHEMA": src("schema"), "REPARTITION": repartition()}
     return page("Diagnostic assisté sur radiographie thoracique",
                 "Fusion d'images et de données cliniques, de la donnée au service", "v1.0", toc,
-                fill(fill_once(body, b), b))
+                sans_tirets(fill(fill_once(body, b), b)))
+
+
+def sans_tirets(t: str) -> str:
+    """Un seul tiret, celui du clavier, dans tout le rapport."""
+    return t.replace("−", "-").replace("–", "-").replace("—", "-")
 
 
 def fill_once(body: str, b: dict) -> str:
@@ -250,11 +254,11 @@ def fill_once(body: str, b: dict) -> str:
 
 
 def repartition() -> str:
-    """Rempli par l'équipe dans report/meta.yaml. Vide : le PDF le montre clairement."""
+    """Un tableau membre x tâche, lu dans report/meta.yaml."""
     import yaml
-    r = yaml.safe_load((HERE / "meta.yaml").read_text(encoding="utf-8")).get("repartition") or {}
-    todo = '<span style="background:#ffe9a8">À compléter par l\'équipe</span>'
-    return tab(["Membre", "Contributions principales"], [[n, v or todo] for n, v in r.items()], left=2)
+    r = yaml.safe_load((HERE / "meta.yaml").read_text(encoding="utf-8"))["repartition"]
+    noms = list(r)
+    return tab(["Tâche", *noms], [[t, *[r[n][t] for n in noms]] for t in r[noms[0]]], left=9)
 
 
 def main() -> None:

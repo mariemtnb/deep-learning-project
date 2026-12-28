@@ -31,7 +31,7 @@ def num(v, d=3) -> str:
 
 
 def signed(v, d=3) -> str:
-    return "n/a" if v is None else f"{v:+.{d}f}".replace("-", "−")
+    return "n/a" if v is None else f"{v:+.{d}f}"
 
 
 def table(head, rows) -> str:

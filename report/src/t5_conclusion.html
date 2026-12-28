@@ -1,7 +1,7 @@
 <h1>9. Conclusion</h1>
 <table><tr><th>Question de départ</th><th>Réponse</th></tr>
-<tr><td>Le gain de la fusion tient-il avec un meilleur encodeur ?</td><td>Non. L'écart est de −0,0004, indiscernable de zéro.</td></tr>
-<tr><td>FiLM + porte était-il mal réglé ?</td><td>Non. Après 40 essais, il reste sous la concaténation (−0,0014).</td></tr>
-<tr><td>L'encodeur figé était-il la limite ?</td><td>Oui. L'affiner fait gagner environ 0,07 d'AUC.</td></tr></table>
-<p><b>Limites.</b> L'encodeur est affiné sans la clinique, donc nous n'avons pas testé une fusion de bout en bout. Le budget d'optimisation porte sur les têtes, pas sur l'affinage. Tout vient d'un seul hôpital, avec des étiquettes extraites automatiquement. Enfin, l'essentiel de la hiérarchie entre fusions tient à des écarts de 0,002, trop petits pour en tirer une règle générale.</p>
-<p><b>Suite.</b> Ajouter du bruit et du flou aux augmentations, retirer parfois l'image pendant l'entraînement, et surtout chercher des données cliniques qui ne se voient pas sur la radio. La Tâche 6 met ce modèle en service et surveille son comportement.</p>
+<tr><td>La fusion aide-t-elle encore avec un meilleur encodeur ?</td><td>Non. L'écart est de -0,0004, trop petit pour être différent de zéro.</td></tr>
+<tr><td>FiLM + porte était-il mal réglé ?</td><td>Non. Après 40 essais, il reste sous la concaténation (-0,0014).</td></tr>
+<tr><td>Est-ce l'encodeur figé qui bloquait ?</td><td>Oui. L'affiner fait gagner environ 0,07 d'AUC.</td></tr></table>
+<p><b>Limites.</b> L'encodeur est affiné sans la clinique, donc nous n'avons pas testé une fusion entraînée en entier d'un seul coup. Nous avons réglé les têtes, mais pas l'affinage. Toutes les données viennent d'un seul hôpital et les étiquettes sont extraites automatiquement. Enfin, les écarts entre les fusions sont de 0,002 environ, ce qui est trop petit pour donner une règle générale.</p>
+<p><b>Suite.</b> Nous aimerions ajouter du bruit et du flou pendant l'entraînement, cacher parfois l'image, et surtout trouver des données cliniques qui ne se voient pas sur la radio. Dans la Tâche 6, nous mettons ce modèle en service et nous le surveillons.</p>
