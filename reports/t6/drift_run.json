@@ -1,0 +1,628 @@
+{
+  "windows": [
+    {
+      "window": 1,
+      "brightness": 1.0,
+      "alert": false,
+      "checks": [
+        {
+          "name": "image_mmd",
+          "value": 0.004921067383384714,
+          "limit": 0.009838716967636666,
+          "alert": false
+        },
+        {
+          "name": "age_psi",
+          "value": 0.14736643945576647,
+          "limit": 0.18827510155842148,
+          "alert": false
+        },
+        {
+          "name": "sex_psi",
+          "value": 0.027336963716241523,
+          "limit": 0.07075747223098795,
+          "alert": false
+        },
+        {
+          "name": "view_psi",
+          "value": 0.03591368751315316,
+          "limit": 0.06068867751358747,
+          "alert": false
+        },
+        {
+          "name": "followup_psi",
+          "value": 0.040531557303622484,
+          "limit": 0.08441329143669501,
+          "alert": false
+        },
+        {
+          "name": "prediction_psi",
+          "value": 0.06012012120383483,
+          "limit": 0.17962585428757033,
+          "alert": false
+        },
+        {
+          "name": "missing_image_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "missing_clinical_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "error_rate",
+          "value": 0.0,
+          "limit": 0.05,
+          "alert": false
+        }
+      ],
+      "mean_confidence": 0.5555982352661674
+    },
+    {
+      "window": 2,
+      "brightness": 1.0,
+      "alert": false,
+      "checks": [
+        {
+          "name": "image_mmd",
+          "value": 0.00770940174253032,
+          "limit": 0.009838716967636666,
+          "alert": false
+        },
+        {
+          "name": "age_psi",
+          "value": 0.05663366925654448,
+          "limit": 0.18827510155842148,
+          "alert": false
+        },
+        {
+          "name": "sex_psi",
+          "value": 0.06032836942447979,
+          "limit": 0.07075747223098795,
+          "alert": false
+        },
+        {
+          "name": "view_psi",
+          "value": 0.006526821368888259,
+          "limit": 0.06068867751358747,
+          "alert": false
+        },
+        {
+          "name": "followup_psi",
+          "value": 0.03594783067773452,
+          "limit": 0.08441329143669501,
+          "alert": false
+        },
+        {
+          "name": "prediction_psi",
+          "value": 0.042912584703784125,
+          "limit": 0.17962585428757033,
+          "alert": false
+        },
+        {
+          "name": "missing_image_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "missing_clinical_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "error_rate",
+          "value": 0.0,
+          "limit": 0.05,
+          "alert": false
+        }
+      ],
+      "mean_confidence": 0.5375841937926356
+    },
+    {
+      "window": 3,
+      "brightness": 1.0,
+      "alert": false,
+      "checks": [
+        {
+          "name": "image_mmd",
+          "value": 0.006130631469681513,
+          "limit": 0.009838716967636666,
+          "alert": false
+        },
+        {
+          "name": "age_psi",
+          "value": 0.054109935713147816,
+          "limit": 0.18827510155842148,
+          "alert": false
+        },
+        {
+          "name": "sex_psi",
+          "value": 0.011093727417528352,
+          "limit": 0.07075747223098795,
+          "alert": false
+        },
+        {
+          "name": "view_psi",
+          "value": 0.028003055126154437,
+          "limit": 0.06068867751358747,
+          "alert": false
+        },
+        {
+          "name": "followup_psi",
+          "value": 0.02203719503650914,
+          "limit": 0.08441329143669501,
+          "alert": false
+        },
+        {
+          "name": "prediction_psi",
+          "value": 0.11770989270074642,
+          "limit": 0.17962585428757033,
+          "alert": false
+        },
+        {
+          "name": "missing_image_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "missing_clinical_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "error_rate",
+          "value": 0.0,
+          "limit": 0.05,
+          "alert": false
+        }
+      ],
+      "mean_confidence": 0.5413333486835675
+    },
+    {
+      "window": 4,
+      "brightness": 1.0,
+      "alert": false,
+      "checks": [
+        {
+          "name": "image_mmd",
+          "value": 0.006833275514738779,
+          "limit": 0.009838716967636666,
+          "alert": false
+        },
+        {
+          "name": "age_psi",
+          "value": 0.16095607084025682,
+          "limit": 0.18827510155842148,
+          "alert": false
+        },
+        {
+          "name": "sex_psi",
+          "value": 0.06032836942447979,
+          "limit": 0.07075747223098795,
+          "alert": false
+        },
+        {
+          "name": "view_psi",
+          "value": 0.004195551844669193,
+          "limit": 0.06068867751358747,
+          "alert": false
+        },
+        {
+          "name": "followup_psi",
+          "value": 0.013903788381395853,
+          "limit": 0.08441329143669501,
+          "alert": false
+        },
+        {
+          "name": "prediction_psi",
+          "value": 0.05551205584459992,
+          "limit": 0.17962585428757033,
+          "alert": false
+        },
+        {
+          "name": "missing_image_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "missing_clinical_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "error_rate",
+          "value": 0.0,
+          "limit": 0.05,
+          "alert": false
+        }
+      ],
+      "mean_confidence": 0.5484373347873476
+    },
+    {
+      "window": 5,
+      "brightness": 0.9,
+      "alert": false,
+      "checks": [
+        {
+          "name": "image_mmd",
+          "value": 0.007438734063441532,
+          "limit": 0.009838716967636666,
+          "alert": false
+        },
+        {
+          "name": "age_psi",
+          "value": 0.07241149748295697,
+          "limit": 0.18827510155842148,
+          "alert": false
+        },
+        {
+          "name": "sex_psi",
+          "value": 0.007279048125813205,
+          "limit": 0.07075747223098795,
+          "alert": false
+        },
+        {
+          "name": "view_psi",
+          "value": 0.011118017651752323,
+          "limit": 0.06068867751358747,
+          "alert": false
+        },
+        {
+          "name": "followup_psi",
+          "value": 0.037975075285279755,
+          "limit": 0.08441329143669501,
+          "alert": false
+        },
+        {
+          "name": "prediction_psi",
+          "value": 0.10449821078140188,
+          "limit": 0.17962585428757033,
+          "alert": false
+        },
+        {
+          "name": "missing_image_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "missing_clinical_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "error_rate",
+          "value": 0.0,
+          "limit": 0.05,
+          "alert": false
+        }
+      ],
+      "mean_confidence": 0.4791304817635065
+    },
+    {
+      "window": 6,
+      "brightness": 0.8,
+      "alert": false,
+      "checks": [
+        {
+          "name": "image_mmd",
+          "value": 0.009195499135426055,
+          "limit": 0.009838716967636666,
+          "alert": false
+        },
+        {
+          "name": "age_psi",
+          "value": 0.10043723753876707,
+          "limit": 0.18827510155842148,
+          "alert": false
+        },
+        {
+          "name": "sex_psi",
+          "value": 0.0706444394059009,
+          "limit": 0.07075747223098795,
+          "alert": false
+        },
+        {
+          "name": "view_psi",
+          "value": 0.00031200877531046455,
+          "limit": 0.06068867751358747,
+          "alert": false
+        },
+        {
+          "name": "followup_psi",
+          "value": 0.03394772073472048,
+          "limit": 0.08441329143669501,
+          "alert": false
+        },
+        {
+          "name": "prediction_psi",
+          "value": 0.07990700417607186,
+          "limit": 0.17962585428757033,
+          "alert": false
+        },
+        {
+          "name": "missing_image_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "missing_clinical_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "error_rate",
+          "value": 0.0,
+          "limit": 0.05,
+          "alert": false
+        }
+      ],
+      "mean_confidence": 0.5245298943617818
+    },
+    {
+      "window": 7,
+      "brightness": 0.7,
+      "alert": true,
+      "checks": [
+        {
+          "name": "image_mmd",
+          "value": 0.014806939206371661,
+          "limit": 0.009838716967636666,
+          "alert": true
+        },
+        {
+          "name": "age_psi",
+          "value": 0.03625314905726814,
+          "limit": 0.18827510155842148,
+          "alert": false
+        },
+        {
+          "name": "sex_psi",
+          "value": 0.021120682809858887,
+          "limit": 0.07075747223098795,
+          "alert": false
+        },
+        {
+          "name": "view_psi",
+          "value": 0.015793573798240257,
+          "limit": 0.06068867751358747,
+          "alert": false
+        },
+        {
+          "name": "followup_psi",
+          "value": 0.020324024497055115,
+          "limit": 0.08441329143669501,
+          "alert": false
+        },
+        {
+          "name": "prediction_psi",
+          "value": 0.04338345784480902,
+          "limit": 0.17962585428757033,
+          "alert": false
+        },
+        {
+          "name": "missing_image_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "missing_clinical_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "error_rate",
+          "value": 0.0,
+          "limit": 0.05,
+          "alert": false
+        }
+      ],
+      "mean_confidence": 0.5436129861194835
+    },
+    {
+      "window": 8,
+      "brightness": 0.6,
+      "alert": true,
+      "checks": [
+        {
+          "name": "image_mmd",
+          "value": 0.017954151427141296,
+          "limit": 0.009838716967636666,
+          "alert": true
+        },
+        {
+          "name": "age_psi",
+          "value": 0.043508584769915655,
+          "limit": 0.18827510155842148,
+          "alert": false
+        },
+        {
+          "name": "sex_psi",
+          "value": 0.021120682809858887,
+          "limit": 0.07075747223098795,
+          "alert": false
+        },
+        {
+          "name": "view_psi",
+          "value": 0.0014870665975337783,
+          "limit": 0.06068867751358747,
+          "alert": false
+        },
+        {
+          "name": "followup_psi",
+          "value": 0.015185588514149752,
+          "limit": 0.08441329143669501,
+          "alert": false
+        },
+        {
+          "name": "prediction_psi",
+          "value": 0.05554107063732332,
+          "limit": 0.17962585428757033,
+          "alert": false
+        },
+        {
+          "name": "missing_image_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "missing_clinical_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "error_rate",
+          "value": 0.0,
+          "limit": 0.05,
+          "alert": false
+        }
+      ],
+      "mean_confidence": 0.49123349137009165
+    },
+    {
+      "window": 9,
+      "brightness": 0.5,
+      "alert": true,
+      "checks": [
+        {
+          "name": "image_mmd",
+          "value": 0.03322343820407114,
+          "limit": 0.009838716967636666,
+          "alert": true
+        },
+        {
+          "name": "age_psi",
+          "value": 0.090612818025613,
+          "limit": 0.18827510155842148,
+          "alert": false
+        },
+        {
+          "name": "sex_psi",
+          "value": 0.0002290254289506107,
+          "limit": 0.07075747223098795,
+          "alert": false
+        },
+        {
+          "name": "view_psi",
+          "value": 0.0014870665975337783,
+          "limit": 0.06068867751358747,
+          "alert": false
+        },
+        {
+          "name": "followup_psi",
+          "value": 0.02230964282524366,
+          "limit": 0.08441329143669501,
+          "alert": false
+        },
+        {
+          "name": "prediction_psi",
+          "value": 0.12555962271005025,
+          "limit": 0.17962585428757033,
+          "alert": false
+        },
+        {
+          "name": "missing_image_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "missing_clinical_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "error_rate",
+          "value": 0.0,
+          "limit": 0.05,
+          "alert": false
+        }
+      ],
+      "mean_confidence": 0.4862193045113127
+    },
+    {
+      "window": 10,
+      "brightness": 0.4,
+      "alert": true,
+      "checks": [
+        {
+          "name": "image_mmd",
+          "value": 0.07998195182516932,
+          "limit": 0.009838716967636666,
+          "alert": true
+        },
+        {
+          "name": "age_psi",
+          "value": 0.06537573775971565,
+          "limit": 0.18827510155842148,
+          "alert": false
+        },
+        {
+          "name": "sex_psi",
+          "value": 0.021120682809858887,
+          "limit": 0.07075747223098795,
+          "alert": false
+        },
+        {
+          "name": "view_psi",
+          "value": 0.00031200877531046455,
+          "limit": 0.06068867751358747,
+          "alert": false
+        },
+        {
+          "name": "followup_psi",
+          "value": 0.07326173398650969,
+          "limit": 0.08441329143669501,
+          "alert": false
+        },
+        {
+          "name": "prediction_psi",
+          "value": 0.3563346080944291,
+          "limit": 0.17962585428757033,
+          "alert": true
+        },
+        {
+          "name": "missing_image_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "missing_clinical_rate",
+          "value": 0.0,
+          "limit": 0.3,
+          "alert": false
+        },
+        {
+          "name": "error_rate",
+          "value": 0.0,
+          "limit": 0.05,
+          "alert": false
+        }
+      ],
+      "mean_confidence": 0.4853223067429653
+    }
+  ],
+  "first_alert": 7,
+  "model_version": "1",
+  "window_size": 100,
+  "false_alarms": 0
+}

@@ -244,7 +244,8 @@ def predict(image: Annotated[UploadFile | None, File()] = None, age: Opt = None,
     store.log_request(source="api", version=m.version, clinical=clinical, has_image=bool(data),
                       result=r, embedding=emb, latency_ms=ms, rid=rid)
     M_PRED.labels(r["prediction"]).inc()
-    M_CONF.observe(r["confidence"])
+    if data:                                        # sans radio : pas de conclusion, pas de confiance
+        M_CONF.observe(r["confidence"])
     for q in r["missing_modalities"]:
         M_MISS.labels(q).inc()
     return {"request_id": rid, **r, "latency_ms": round(ms, 1),

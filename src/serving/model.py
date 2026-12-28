@@ -30,6 +30,8 @@ def _session(path: Path, providers=None) -> ort.InferenceSession:
     o.log_severity_level = 3
     return ort.InferenceSession(str(path), o, providers=providers or ["CPUExecutionProvider"])
 
+UNDETERMINED = "Undetermined"
+
 
 class ServedModel:
     def __init__(self, folder: Path | str, version: str = "local"):
@@ -99,8 +101,11 @@ class ServedModel:
         ratio = p / self.thresholds
         k = int(np.argmax(ratio))
         finding = ratio[k] >= 1
-        return {"prediction": self.classes[k] if finding else "No Finding",
-                "confidence": float(p[k]) if finding else 1 - anyf,
+        name, conf = (self.classes[k], float(p[k])) if finding else ("No Finding", 1 - anyf)
+        if image is None:
+            # Sans radio, l'AUC de test tombe à 0,52 (reports/t5/robustness.json) : on ne conclut pas.
+            name, conf, ratio = UNDETERMINED, 0.0, np.zeros_like(ratio)
+        return {"prediction": name, "confidence": conf,
                 "any_finding": anyf,
                 "findings": [{"name": c, "probability": float(p[i]),
                               "threshold": float(self.thresholds[i]),

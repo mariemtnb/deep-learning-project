@@ -1,0 +1,19 @@
+{
+  "stage": "optimize",
+  "started_at": "2026-12-28T03:25:47",
+  "git_commit": "14d6f89",
+  "config": "configs/params.yaml",
+  "inputs": {},
+  "outputs": {
+    "reports/t5/search.json": "fe135b36c9febec0df126a418dc45733"
+  },
+  "stats": {
+    "image_only": 0.8404,
+    "tabular_only": 0.6752,
+    "late": 0.8343,
+    "concat": 0.8407,
+    "film_gate": 0.8386
+  },
+  "status": "ok",
+  "duration_s": 1037.29
+}

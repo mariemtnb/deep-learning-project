@@ -37,7 +37,8 @@ set "PY=.venv\Scripts\python.exe"
 echo Starting on http://localhost:8000
 echo Keep this window open while you use the site. Close it to stop.
 "%PY%" app\run.py --open
-if errorlevel 1 goto failed
+rem A crash gives a negative code, which "if errorlevel 1" would miss.
+if not "%errorlevel%"=="0" goto failed
 exit /b 0
 
 :failed

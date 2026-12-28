@@ -1,0 +1,132 @@
+{
+  "base": "film_gate",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "rows": [
+    {
+      "name": "Modèle complet",
+      "auc_mean": 0.8086882988262595,
+      "auc_std": 0.0022233971146926788,
+      "diff": 0.0,
+      "diff_ensemble": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "name": "Sans clinique (image seule)",
+      "auc_mean": 0.8092971159313391,
+      "auc_std": 0.002293178656484598,
+      "diff": 0.0006088171050794954,
+      "diff_ensemble": 0.0008873014424214398,
+      "ci95": [
+        -0.0010373825202937695,
+        0.003321635953841242
+      ],
+      "significant": false
+    },
+    {
+      "name": "Sans image (clinique seule)",
+      "auc_mean": 0.6357321807021071,
+      "auc_std": 0.0011687306178597002,
+      "diff": -0.1729561181241525,
+      "diff_ensemble": -0.18347061545172882,
+      "ci95": [
+        -0.19324627570441666,
+        -0.17201555766889673
+      ],
+      "significant": true
+    },
+    {
+      "name": "Fusion → concaténation",
+      "auc_mean": 0.8102956854933702,
+      "auc_std": 0.001716559266870399,
+      "diff": 0.0016073866671107106,
+      "diff_ensemble": 0.0013125560358384636,
+      "ci95": [
+        -0.00028724978848635726,
+        0.003229900161395479
+      ],
+      "significant": false
+    },
+    {
+      "name": "Fusion → fusion tardive",
+      "auc_mean": 0.8091401645951629,
+      "auc_std": 0.0021258545966721634,
+      "diff": 0.00045186576890341443,
+      "diff_ensemble": -0.0008397898118541747,
+      "ci95": [
+        -0.0031470293711547666,
+        0.001883349624325533
+      ],
+      "significant": false
+    },
+    {
+      "name": "Sans « modality dropout »",
+      "auc_mean": 0.8081087420410755,
+      "auc_std": 0.0022319497582978425,
+      "diff": -0.0005795567851839545,
+      "diff_ensemble": -0.0005014236705447317,
+      "ci95": [
+        -0.0011032974971124292,
+        9.344106447544671e-05
+      ],
+      "significant": false
+    },
+    {
+      "name": "Sans perte auxiliaire",
+      "auc_mean": 0.8086882988262595,
+      "auc_std": 0.0022233971146926788,
+      "diff": 0.0,
+      "diff_ensemble": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "name": "Encodeur affiné → figé (ImageNet)",
+      "auc_mean": 0.7380401525571129,
+      "auc_std": 0.001052322379753416,
+      "diff": -0.07064814626914669,
+      "diff_ensemble": -0.0798491073805806,
+      "ci95": [
+        -0.0844321627779195,
+        -0.0748048013217249
+      ],
+      "significant": true
+    },
+    {
+      "name": "Sans augmentation",
+      "auc_mean": 0.8087145931728695,
+      "auc_std": 0.0021596896243504774,
+      "diff": 2.6294346609967435e-05,
+      "diff_ensemble": -1.9736749407028853e-05,
+      "ci95": [
+        -0.0005699929036242557,
+        0.0005370492255380689
+      ],
+      "significant": false
+    },
+    {
+      "name": "Sans pondération des classes",
+      "auc_mean": 0.8059126503090566,
+      "auc_std": 0.0024228207466600593,
+      "diff": -0.002775648517203,
+      "diff_ensemble": -0.002047050105632664,
+      "ci95": [
+        -0.003385219415597876,
+        -0.0010973854959227649
+      ],
+      "significant": true
+    }
+  ]
+}

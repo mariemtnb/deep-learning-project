@@ -1,0 +1,20 @@
+{
+  "stage": "select",
+  "started_at": "2026-12-28T04:02:51",
+  "git_commit": "14d6f89",
+  "config": "configs/params.yaml",
+  "inputs": {},
+  "outputs": {
+    "reports/t5/selection.json": "de6e9a72e52209b875a9243d729ac9a0",
+    "deploy/champion/meta.json": "75f09f05f155cdb7d37a54a9f79adf9f"
+  },
+  "stats": {
+    "family": "concat",
+    "seed": 2,
+    "auc": 0.8102,
+    "onnx_diff": 0.02403,
+    "version": "1"
+  },
+  "status": "ok",
+  "duration_s": 113.64
+}

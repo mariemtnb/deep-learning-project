@@ -258,7 +258,7 @@ export default function Datasets() {
             </button>
           ))}
         </section>
-        <Detail id={selected} onChanged={changed} />
+        <Detail key={selected} id={selected} onChanged={changed} />
       </div>
     </div>
   );

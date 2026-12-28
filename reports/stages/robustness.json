@@ -1,0 +1,16 @@
+{
+  "stage": "robustness",
+  "started_at": "2026-12-28T03:52:49",
+  "git_commit": "14d6f89",
+  "config": "configs/params.yaml",
+  "inputs": {},
+  "outputs": {
+    "reports/t5/robustness.json": "2f6b83084dbb9dbf7341c8f5bf604631"
+  },
+  "stats": {
+    "corruptions": 5,
+    "familles": 3
+  },
+  "status": "ok",
+  "duration_s": 395.39
+}

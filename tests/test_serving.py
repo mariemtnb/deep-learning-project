@@ -177,6 +177,12 @@ def test_predict_one_modality_missing(client, files, data, missing):
     assert r.status_code == 200 and r.json()["missing_modalities"] == [missing]
 
 
+def test_no_diagnosis_without_an_xray(client):
+    r = client.post("/predict", data=CLINICAL).json()
+    assert r["prediction"] == "Undetermined" and "image_missing" in r["warnings"]
+    assert not any(f["flagged"] for f in r["findings"])
+
+
 @pytest.mark.parametrize("files,data,code", [
     (None, {}, 422),
     ({"image": ("x.png", b"not an image", "image/png")}, {}, 415),
@@ -312,3 +318,9 @@ def test_corruptions_keep_format():
     for k, lv in LEVELS.items():
         y = corrupt(x, k, lv[-1], torch.Generator().manual_seed(0))
         assert y.shape == x.shape and y.dtype == torch.uint8 and not torch.equal(x, y)
+
+
+def test_launcher_loads_src_before_uvicorn():
+    """L'ordre inverse fait planter le serveur sur un Python 3.13 incomplet (src/__init__.py)."""
+    s = (ROOT / "app" / "run.py").read_text(encoding="utf-8")
+    assert s.index('__import__("src")') < s.index("import uvicorn")

@@ -21,9 +21,10 @@ def open_when_ready():
 
 
 if __name__ == "__main__":
+    # src doit être chargé AVANT uvicorn (voir src/__init__.py) : deux instructions séparées
+    # pour qu'un tri automatique des imports ne les inverse pas.
+    __import__("src")
     import uvicorn
-
-    import src  # noqa: F401  (avant uvicorn : voir src/__init__.py)
     if "--open" in sys.argv:
         threading.Thread(target=open_when_ready, daemon=True).start()
     uvicorn.run("service.main:app", host="127.0.0.1", port=8000, log_level="warning")

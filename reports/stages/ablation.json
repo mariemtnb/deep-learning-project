@@ -1,0 +1,15 @@
+{
+  "stage": "ablation",
+  "started_at": "2026-12-28T04:07:49",
+  "git_commit": "14d6f89",
+  "config": "configs/params.yaml",
+  "inputs": {},
+  "outputs": {
+    "reports/t5/ablation.json": "ec8620226f045ed4e04fb13385382337"
+  },
+  "stats": {
+    "variants": 10
+  },
+  "status": "ok",
+  "duration_s": 366.45
+}

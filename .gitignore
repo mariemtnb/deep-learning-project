@@ -5,6 +5,9 @@
 /data/model_cache/
 /data/service/
 /data/processed/
+/data/features_ft/
+/data/predictions/t5_*.npz
+/models/encoder_ft/
 # DVC gère aussi ses propres .gitignore (data/raw/.gitignore)
 
 # Sorties locales

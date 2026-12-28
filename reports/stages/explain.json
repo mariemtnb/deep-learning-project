@@ -1,0 +1,16 @@
+{
+  "stage": "explain",
+  "started_at": "2026-12-28T03:59:30",
+  "git_commit": "14d6f89",
+  "config": "configs/params.yaml",
+  "inputs": {},
+  "outputs": {
+    "reports/t5/explain.json": "584db133738e20827f37cb140ba84a4b"
+  },
+  "stats": {
+    "family": "concat",
+    "images": 400
+  },
+  "status": "ok",
+  "duration_s": 194.32
+}

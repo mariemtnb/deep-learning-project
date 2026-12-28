@@ -68,7 +68,9 @@ def main(argv=None) -> None:
             iv = c.ci(np.nanmean(draws[n], 1) - np.nanmean(draws[ref], 1))
             rows.append({"name": n, "auc_mean": float(a.mean()),
                          "auc_std": float(a.std(ddof=1)) if len(a) > 1 else 0.0,
-                         "diff": float((a - a0).mean()), "ci95": iv,
+                         "diff": float((a - a0).mean()),
+                         # l'intervalle porte sur la moyenne des graines : même base que cet écart
+                         "diff_ensemble": macro_auc(y, mean[n]) - macro_auc(y, mean[ref]), "ci95": iv,
                          "significant": bool(iv[0] > 0 or iv[1] < 0)})
             rec.info(f"{n} : {rows[-1]['auc_mean']:.4f} ({rows[-1]['diff']:+.4f}) {iv}")
         out = c.write(cfg, "ablation", {"base": base, "seeds": ev["seeds"], "rows": rows})
@@ -77,7 +79,7 @@ def main(argv=None) -> None:
         for i, r in enumerate(rows[1:]):
             col = (c.ORANGE if r["diff"] < 0 else c.GREEN) if r["significant"] else c.GREY
             ax.plot(r["ci95"], [i, i], color=col, lw=2)
-            ax.plot(np.mean(r["ci95"]), i, "o", color=col, ms=5)
+            ax.plot(r["diff_ensemble"], i, "o", color=col, ms=5)
         ax.axvline(0, color="#333", lw=.8)
         ax.set_yticks(yy, [r["name"] for r in rows[1:]], fontsize=8)
         ax.invert_yaxis()

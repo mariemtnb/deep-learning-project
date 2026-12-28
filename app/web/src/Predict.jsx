@@ -98,13 +98,13 @@ export default function Predict({ info }) {
 
   return (
     <div className="page">
-      <header><h1>Predict</h1><p>Upload an X-ray, add what you know about the patient, and see which of 14 findings the model suspects. You can leave either part out. For teaching only, not for real diagnosis.</p></header>
+      <header><h1>Predict</h1><p>Upload an X-ray, add what you know about the patient, and see which of 14 findings the model suspects. The clinical part is optional. For teaching only, not for real diagnosis.</p></header>
       <div className="predict">
         <form className="card" onSubmit={submit}>
           <ImagePicker file={file} onFile={(f) => { setFile(f); setTruth(null); }} />
           <label className="inline"><input type="checkbox" checked={useClinic} onChange={(e) => setUseClinic(e.target.checked)} />Use clinical data</label>
           <ClinicalFields value={clinical} onChange={setClinical} disabled={!useClinic} />
-          <button disabled={busy || (!file && !useClinic)}>{busy ? "Reading the X-ray" : "Predict"}</button>
+          <button disabled={busy || !file}>{busy ? "Reading the X-ray" : "Predict"}</button>
           {error && <p className="error" role="alert">{error}</p>}
           {examples.length > 0 && <><h3>Or try an X-ray from the test set</h3>
             <div className="examples">{examples.map((x) => (
@@ -119,8 +119,7 @@ export default function Predict({ info }) {
               ? `Strongest suspicion: ${label(res.prediction)}, ${pct(res.confidence)} probability. Chance of any finding: ${pct(res.any_finding)}.`
               : `No probability is above its alert level. Chance that the X-ray is normal: ${pct(res.confidence)}.`}</p>
             {res.warnings.includes("out_of_domain") && <p className="warn">This image does not look like the X-rays the model learned from. Do not trust this result.</p>}
-            {res.missing_modalities.includes("image") && <p className="warn">No image was given. Clinical data alone is a weak guide.</p>}
-            {res.missing_modalities.includes("clinical") && <p className="note">No clinical data was given. The model relied on the image alone.</p>}
+            {res.missing_modalities.includes("clinical") && <p className="note">No clinical data was given. The model used the image alone, which was just as accurate on the test set.</p>}
             {sent.truth && <p className="note">Label in the NIH test set: {sent.truth.length ? sent.truth.map(label).join(", ") : "No finding"}.</p>}
             <div className={sent.file ? "sides" : ""}>
               {sent.file && <Overlay file={sent.file} heatmap={exp?.heatmap} />}

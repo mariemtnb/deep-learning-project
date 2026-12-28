@@ -1,0 +1,78 @@
+{
+  "candidates": {
+    "late": {
+      "val_auc": 0.8336882996981331,
+      "val_std": 0.002719902532594681,
+      "val_auc_missing50": 0.7915623061609988,
+      "encoder": "finetuned",
+      "head_params": 275340
+    },
+    "concat": {
+      "val_auc": 0.8407232433838061,
+      "val_std": 0.0013577012476280496,
+      "val_auc_missing50": 0.7805811076366171,
+      "encoder": "finetuned",
+      "head_params": 153724
+    },
+    "film_gate": {
+      "val_auc": 0.8397269822483511,
+      "val_std": 0.0018226495357282445,
+      "val_auc_missing50": 0.7684001912373636,
+      "encoder": "finetuned",
+      "head_params": 593948
+    }
+  },
+  "kept_after_auc": [
+    "concat",
+    "film_gate"
+  ],
+  "kept_after_missing": [
+    "concat"
+  ],
+  "family": "concat",
+  "seed": 2,
+  "metrics": {
+    "auc": 0.8101621930888028,
+    "ece": 0.01052440236958679,
+    "auc_per_class": {
+      "Atelectasis": 0.7709187011734764,
+      "Cardiomegaly": 0.8864674787687451,
+      "Effusion": 0.8274566540072101,
+      "Infiltration": 0.7025515876700013,
+      "Mass": 0.8230999442886565,
+      "Nodule": 0.7559853223666592,
+      "Pneumonia": 0.7100356856197277,
+      "Pneumothorax": 0.8660438307164935,
+      "Consolidation": 0.7434073236138505,
+      "Edema": 0.8416246302256778,
+      "Emphysema": 0.9167037254431931,
+      "Fibrosis": 0.8142918684133947,
+      "Pleural_Thickening": 0.7730738846602728,
+      "Hernia": 0.910610066275879
+    }
+  },
+  "onnx_max_abs_diff": 0.024032115936279297,
+  "latency": {
+    "onnx_cpu": {
+      "p50_ms": 12.690249999650405,
+      "p95_ms": 34.96012999949016
+    },
+    "torch_gpu": {
+      "p50_ms": 13.99189999938244,
+      "p95_ms": 25.721455001803406
+    }
+  },
+  "size_mb": {
+    "encoder_fp32": 26.90800189971924,
+    "head": 0.5441427230834961
+  },
+  "quantization": {
+    "size_mb": 7.619968414306641,
+    "n": 4000,
+    "auc_fp32": 0.8120664514489933,
+    "auc_int8": 0.7905608373945672,
+    "p50_ms": 20.281399998566485,
+    "p95_ms": 50.62584500064986
+  },
+  "registry_version": "1"
+}

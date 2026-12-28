@@ -95,8 +95,8 @@ stages:
       size: 633867
     - path: src/validation
       hash: md5
-      md5: c608dc19fe890fa4cd396acebf31f0ce.dir
-      size: 12295
+      md5: 688f518f52de0c6f97e05f15c396d146.dir
+      size: 12525
       nfiles: 3
     params:
       configs/params.yaml:
@@ -136,8 +136,8 @@ stages:
       size: 2322
     - path: src/preprocessing/clean.py
       hash: md5
-      md5: a6b16f78b23181bbeb5fa656d266e40d
-      size: 2611
+      md5: 82a01e51daac1f8dc7b106a98af665cf
+      size: 2708
     params:
       configs/params.yaml:
         preprocess:
@@ -201,8 +201,8 @@ stages:
       size: 1825293
     - path: src/alignment/align.py
       hash: md5
-      md5: 069fe07f4fedbb460e9725f86500a948
-      size: 2004
+      md5: 4c997f7c0f13d65a0a63dcdc24f19bf2
+      size: 2082
     outs:
     - path: data/interim/aligned.parquet
       hash: md5
@@ -225,8 +225,8 @@ stages:
       size: 91248
     - path: src/splitting/split.py
       hash: md5
-      md5: c9c9f19b40c363e20d32b0a031949bf9
-      size: 2781
+      md5: 647f4d63b23cd420ff8abc261994c5cd
+      size: 2869
     params:
       configs/params.yaml:
         seed: 42
@@ -251,8 +251,8 @@ stages:
       size: 1692294
     - path: src/validation
       hash: md5
-      md5: c608dc19fe890fa4cd396acebf31f0ce.dir
-      size: 12295
+      md5: 688f518f52de0c6f97e05f15c396d146.dir
+      size: 12525
       nfiles: 3
     params:
       configs/params.yaml:
@@ -323,8 +323,8 @@ stages:
       size: 1515
     - path: src/analysis/modalities.py
       hash: md5
-      md5: 6721a94046e72484d59765caf3c3f57a
-      size: 3963
+      md5: 39ca1e25a1f8ac608de00dc24a62b28e
+      size: 4084
     params:
       configs/params.yaml:
         analysis:
@@ -360,8 +360,8 @@ stages:
       size: 2322
     - path: src/reporting/summary.py
       hash: md5
-      md5: d42538809abecce117edbe6d5e18cd53
-      size: 6689
+      md5: 01a1e20a1fb7b766debcc04dc766f0e9
+      size: 6846
     outs:
     - path: outputs/summary.json
       hash: md5
@@ -384,8 +384,8 @@ stages:
       size: 1692294
     - path: src/reporting/examples.py
       hash: md5
-      md5: bc578aeabcb44b78dcbace57b46b2ef1
-      size: 4218
+      md5: 352c0537342b230974ebb4dcf3a6d1ba
+      size: 4225
     params:
       configs/params.yaml:
         examples:
@@ -437,8 +437,8 @@ stages:
       size: 817
     - path: src/monitoring/drift.py
       hash: md5
-      md5: 8e1db584150529956477b6e174e49883
-      size: 3588
+      md5: 470c47abb8326e270d30d8e7d73fdc6a
+      size: 3705
     params:
       configs/params.yaml:
         drift:
@@ -463,8 +463,8 @@ stages:
       size: 2942
     - path: src/features.py
       hash: md5
-      md5: ef2bfeaa1aef71625565b32d7b40fed8
-      size: 4698
+      md5: 3e77a05112247da19b1a4512cb7c5fc9
+      size: 4820
     - path: src/models/encoders/image.py
       hash: md5
       md5: 0607a012bbe65f486cf2723017da7901
@@ -513,8 +513,8 @@ stages:
       nfiles: 11
     - path: src/train.py
       hash: md5
-      md5: ebc715a78bfc7fd590dedc3875d77ccc
-      size: 15192
+      md5: ed3c6cd98a3d2a63b4ed268c31461e24
+      size: 15204
     params:
       configs/params.yaml:
         experiments.image_only:
@@ -596,8 +596,8 @@ stages:
       nfiles: 11
     - path: src/train.py
       hash: md5
-      md5: ebc715a78bfc7fd590dedc3875d77ccc
-      size: 15192
+      md5: ed3c6cd98a3d2a63b4ed268c31461e24
+      size: 15204
     params:
       configs/params.yaml:
         experiments.tabular_only:
@@ -679,8 +679,8 @@ stages:
       nfiles: 11
     - path: src/train.py
       hash: md5
-      md5: ebc715a78bfc7fd590dedc3875d77ccc
-      size: 15192
+      md5: ed3c6cd98a3d2a63b4ed268c31461e24
+      size: 15204
     params:
       configs/params.yaml:
         experiments.late:
@@ -760,8 +760,8 @@ stages:
       nfiles: 11
     - path: src/train.py
       hash: md5
-      md5: ebc715a78bfc7fd590dedc3875d77ccc
-      size: 15192
+      md5: ed3c6cd98a3d2a63b4ed268c31461e24
+      size: 15204
     params:
       configs/params.yaml:
         experiments.concat:
@@ -842,8 +842,8 @@ stages:
       nfiles: 11
     - path: src/train.py
       hash: md5
-      md5: ebc715a78bfc7fd590dedc3875d77ccc
-      size: 15192
+      md5: ed3c6cd98a3d2a63b4ed268c31461e24
+      size: 15204
     params:
       configs/params.yaml:
         experiments.film_gate: {}
@@ -1114,8 +1114,8 @@ stages:
       size: 3475
     - path: src/compare.py
       hash: md5
-      md5: e5b58e934b1611e6bdb6ec7746249422
-      size: 7715
+      md5: 50b8b34117d2b2888467aca0bb3c57cf
+      size: 7869
     outs:
     - path: reports/comparison.json
       hash: md5
@@ -1170,3 +1170,593 @@ stages:
       hash: md5
       md5: d7318b5bd1c5980cbad3f38f12904f99
       size: 508571
+  image_cache:
+    cmd: python -m src.finetune cache
+    deps:
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: src/preprocessing/model_input.py
+      hash: md5
+      md5: f534b60f5a0c639d58e6fbb61bd53102
+      size: 1221
+    params:
+      configs/params.yaml:
+        features.image_size: 224
+    outs:
+    - path: data/cache
+      hash: md5
+      md5: f765146974dbf912c094f540a7ad8107.dir
+      size: 5625733248
+      nfiles: 1
+  finetune@0:
+    cmd: python -m src.finetune train --seed 0
+    deps:
+    - path: data/cache
+      hash: md5
+      md5: f765146974dbf912c094f540a7ad8107.dir
+      size: 5625733248
+      nfiles: 1
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: src/finetune.py
+      hash: md5
+      md5: c1e7e10307d64f039c966caba5067a6d
+      size: 11401
+    - path: src/models/encoders/image.py
+      hash: md5
+      md5: 0607a012bbe65f486cf2723017da7901
+      size: 2935
+    params:
+      configs/params.yaml:
+        finetune.batch_size: 96
+        finetune.epochs: 5
+        finetune.lr_encoder: 0.0002
+        finetune.lr_head: 0.001
+        finetune.weight_decay: 0.0001
+    outs:
+    - path: data/features_ft/seed0
+      hash: md5
+      md5: 82f6d67fe8015850ae8b570c03970566.dir
+      size: 459252468
+      nfiles: 3
+    - path: models/encoder_ft/seed0.pt
+      hash: md5
+      md5: bdabb4690e4428e6e468378cd087ba96
+      size: 28404503
+    - path: reports/t5/finetune_s0.json
+      hash: md5
+      md5: 6c48dd54abdf8d40051680a3dce961d2
+      size: 852
+  finetune@1:
+    cmd: python -m src.finetune train --seed 1
+    deps:
+    - path: data/cache
+      hash: md5
+      md5: f765146974dbf912c094f540a7ad8107.dir
+      size: 5625733248
+      nfiles: 1
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: src/finetune.py
+      hash: md5
+      md5: c1e7e10307d64f039c966caba5067a6d
+      size: 11401
+    - path: src/models/encoders/image.py
+      hash: md5
+      md5: 0607a012bbe65f486cf2723017da7901
+      size: 2935
+    params:
+      configs/params.yaml:
+        finetune.batch_size: 96
+        finetune.epochs: 5
+        finetune.lr_encoder: 0.0002
+        finetune.lr_head: 0.001
+        finetune.weight_decay: 0.0001
+    outs:
+    - path: data/features_ft/seed1
+      hash: md5
+      md5: 7d76573608ab02ca0590d5272c73bfed.dir
+      size: 459252468
+      nfiles: 3
+    - path: models/encoder_ft/seed1.pt
+      hash: md5
+      md5: d07efa029d8030c8686ad086186f59fc
+      size: 28404503
+    - path: reports/t5/finetune_s1.json
+      hash: md5
+      md5: 67bf1259c741073a7cc7874b4372c0c7
+      size: 846
+  finetune@2:
+    cmd: python -m src.finetune train --seed 2
+    deps:
+    - path: data/cache
+      hash: md5
+      md5: f765146974dbf912c094f540a7ad8107.dir
+      size: 5625733248
+      nfiles: 1
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: src/finetune.py
+      hash: md5
+      md5: c1e7e10307d64f039c966caba5067a6d
+      size: 11401
+    - path: src/models/encoders/image.py
+      hash: md5
+      md5: 0607a012bbe65f486cf2723017da7901
+      size: 2935
+    params:
+      configs/params.yaml:
+        finetune.batch_size: 96
+        finetune.epochs: 5
+        finetune.lr_encoder: 0.0002
+        finetune.lr_head: 0.001
+        finetune.weight_decay: 0.0001
+    outs:
+    - path: data/features_ft/seed2
+      hash: md5
+      md5: 366ae409307b7b0dc6b6e5bd2f25a97f.dir
+      size: 459252468
+      nfiles: 3
+    - path: models/encoder_ft/seed2.pt
+      hash: md5
+      md5: 87ded0f361e2d65f8b8dffa583fd62d2
+      size: 28404503
+    - path: reports/t5/finetune_s2.json
+      hash: md5
+      md5: 81f1c9b0d3ee74c174d77fac85e68d73
+      size: 854
+  finetune@3:
+    cmd: python -m src.finetune train --seed 3
+    deps:
+    - path: data/cache
+      hash: md5
+      md5: f765146974dbf912c094f540a7ad8107.dir
+      size: 5625733248
+      nfiles: 1
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: src/finetune.py
+      hash: md5
+      md5: c1e7e10307d64f039c966caba5067a6d
+      size: 11401
+    - path: src/models/encoders/image.py
+      hash: md5
+      md5: 0607a012bbe65f486cf2723017da7901
+      size: 2935
+    params:
+      configs/params.yaml:
+        finetune.batch_size: 96
+        finetune.epochs: 5
+        finetune.lr_encoder: 0.0002
+        finetune.lr_head: 0.001
+        finetune.weight_decay: 0.0001
+    outs:
+    - path: data/features_ft/seed3
+      hash: md5
+      md5: fc3307e0136a682bad268e3b7964ca0f.dir
+      size: 459252468
+      nfiles: 3
+    - path: models/encoder_ft/seed3.pt
+      hash: md5
+      md5: 8afca67351e9efe2cbcc82d0dd28b9de
+      size: 28404503
+    - path: reports/t5/finetune_s3.json
+      hash: md5
+      md5: 1bb67e8ae2fef5a6c71fee7191c8a812
+      size: 856
+  finetune@4:
+    cmd: python -m src.finetune train --seed 4
+    deps:
+    - path: data/cache
+      hash: md5
+      md5: f765146974dbf912c094f540a7ad8107.dir
+      size: 5625733248
+      nfiles: 1
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: src/finetune.py
+      hash: md5
+      md5: c1e7e10307d64f039c966caba5067a6d
+      size: 11401
+    - path: src/models/encoders/image.py
+      hash: md5
+      md5: 0607a012bbe65f486cf2723017da7901
+      size: 2935
+    params:
+      configs/params.yaml:
+        finetune.batch_size: 96
+        finetune.epochs: 5
+        finetune.lr_encoder: 0.0002
+        finetune.lr_head: 0.001
+        finetune.weight_decay: 0.0001
+    outs:
+    - path: data/features_ft/seed4
+      hash: md5
+      md5: 408769623a84a72a6fb502a0cbf0f302.dir
+      size: 459252468
+      nfiles: 3
+    - path: models/encoder_ft/seed4.pt
+      hash: md5
+      md5: 5f2a5a65e1d07e14b7aef1282bb014d7
+      size: 28404503
+    - path: reports/t5/finetune_s4.json
+      hash: md5
+      md5: 62fb6c9f196b990409ffd47e06eeddcf
+      size: 850
+  optimize:
+    cmd: python -m src.evaluation.optimize
+    deps:
+    - path: data/features
+      hash: md5
+      md5: eea4f53469cfb76af6a4e6bbb5118164.dir
+      size: 459252690
+      nfiles: 4
+    - path: data/features_ft
+      hash: md5
+      md5: 98e00bea133ef501f632075089ef3db8.dir
+      size: 2296262380
+      nfiles: 16
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: src/evaluation/common.py
+      hash: md5
+      md5: ebde16fb694d6b57255e3b0785cd2482
+      size: 6137
+    - path: src/evaluation/optimize.py
+      hash: md5
+      md5: 5395be5444e7a6eba55d8ffe465bdc21
+      size: 8795
+    - path: src/heads.py
+      hash: md5
+      md5: 41b5e86b2b03fdf274a6dab3dfbfedfa
+      size: 7858
+    - path: src/models
+      hash: md5
+      md5: 9b77ef5af027175440a79adf503a874d.dir
+      size: 15252
+      nfiles: 11
+    params:
+      configs/params.yaml:
+        search:
+          families:
+          - image_only
+          - tabular_only
+          - late
+          - concat
+          - film_gate
+          n_trials: 40
+          startup_trials: 10
+          warmup_epochs: 3
+          seed: 0
+    outs:
+    - path: reports/t5/search.json
+      hash: md5
+      md5: fe135b36c9febec0df126a418dc45733
+      size: 84941
+  protocol:
+    cmd: python -m src.evaluation.protocol
+    deps:
+    - path: data/features
+      hash: md5
+      md5: eea4f53469cfb76af6a4e6bbb5118164.dir
+      size: 459252690
+      nfiles: 4
+    - path: data/features_ft
+      hash: md5
+      md5: 98e00bea133ef501f632075089ef3db8.dir
+      size: 2296262380
+      nfiles: 16
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    - path: reports/t5/search.json
+      hash: md5
+      md5: fe135b36c9febec0df126a418dc45733
+      size: 84941
+    - path: src/evaluation/common.py
+      hash: md5
+      md5: ebde16fb694d6b57255e3b0785cd2482
+      size: 6137
+    - path: src/evaluation/protocol.py
+      hash: md5
+      md5: 34e973487bfe37c9cc08948744c9cea9
+      size: 13259
+    - path: src/heads.py
+      hash: md5
+      md5: 41b5e86b2b03fdf274a6dab3dfbfedfa
+      size: 7858
+    - path: src/models
+      hash: md5
+      md5: 9b77ef5af027175440a79adf503a874d.dir
+      size: 15252
+      nfiles: 11
+    params:
+      configs/params.yaml:
+        evaluation:
+          seeds:
+          - 0
+          - 1
+          - 2
+          - 3
+          - 4
+          n_boot: 500
+          ablation_base: film_gate
+          missing_rates:
+          - 0.0
+          - 0.25
+          - 0.5
+          - 0.75
+          - 1.0
+          shuffle_repeats: 5
+          explain_images: 400
+    outs:
+    - path: models/t5
+      hash: md5
+      md5: acb1fadcacaef05440eff98b414bde84.dir
+      size: 31905185
+      nfiles: 25
+    - path: reports/t5/protocol.json
+      hash: md5
+      md5: 1482c2d996ad5a49c2b6ad17c58a21a0
+      size: 48292
+  ablation:
+    cmd: python -m src.evaluation.ablation
+    deps:
+    - path: data/features
+      hash: md5
+      md5: eea4f53469cfb76af6a4e6bbb5118164.dir
+      size: 459252690
+      nfiles: 4
+    - path: data/features_ft
+      hash: md5
+      md5: 98e00bea133ef501f632075089ef3db8.dir
+      size: 2296262380
+      nfiles: 16
+    - path: reports/t5/protocol.json
+      hash: md5
+      md5: 1482c2d996ad5a49c2b6ad17c58a21a0
+      size: 48292
+    - path: reports/t5/search.json
+      hash: md5
+      md5: fe135b36c9febec0df126a418dc45733
+      size: 84941
+    - path: src/evaluation/ablation.py
+      hash: md5
+      md5: fc69debf06ff074f4a845a657d81e5fc
+      size: 4816
+    - path: src/evaluation/common.py
+      hash: md5
+      md5: ebde16fb694d6b57255e3b0785cd2482
+      size: 6137
+    - path: src/heads.py
+      hash: md5
+      md5: 41b5e86b2b03fdf274a6dab3dfbfedfa
+      size: 7858
+    outs:
+    - path: reports/t5/ablation.json
+      hash: md5
+      md5: ec8620226f045ed4e04fb13385382337
+      size: 3370
+  robustness:
+    cmd: python -m src.evaluation.robustness
+    deps:
+    - path: data/cache
+      hash: md5
+      md5: f765146974dbf912c094f540a7ad8107.dir
+      size: 5625733248
+      nfiles: 1
+    - path: models/encoder_ft
+      hash: md5
+      md5: 114cc0d14bb0ae88672bb422f000257f.dir
+      size: 142022570
+      nfiles: 6
+    - path: models/t5
+      hash: md5
+      md5: acb1fadcacaef05440eff98b414bde84.dir
+      size: 31905185
+      nfiles: 25
+    - path: reports/t5/protocol.json
+      hash: md5
+      md5: 1482c2d996ad5a49c2b6ad17c58a21a0
+      size: 48292
+    - path: src/evaluation/common.py
+      hash: md5
+      md5: ebde16fb694d6b57255e3b0785cd2482
+      size: 6137
+    - path: src/evaluation/robustness.py
+      hash: md5
+      md5: 3aed1cf76ba438fd01b71bf2a758d1e6
+      size: 13410
+    outs:
+    - path: reports/t5/robustness.json
+      hash: md5
+      md5: 2f6b83084dbb9dbf7341c8f5bf604631
+      size: 17730
+  explain:
+    cmd: python -m src.evaluation.explain
+    deps:
+    - path: data/cache
+      hash: md5
+      md5: f765146974dbf912c094f540a7ad8107.dir
+      size: 5625733248
+      nfiles: 1
+    - path: models/encoder_ft
+      hash: md5
+      md5: 114cc0d14bb0ae88672bb422f000257f.dir
+      size: 142022570
+      nfiles: 6
+    - path: models/t5
+      hash: md5
+      md5: acb1fadcacaef05440eff98b414bde84.dir
+      size: 31905185
+      nfiles: 25
+    - path: reports/t5/protocol.json
+      hash: md5
+      md5: 1482c2d996ad5a49c2b6ad17c58a21a0
+      size: 48292
+    - path: src/evaluation/common.py
+      hash: md5
+      md5: ebde16fb694d6b57255e3b0785cd2482
+      size: 6137
+    - path: src/evaluation/explain.py
+      hash: md5
+      md5: 16d4f9ab6e69d856937a6c6a32001c54
+      size: 21805
+    outs:
+    - path: reports/t5/explain.json
+      hash: md5
+      md5: 584db133738e20827f37cb140ba84a4b
+      size: 15856
+  select:
+    cmd: python -m src.evaluation.select
+    deps:
+    - path: models/encoder_ft
+      hash: md5
+      md5: 114cc0d14bb0ae88672bb422f000257f.dir
+      size: 142022570
+      nfiles: 6
+    - path: models/t5
+      hash: md5
+      md5: acb1fadcacaef05440eff98b414bde84.dir
+      size: 31905185
+      nfiles: 25
+    - path: reports/t5/protocol.json
+      hash: md5
+      md5: 1482c2d996ad5a49c2b6ad17c58a21a0
+      size: 48292
+    - path: reports/t5/robustness.json
+      hash: md5
+      md5: 2f6b83084dbb9dbf7341c8f5bf604631
+      size: 17730
+    - path: src/evaluation/select.py
+      hash: md5
+      md5: 0386ed1c67eaba51413a55a602716b29
+      size: 8478
+    - path: src/packaging.py
+      hash: md5
+      md5: 79d4c1dc397268db02eecadcb92641b9
+      size: 5341
+    - path: src/serving/model.py
+      hash: md5
+      md5: 55ed54f3be860d6ac5773fb51052d4aa
+      size: 8378
+    outs:
+    - path: deploy/champion
+      hash: md5
+      md5: 0a3367175d090096ef431233bc84b6fc.dir
+      size: 29248944
+      nfiles: 5
+    - path: reports/t5/selection.json
+      hash: md5
+      md5: de6e9a72e52209b875a9243d729ac9a0
+      size: 2099
+  drift_stream:
+    cmd: python -m src.drift_scenario stream
+    deps:
+    - path: data/cache
+      hash: md5
+      md5: f765146974dbf912c094f540a7ad8107.dir
+      size: 5625733248
+      nfiles: 1
+    - path: data/processed/dataset.parquet
+      hash: md5
+      md5: d58e942c28f13a44325bc81d4c53f046
+      size: 1692294
+    outs:
+    - path: deploy/stream.npz
+      hash: md5
+      md5: 758d02b4dffa00346260b3861082b922
+      size: 10477172
+  drift_run:
+    cmd: python -m src.drift_scenario run
+    deps:
+    - path: deploy/champion
+      hash: md5
+      md5: 0a3367175d090096ef431233bc84b6fc.dir
+      size: 29248944
+      nfiles: 5
+    - path: deploy/stream.npz
+      hash: md5
+      md5: 758d02b4dffa00346260b3861082b922
+      size: 10477172
+    - path: src/drift_scenario.py
+      hash: md5
+      md5: f5ee8652d529fed1ba99803cc03d47b9
+      size: 8189
+    - path: src/serving/drift.py
+      hash: md5
+      md5: 789eef55ceaa54fe7a1074166bac8af4
+      size: 6816
+    params:
+      configs/params.yaml:
+        monitoring:
+          window: 200
+          min_window: 50
+          false_alarm_rate: 0.01
+          missing_rate_alert: 0.3
+          error_rate_alert: 0.05
+          stream: deploy/stream.npz
+    outs:
+    - path: reports/t6/drift_run.json
+      hash: md5
+      md5: e4b0da237b4e2b22603260eecc35188c
+      size: 15692
+  drift_loop:
+    cmd: python -m src.drift_scenario loop
+    deps:
+    - path: data/cache
+      hash: md5
+      md5: f765146974dbf912c094f540a7ad8107.dir
+      size: 5625733248
+      nfiles: 1
+    - path: deploy/champion
+      hash: md5
+      md5: 0a3367175d090096ef431233bc84b6fc.dir
+      size: 29248944
+      nfiles: 5
+    - path: models/encoder_ft
+      hash: md5
+      md5: 114cc0d14bb0ae88672bb422f000257f.dir
+      size: 142022570
+      nfiles: 6
+    - path: src/drift_scenario.py
+      hash: md5
+      md5: f5ee8652d529fed1ba99803cc03d47b9
+      size: 8189
+    outs:
+    - path: reports/t6/drift_loop.json
+      hash: md5
+      md5: 4a570f783610e2fd0c75753f7db6f6cb
+      size: 201
+  evaluation_page:
+    cmd: python -m src.reporting.evaluation_page
+    deps:
+    - path: reports/t5
+      hash: md5
+      md5: a70cddbedca8f670148bedf9d57f2e5d.dir
+      size: 176546
+      nfiles: 11
+    - path: src/reporting/evaluation_page.py
+      hash: md5
+      md5: c95b379726d9a71a192b64020a70098b
+      size: 11232
+    outs:
+    - path: outputs/evaluation.html
+      hash: md5
+      md5: e68e5b044daa0489d3294bdb858a32ec
+      size: 39957

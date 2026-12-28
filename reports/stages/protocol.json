@@ -1,0 +1,19 @@
+{
+  "stage": "protocol",
+  "started_at": "2026-12-28T03:43:10",
+  "git_commit": "14d6f89",
+  "config": "configs/params.yaml",
+  "inputs": {},
+  "outputs": {
+    "reports/t5/protocol.json": "1482c2d996ad5a49c2b6ad17c58a21a0"
+  },
+  "stats": {
+    "image_only": "0.8112±0.0027",
+    "tabular_only": "0.6329±0.0045",
+    "late": "0.8078±0.0012",
+    "concat": "0.8105±0.0027",
+    "film_gate": "0.8087±0.0022"
+  },
+  "status": "ok",
+  "duration_s": 223.33
+}

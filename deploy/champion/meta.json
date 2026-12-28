@@ -1,0 +1,86 @@
+{
+  "classes": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Effusion",
+    "Infiltration",
+    "Mass",
+    "Nodule",
+    "Pneumonia",
+    "Pneumothorax",
+    "Consolidation",
+    "Edema",
+    "Emphysema",
+    "Fibrosis",
+    "Pleural_Thickening",
+    "Hernia"
+  ],
+  "vector_dim": 1024,
+  "image_size": 224,
+  "trained_at": "2026-12-28T04:02:59",
+  "git_commit": "14d6f89cb89f1cadbdaf842168420a243b01c839",
+  "git_dirty": "False",
+  "dvc_lock_md5": "08122f0f7083faaf4e61ac710c5bbaec",
+  "data_md5": "d58e942c28f13a44325bc81d4c53f046",
+  "features_manifest_md5": "152a84ca4534340c59999fdf083e24fc",
+  "config": "params.yaml",
+  "family": "concat",
+  "seed": 2,
+  "encoder": "finetuned",
+  "origin": "tache5",
+  "head": {
+    "model_cfg": {
+      "modalities": [
+        "image",
+        "tabular"
+      ],
+      "encoders": {
+        "image": "densenet121_cached",
+        "tabular": "mlp"
+      },
+      "freeze_encoders": true,
+      "fusion": "concat",
+      "tab_dim": 32,
+      "dim": 128,
+      "dropout": 0.45856158221588894,
+      "modality_dropout": {
+        "image": 0.0,
+        "tabular": 0.28946358850519016
+      },
+      "aux_image_head": true,
+      "aux_weight": 0.9440284033008404
+    },
+    "hparams": {
+      "lr": 0.0002357676179045201,
+      "batch_size": 512,
+      "weight_decay": 0.0005884223464943073,
+      "epochs": 40,
+      "patience": 6,
+      "warmup_epochs": 1,
+      "grad_clip": 1.0,
+      "pos_weight": "sqrt"
+    }
+  },
+  "metrics": {
+    "auc": 0.8101621930888028,
+    "ece": 0.01052440236958679,
+    "auc_per_class": {
+      "Atelectasis": 0.7709187011734764,
+      "Cardiomegaly": 0.8864674787687451,
+      "Effusion": 0.8274566540072101,
+      "Infiltration": 0.7025515876700013,
+      "Mass": 0.8230999442886565,
+      "Nodule": 0.7559853223666592,
+      "Pneumonia": 0.7100356856197277,
+      "Pneumothorax": 0.8660438307164935,
+      "Consolidation": 0.7434073236138505,
+      "Edema": 0.8416246302256778,
+      "Emphysema": 0.9167037254431931,
+      "Fibrosis": 0.8142918684133947,
+      "Pleural_Thickening": 0.7730738846602728,
+      "Hernia": 0.910610066275879
+    }
+  },
+  "n_train": 77724,
+  "n_added": 0
+}

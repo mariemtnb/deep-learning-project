@@ -1,0 +1,13 @@
+{
+  "stage": "finetune_s2",
+  "started_at": "2026-12-28T02:37:46",
+  "git_commit": "2dcf5f5",
+  "config": "configs/params.yaml",
+  "inputs": {},
+  "outputs": {},
+  "stats": {
+    "best_val_auc": 0.844
+  },
+  "status": "ok",
+  "duration_s": 985.47
+}
