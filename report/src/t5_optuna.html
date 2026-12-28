@@ -1,0 +1,11 @@
+<p>La recherche utilise Optuna, avec l'algorithme TPE (10 essais aléatoires, puis 30 guidés) et un élagage médian qui arrête un essai après la 3<sup>e</sup> époque s'il est moins bon que la médiane des précédents. L'objectif est l'AUC macro de validation. Une commande suffit, <code>dvc repro optimize</code>, et chaque essai est une exécution MLflow rangée sous l'étude de sa famille.</p>
+<table><tr><th>Hyperparamètre</th><th>Espace</th><th>Justification</th></tr>
+<tr><td>Taux d'apprentissage</td><td>10<sup>−4</sup> à 10<sup>−2</sup> (log)</td><td>Encadre d'un facteur 10 la valeur de la Tâche 4</td></tr>
+<tr><td>Taille de lot</td><td>256, 512, 1024, 2048</td><td>Les vecteurs tiennent en mémoire GPU</td></tr>
+<tr><td>Décroissance des poids</td><td>10<sup>−6</sup> à 10<sup>−1</sup> (log)</td><td>La tête sur-apprenait en 4 époques en Tâche 4</td></tr>
+<tr><td>Dropout</td><td>0 à 0,6</td><td>Même raison</td></tr>
+<tr><td>Dimension de fusion</td><td>128, 256, 512</td><td>Autour de la valeur de la Tâche 4 (256)</td></tr>
+<tr><td>Encodeur</td><td>ImageNet figé ou affiné</td><td>La stratégie de dégel est ainsi un choix de la recherche, pas le nôtre</td></tr>
+<tr><td>Dimension clinique (fusions)</td><td>16, 32, 64, 128</td><td>Quatre variables en entrée : 64 est peut-être trop</td></tr>
+<tr><td>Abandon de la clinique (fusions)</td><td>0 à 0,5</td><td>0,2 avait été choisi sans le régler</td></tr>
+<tr><td>Poids de la perte auxiliaire</td><td>0 à 1</td><td>0,3 avait été choisi sans le régler</td></tr></table>
