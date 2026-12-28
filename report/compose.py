@@ -137,3 +137,29 @@ def page(title, sub, tag, toc, body, pages_first=True):
 <div style="break-before: page"></div>
 {body}
 </body></html>"""
+
+
+def fill(body: str, blocks: dict) -> str:
+    """Remplace {{CLE}}. Une clé inconnue arrête tout : pas de trou dans un PDF."""
+    out = re.sub(r"\{\{([A-Z0-9_]+)\}\}",
+                 lambda m: blocks.get(m[1], m[0]), body)
+    left = set(re.findall(r"\{\{([A-Z0-9_]+)\}\}", out)) - {"AUTEURS", "DEPOT", "DATE"}
+    if left:
+        raise KeyError(f"emplacements vides : {sorted(left)}")
+    return out
+
+
+def src(*names) -> str:
+    return "\n".join((HERE / "src" / f"{n}.html").read_text(encoding="utf-8") for n in names)
+
+
+def etat_art() -> str:
+    """Section 3 du rapport de la Tâche 3, renumérotée en section 4."""
+    s = cut("rapport_tache3", "<h1>3. ", "<h1>4. ")
+    return re.sub(r"(<h[12]>)3\.", r"\g<1>4.", s)
+
+
+def refs() -> str:
+    s = (HERE / "rapport_tache3.html").read_text(encoding="utf-8")
+    i = s.index("<h2>Références</h2>")
+    return "<h1>Références</h1>" + s[i + len("<h2>Références</h2>"):s.index("</ol>", i) + 5]

@@ -1,0 +1,22 @@
+<h1>3. Architecture DataOps et MLOps</h1>
+<h2>3.1 Principe</h2>
+<p>Tout ce qui produit un chiffre de ce rapport est une étape de <code>dvc.yaml</code>. Une étape déclare ses entrées, ses paramètres et ses sorties ; DVC ne la relance que si l'un d'eux a changé. Nous n'avons donc pas de notebook à exécuter dans le bon ordre, et un résultat peut être rattaché au code et aux données qui l'ont produit.</p>
+<table><tr><th>Phase</th><th>Étapes</th><th>Sortie principale</th></tr>
+<tr><td>Données</td><td>ingestion, validation brute, nettoyage, appariement, découpage, validation finale</td><td><code>dataset.parquet</code>, une ligne par radio</td></tr>
+<tr><td>Tâche 4</td><td><code>features</code>, <code>train@…</code>, <code>evaluate@…</code>, <code>compare</code></td><td>Cinq modèles sur encodeur figé</td></tr>
+<tr><td>Tâche 5</td><td><code>image_cache</code>, <code>finetune</code>, <code>optimize</code>, <code>protocol</code>, <code>ablation</code>, <code>robustness</code>, <code>explain</code>, <code>select</code></td><td>Modèle retenu et ses preuves</td></tr>
+<tr><td>Tâche 6</td><td>scénario de dérive, service, réentraînement</td><td>API, site, versions du registre</td></tr></table>
+<h2>3.2 Des contrôles qui bloquent</h2>
+<p>Les données sont contrôlées deux fois, avant et après le nettoyage, avec des schémas pandera et des règles écrites pour ce jeu. Un contrôle bloquant arrête le pipeline. Les plus utiles ont été :</p>
+<ul><li><b>Aucun patient commun</b> entre entraînement, validation et test ;</li>
+<li><b>Couverture image–clinique</b> de 100 %, appariée par nom de fichier ;</li>
+<li><b>Âges plausibles</b>, qui a révélé les 16 âges impossibles ;</li>
+<li><b>Écart de prévalence</b> entre ensembles, simple avertissement, mais c'est lui qui nous a appris que le test officiel est plus difficile que la validation.</li></ul>
+<h2>3.3 Trois outils, trois rôles</h2>
+<table><tr><th>Outil</th><th>Ce qu'il versionne</th><th>Question à laquelle il répond</th></tr>
+<tr><td>Git</td><td>Code, configuration, <code>dvc.lock</code>, rapports</td><td>Quel code a produit ce résultat ?</td></tr>
+<tr><td>DVC</td><td>Données, vecteurs, modèles</td><td>Avec quelles données exactement ?</td></tr>
+<tr><td>MLflow</td><td>Exécutions, métriques, versions du modèle</td><td>Quel essai était le meilleur, et lequel est en service ?</td></tr></table>
+<p>Chaque exécution MLflow porte le commit Git et l'empreinte MD5 de <code>dataset.parquet</code>. Les images brutes (47 Go) ne sont ni dans Git ni dans DVC : l'empreinte des données et la procédure de téléchargement suffisent à les retrouver.</p>
+<h2>3.4 Reproductibilité</h2>
+<p>Les paramètres sont regroupés dans <code>configs/params.yaml</code> et les graines sont fixées. En Tâche 4, relancer les 15 entraînements sur le commit final a redonné exactement les mêmes scores. Un échantillon de quelques dizaines de patients accompagne le dépôt : il permet à la CI, et à toute personne sans les 47 Go, d'exécuter la chaîne complète. Ses scores n'ont aucune valeur, il vérifie seulement que le code tourne.</p>
