@@ -1,0 +1,25 @@
+<h1>5. Modèles et entraînement (Tâche 4)</h1>
+<h2>5.1 Cinq modèles, une seule différence</h2>
+<p>Pour que la comparaison porte sur la fusion et sur rien d'autre, les cinq modèles partagent les mêmes encodeurs, la même tête, les mêmes données et le même protocole.</p>
+<table><tr><th>Modèle</th><th>Représentation donnée à la tête</th><th>Rôle</th></tr>
+<tr><td>Image seule</td><td>z = ReLU(W·v), v ∈ ℝ<sup>1024</sup></td><td>Référence à battre</td></tr>
+<tr><td>Clinique seule</td><td>z = ReLU(W·t), t issu d'un MLP</td><td>Plancher</td></tr>
+<tr><td>Fusion tardive</td><td>Une branche par modalité, moyenne des probabilités</td><td>Fusion sans interaction</td></tr>
+<tr><td>Concaténation</td><td>z = ReLU(W[v ; t])</td><td>Fusion simple</td></tr>
+<tr><td>FiLM + porte</td><td>v′ = (1+γ(t))⊙v + β(t), puis z = P<sub>v</sub>v′ + g⊙P<sub>t</sub>t</td><td>Fusion retenue en Tâche 3</td></tr></table>
+<p>FiLM laisse la clinique changer la lecture de l'image : γ et β, calculés à partir des données cliniques, amplifient ou atténuent chaque canal visuel. La porte g dose ensuite l'apport direct de la clinique. W<sub>f</sub> est initialisé à zéro, donc le modèle démarre comme un modèle image seule et n'apprend la modulation que si elle est utile.</p>
+<h2>5.2 Modalités manquantes et déséquilibres</h2>
+<ul><li><b>Jeton d'absence.</b> Chaque modalité a un vecteur appris qui la remplace quand elle manque. Pendant l'entraînement, la clinique est retirée au hasard (<i>modality dropout</i> [18]) pour que ce jeton apprenne quelque chose.</li>
+<li><b>Tête auxiliaire.</b> Une seconde sortie, sur l'image seule, oblige la branche image à rester utile, comme le recommandent Wang et al. [19].</li>
+<li><b>Classes rares.</b> Poids positifs √((N−P)/P), de 2,3 pour Infiltration à 24,7 pour Hernia. Le rapport brut irait jusqu'à 611 et laisserait quelques images dominer le gradient.</li></ul>
+<h2>5.3 Entraînement</h2>
+<p>AdamW, un cycle d'échauffement puis une décroissance cosinus, précision mixte, écrêtage du gradient, arrêt anticipé sur l'AUC de validation. Les augmentations restent plausibles : rotation de ±7°, translation de ±5 %, zoom, contraste. Pas de retournement horizontal, qui mettrait le cœur à droite. Chaque exécution est enregistrée dans MLflow avec sa configuration, le commit Git et l'empreinte des données.</p>
+<h2>5.4 Résultats de la Tâche 4 : encodeur figé</h2>
+<table><tr><th>Modèle</th><th class="n">AUC macro test</th><th class="n">Image masquée</th><th class="n">Clinique masquée</th></tr>
+<tr><td>Image seule</td><td class="n">0,7362 ± 0,0009</td><td class="n">–</td><td class="n">–</td></tr>
+<tr><td>Clinique seule</td><td class="n">0,6372 ± 0,0019</td><td class="n">–</td><td class="n">–</td></tr>
+<tr><td>Fusion tardive</td><td class="n">0,7368 ± 0,0017</td><td class="n">0,6354</td><td class="n">0,7345</td></tr>
+<tr class="hl"><td>Concaténation</td><td class="n">0,7392 ± 0,0020</td><td class="n">0,5853</td><td class="n">0,7341</td></tr>
+<tr><td>FiLM + porte</td><td class="n">0,7352 ± 0,0035</td><td class="n">0,6011</td><td class="n">0,7239</td></tr></table>
+<p class="fig-cap">Moyenne sur 3 graines, test officiel (25 596 images).</p>
+<p>La concaténation bat l'image seule de 0,003, un gain faible mais significatif. FiLM + porte, notre choix de la Tâche 3, ne fait pas mieux que l'image seule et reste sous la concaténation. Nous avions fait l'hypothèse que l'encodeur, pré-entraîné sur des photos ordinaires et jamais adapté aux radios, limitait tous les modèles. <b>La Tâche 5 teste cette hypothèse.</b></p>

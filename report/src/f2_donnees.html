@@ -1,0 +1,16 @@
+<h1>2. Données et analyse exploratoire (Tâches 1 et 2)</h1>
+<h2>2.1 Sources</h2>
+<p>Le jeu principal est <b>NIH ChestX-ray14</b> [11] : 112&nbsp;120 radiographies de 30&nbsp;805 patients, avec pour chacune l'âge, le sexe, la vue (PA ou AP) et le numéro de suivi. Les 14 étiquettes ont été extraites automatiquement des comptes rendus. S'y ajoutent 984 boîtes tracées par des radiologues sur 880 images ; nous ne les utilisons jamais pour entraîner, seulement pour vérifier les explications (section 6). Le jeu <b>Chest X-Ray Pneumonia</b> [12] (5&nbsp;856 images d'enfants, un autre hôpital) n'a pas de données cliniques. Il sert de test hors domaine.</p>
+<h2>2.2 Volumes et découpage</h2>
+<table><tr><th>Ensemble</th><th class="n">Images</th><th class="n">Patients</th><th class="n">Normales</th><th class="n">Vue AP</th><th class="n">Pneumothorax</th></tr>
+<tr><td>Entraînement</td><td class="n">77 724</td><td class="n">25 208</td><td class="n">58,6 %</td><td class="n">34,8 %</td><td class="n">3,0 %</td></tr>
+<tr><td>Validation</td><td class="n">8 800</td><td class="n">2 800</td><td class="n">56,6 %</td><td class="n">–</td><td class="n">3,0 %</td></tr>
+<tr><td>Test officiel</td><td class="n">25 596</td><td class="n">2 797</td><td class="n">38,5 %</td><td class="n">56,6 %</td><td class="n">10,4 %</td></tr></table>
+<p>Un patient a en moyenne 3,64 clichés et jusqu'à 184. Un découpage par image placerait le même thorax à l'entraînement et au test, et gonflerait les scores. Nous découpons donc par patient, en gardant la liste de test officielle pour rester comparables aux travaux publiés.</p>
+<h2>2.3 Ce que l'exploration a montré</h2>
+<ul><li><b>Déséquilibre fort.</b> 53,8 % des images n'ont aucune pathologie ; Infiltration est la plus fréquente (17,7 %), Hernia la plus rare (227 images, 0,2 %). L'exactitude n'a donc aucun sens ici : un modèle qui répond toujours « rien » aurait plus de 90 % de bonnes réponses sur la plupart des classes.</li>
+<li><b>Le test ne ressemble pas à l'entraînement.</b> Ses patients sont beaucoup plus suivis (20 clichés en moyenne contre 5), plus souvent au lit, plus souvent atteints. Les scores de validation sont donc optimistes.</li>
+<li><b>La vue est liée à la gravité.</b> Edema est 11 fois plus fréquent sur un cliché AP que PA. Un modèle peut apprendre « patient au lit » au lieu de « œdème visible ».</li>
+<li><b>Peu d'erreurs de saisie, mais réelles.</b> 16 âges impossibles (148, 411…) remplacés par la médiane avec un indicateur, un en-tête CSV cassé, deux images RGBA sur 300 contrôlées.</li></ul>
+<h2>2.4 Ce que vaut la clinique seule</h2>
+<p>Avant de choisir une fusion, nous avons mesuré l'information contenue dans les quatre variables cliniques avec une régression logistique : AUC moyenne de 0,66 en validation. Ce signal est réel mais très inégal : 0,86 pour Hernia (liée à l'âge), 0,79 pour Edema (liée à la vue), 0,53 pour Mass, soit presque le hasard.</p>

@@ -56,7 +56,7 @@ export default function Monitoring() {
           <p className="hint">The log keeps no image, file name or exact age. Entries are deleted after 90 days.</p></section>}
       </>}
       <section className="card"><h2>Drift simulation</h2>
-        <p>Sends 1,000 validation X-rays through the model while a faulty machine makes them darker and darker, to check that the alert goes off. These requests are kept apart from the real ones.</p>
+        <p>Sends 1,000 requests built from validation X-rays, which get darker and darker as if the X-ray machine were failing, to check that the alert goes off. These requests are kept apart from the real ones.</p>
         <button disabled={!!active} onClick={run}>Run the simulation</button>
         {active && <div className="progress" role="status"><progress value={active.progress} max="1" /><span>{active.kind === "drift" ? active.message : "A retraining is running"}</span></div>}
         {err && <p className="error">{err}</p>}

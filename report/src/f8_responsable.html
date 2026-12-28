@@ -1,0 +1,17 @@
+<h1>8. IA responsable, éthique et confidentialité</h1>
+<h2>8.1 Mauvais usages et conséquences d'une erreur</h2>
+<p>Le risque principal est qu'on utilise l'outil pour un vrai diagnostic. Une pathologie manquée retarde une prise en charge ; une fausse alerte entraîne des examens inutiles. Les deux erreurs n'ont pas le même poids, et le bon compromis est une décision médicale, pas un réglage informatique. Nous affichons donc, avec chaque explication, la sensibilité et la spécificité mesurées pour la pathologie concernée.</p>
+<h2>8.2 Biais</h2>
+<ul><li><b>Population.</b> Un seul hôpital américain, très peu d'enfants. Rien ne garantit les performances sur des patients tunisiens ni sur un autre appareil.</li>
+<li><b>Étiquettes.</b> Extraites automatiquement de comptes rendus, avec des erreurs documentées [23]. Un bon score signifie « d'accord avec ces étiquettes », pas « médicalement juste ».</li>
+<li><b>Raccourcis.</b> La vue et le suivi indiquent un patient grave. Zech et al. [21] ont montré qu'un modèle peut reconnaître l'hôpital plutôt que la maladie.</li>
+<li><b>Sous-groupes.</b> Seyyed-Kalantari et al. [22] ont mesuré davantage de sous-diagnostics chez certains groupes avec des modèles entraînés sur ces mêmes données. Nous publions nos scores par sexe, âge et vue (section 6).</li></ul>
+<h2>8.3 Données personnelles</h2>
+<p>Les données de santé sont sensibles, au sens de la loi organique tunisienne n° 2004-63 comme du RGPD (article 9). Les données d'entraînement sont publiques et dé-identifiées ; le risque porte sur les radios envoyées au site.</p>
+<table><tr><th>Principe</th><th>Mise en œuvre</th></tr>
+<tr><td>Minimisation</td><td>Une prédiction n'enregistre ni l'image, ni le nom du fichier, ni l'âge exact. Un test automatique le vérifie</td></tr>
+<tr><td>Conservation limitée</td><td>Le journal est effacé après 90 jours</td></tr>
+<tr><td>Choix de la personne</td><td>Une radio n'entre dans l'entraînement que par un ajout explicite</td></tr>
+<tr><td>Effacement</td><td>Un bouton supprime l'image et sa ligne. Son influence sur un modèle déjà entraîné reste jusqu'au réentraînement suivant</td></tr>
+<tr><td>Localisation</td><td>Aucune donnée n'est envoyée à un service externe</td></tr></table>
+<p>Avant un usage réel, il faudrait étudier les formalités auprès de l'INPDP, mener une analyse d'impact, établir une base légale ou recueillir un consentement, et traiter la question du statut de dispositif médical. L'analyse complète est dans <code>docs/RESPONSIBLE_AI.md</code>. Elle ne remplace pas un avis juridique.</p>

@@ -1,0 +1,12 @@
+<h1>1. Introduction et problématique</h1>
+<p>Une radiographie thoracique est l'examen d'imagerie le plus courant, et sa lecture est difficile : une même image peut montrer plusieurs anomalies, certaines très discrètes, et l'interprétation dépend du contexte. Le radiologue ne regarde pas seulement l'image. Il sait si le patient a 25 ou 80 ans, s'il a été radiographié debout ou au lit, et si c'est son premier cliché ou le vingtième.</p>
+<p>Notre projet part de cette remarque. <b>Un modèle qui reçoit l'image et quelques données cliniques fait-il mieux qu'un modèle qui ne voit que l'image ?</b> Et si oui, est-ce parce qu'il comprend mieux l'image, ou parce qu'il exploite des raccourcis ? La tâche est une classification multi-label : pour chaque radiographie, estimer la probabilité de 14 pathologies.</p>
+<p>La question n'est pas gagnée d'avance. Les données cliniques disponibles se résument à quatre nombres (âge, sexe, vue, rang du cliché dans le suivi) face à une image d'un million de pixels. L'intérêt de la multimodalité doit donc être mesuré, pas supposé.</p>
+<p>Le projet a aussi un objectif d'ingénierie : construire un système complet, de la donnée brute à un service surveillé que l'on peut réentraîner. Le tableau résume le chemin parcouru.</p>
+<table><tr><th>Tâche</th><th>Ce qui a été fait</th><th>Ce qu'on en a retenu</th></tr>
+<tr><td>1 et 2</td><td>Choix des sources, analyse exploratoire, premier nettoyage</td><td>Découper par patient ; les classes rares demandent un traitement à part</td></tr>
+<tr><td>3</td><td>Pipeline DataOps, étude des fusions</td><td>Le test officiel est plus « malade » que la validation ; FiLM + porte retenu</td></tr>
+<tr><td>4</td><td>Cinq modèles entraînés sur un encodeur figé</td><td>La représentation de l'image est le goulot d'étranglement, pas la fusion</td></tr>
+<tr><td>5</td><td>Encodeur affiné, optimisation, évaluation approfondie</td><td>Section 6</td></tr>
+<tr><td>6</td><td>Service, site web, surveillance, réentraînement</td><td>Section 7</td></tr></table>
+<div class="box"><b>Usage.</b> Ce travail est pédagogique. Le système n'a été validé par aucun médecin et ne doit pas servir à un diagnostic.</div>
