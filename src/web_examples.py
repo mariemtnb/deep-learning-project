@@ -11,13 +11,13 @@ import json
 from PIL import Image
 
 from src.common.config import ROOT, load_config
+from src.common.io import read_table
 from src.common.tracking import stage_run
 
 WANTED = ["Effusion", "Cardiomegaly", "Pneumothorax", "Atelectasis", "Emphysema", None]
 
 
 def main(argv=None) -> None:
-    import pandas as pd
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/params.yaml")
     cfg = load_config(ap.parse_args(argv).config)
@@ -25,7 +25,7 @@ def main(argv=None) -> None:
     out = ROOT / "app" / "web" / "public" / "examples"
     out.mkdir(parents=True, exist_ok=True)
     with stage_run("web_examples", cfg) as rec:
-        df = pd.read_parquet(cfg.processed("dataset.parquet"))
+        df = read_table(cfg.processed("dataset.parquet"))
         df = df[(df["split"] == "test") & df["age_clean"].notna()]
         lb = df[[f"lbl_{n}" for n in names]].to_numpy()
         rows = []

@@ -13,6 +13,7 @@ from __future__ import annotations
 import pandas as pd
 
 from src.common.config import Config
+from src.common.io import read_table
 from src.common.tracking import stage_run
 
 TABULAR_KEYS = ["age_clean", "gender", "view", "followup"]
@@ -35,7 +36,7 @@ def run(cfg: Config) -> None:
     dst = cfg.interim("aligned.parquet")
     with stage_run("align", cfg) as rec:
         rec.inputs(*srcs)
-        meta, index, bbox = (pd.read_parquet(s) for s in srcs)
+        meta, index, bbox = (read_table(s) for s in srcs)
         df = align(meta, index, bbox)
         orphan_images = len(set(index["image"]) - set(meta["image"]))
         df.to_parquet(dst, index=False)

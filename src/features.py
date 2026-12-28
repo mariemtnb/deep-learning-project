@@ -17,11 +17,11 @@ import json
 import time
 
 import numpy as np
-import pandas as pd
 import torch
 from torch.utils.data import DataLoader, Dataset
 
 from src.common.config import load_config
+from src.common.io import read_table
 from src.common.tracking import stage_run
 from src.data.transforms import augment_image, load_image, normalize_image
 from src.models.encoders.image import DenseNetEncoder
@@ -72,7 +72,7 @@ def run(cfg) -> None:
     torch.manual_seed(seed)
     with stage_run("features", cfg) as rec:
         rec.inputs(src)
-        df = pd.read_parquet(src)
+        df = read_table(src)
         root = cfg.path("nih_images")
         rec.info(f"encodage de {len(df)} images sur {device}")
         clean = encode(df, root, fcfg, device, augment=False, seed=seed, log=rec.info)

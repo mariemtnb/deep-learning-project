@@ -19,13 +19,13 @@ import math
 import time
 
 import numpy as np
-import pandas as pd
 import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
 from src import mlops
 from src.common.config import Config, load_config
+from src.common.io import read_table
 from src.common.tracking import stage_run
 from src.data.transforms import IMAGENET_MEAN, IMAGENET_STD, load_image
 from src.models.encoders.image import DenseNetEncoder
@@ -56,7 +56,7 @@ def build_cache(cfg: Config) -> None:
     with stage_run("image_cache", cfg) as rec:
         src = cfg.processed("dataset.parquet")
         rec.inputs(src)
-        df = pd.read_parquet(src)
+        df = read_table(src)
         size = cfg["features"]["image_size"]
         dst = cache_path(cfg)
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -141,7 +141,7 @@ def finetune(cfg: Config, seed: int) -> None:
         torch.backends.cudnn.benchmark = True
         device = get_device(cfg["train"]["device"])
         amp = device.type == "cuda"
-        df = pd.read_parquet(cfg.processed("dataset.parquet"))
+        df = read_table(cfg.processed("dataset.parquet"))
         imgs = np.load(cache_path(cfg), mmap_mode="r")
         y = df[[f"lbl_{p}" for p in path]].to_numpy(np.float32)
         split = df["split"].to_numpy()

@@ -19,6 +19,7 @@ import numpy as np
 import pandas as pd
 
 from src.common.config import ROOT, Config
+from src.common.io import read_table
 from src.common.tracking import stage_run
 
 AGE_EDGES = [0, 18, 25, 32, 39, 46, 53, 60, 67, 74, 120]
@@ -71,7 +72,7 @@ def run(cfg: Config, set_reference: bool = False) -> None:
     dst = cfg.report("drift.json")
     with stage_run("drift", cfg) as rec:
         rec.inputs(src)
-        cur = profile(pd.read_parquet(src), pathologies)
+        cur = profile(read_table(src), pathologies)
         if set_reference or not ref_path.exists():
             ref_path.parent.mkdir(parents=True, exist_ok=True)
             ref_path.write_text(json.dumps(cur, indent=2), encoding="utf-8")

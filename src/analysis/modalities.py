@@ -20,6 +20,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 
 from src.common.config import Config
+from src.common.io import read_table
 from src.common.tracking import stage_run
 
 
@@ -54,7 +55,7 @@ def run(cfg: Config) -> None:
     dst = cfg.report("modality_analysis.json")
     with stage_run("analyze", cfg) as rec:
         rec.inputs(src)
-        df = pd.read_parquet(src)
+        df = read_table(src)
         auc = tabular_only_auc(df, pathologies, cfg["analysis"]["max_iter"], cfg["seed"])
         valid = [v for v in auc.values() if v is not None]
 

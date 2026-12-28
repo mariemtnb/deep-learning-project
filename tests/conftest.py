@@ -5,6 +5,7 @@ import pytest
 
 from src.cli import main
 from src.common.config import load_config
+from src.common.io import read_table
 
 SAMPLE = "configs/sample.yaml"
 
@@ -23,4 +24,4 @@ def pipeline_done(cfg):
 
 @pytest.fixture()
 def processed(pipeline_done) -> pd.DataFrame:
-    return pd.read_parquet(pipeline_done.processed("dataset.parquet"))
+    return read_table(pipeline_done.processed("dataset.parquet"))

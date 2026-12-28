@@ -17,6 +17,7 @@ import torch
 from scipy.stats import rankdata
 
 from src.common.config import Config
+from src.common.io import read_table
 from src.data.transforms import AGE_STD, encode_tabular_frame
 from src.models.multimodal import MultimodalModel, model_loss
 from src.train import pos_weight, set_seed
@@ -35,7 +36,7 @@ class Split:
 
 
 def table(cfg: Config) -> pd.DataFrame:
-    return pd.read_parquet(cfg.processed("dataset.parquet"))
+    return read_table(cfg.processed("dataset.parquet"))
 
 
 def feature_dir(cfg: Config, encoder: str, seed: int):

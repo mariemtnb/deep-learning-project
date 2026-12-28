@@ -13,6 +13,7 @@ from __future__ import annotations
 import pandas as pd
 
 from src.common.config import Config
+from src.common.io import read_table
 from src.common.tracking import stage_run
 
 
@@ -55,7 +56,7 @@ def run(cfg: Config) -> None:
     dst = cfg.interim("metadata_clean.parquet")
     with stage_run("preprocess", cfg) as rec:
         rec.inputs(src)
-        df = pd.read_parquet(src)
+        df = read_table(src)
         df = add_features(clean(df, p), p)
         df.to_parquet(dst, index=False)
         rec.outputs(dst)

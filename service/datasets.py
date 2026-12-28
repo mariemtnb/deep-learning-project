@@ -22,6 +22,8 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 
+from src.common.io import read_table
+
 ROOT = Path(__file__).resolve().parents[1]
 # Table produite par le pipeline (dvc repro / dvc pull). Les copies traitées vont à côté.
 PROCESSED = ROOT / "data" / "processed"
@@ -195,7 +197,7 @@ def load_table(path: Path) -> pd.DataFrame:
     ext = path.suffix.lower()
     try:
         if ext == ".parquet":
-            return pd.read_parquet(path)
+            return read_table(path)
         if ext == ".json":
             return pd.read_json(path)
         return pd.read_csv(path, sep="\t" if ext == ".tsv" else ",", low_memory=False)
@@ -376,7 +378,7 @@ def download(ds_id: str, file: str = ""):
         return FileResponse(p, filename=p.name)
     if ds_id == BUILTIN:
         buf = io.StringIO()
-        pd.read_parquet(PROCESSED / "dataset.parquet").to_csv(buf, index=False)
+        read_table(PROCESSED / "dataset.parquet").to_csv(buf, index=False)
         return Response(buf.getvalue(), media_type="text/csv", headers={
             "Content-Disposition": 'attachment; filename="nih_processed.csv"'})
     temp = STORE / f"{ds_id}-{uuid.uuid4().hex}.zip"

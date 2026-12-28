@@ -19,10 +19,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
 from sklearn.metrics import roc_auc_score  # noqa: E402
 
 from src.common.config import Config, load_config  # noqa: E402
+from src.common.io import read_table
 from src.common.tracking import stage_run  # noqa: E402
 
 ORDER = ["image_only", "tabular_only", "late", "concat", "film_gate"]
@@ -86,7 +86,7 @@ def run(cfg: Config, n_boot: int = 500) -> dict:
                              f"{r['test_auc_without_tabular']['mean']:.4f} |")
 
         # Différences (bootstrap par patient)
-        table = pd.read_parquet(cfg.processed("dataset.parquet"))
+        table = read_table(cfg.processed("dataset.parquet"))
         groups = table.loc[table["split"] == "test", "patient_id"].to_numpy()
         preds = {e: np.load(pred_dir / f"{e}.npz") for e in exps}
         y = preds[exps[0]]["y"].astype(int)

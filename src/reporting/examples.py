@@ -10,10 +10,10 @@ import base64
 import io
 import json
 
-import pandas as pd
 from PIL import Image, ImageDraw
 
 from src.common.config import Config
+from src.common.io import read_table
 from src.common.tracking import stage_run
 
 THUMB = 360
@@ -46,8 +46,8 @@ def build(cfg: Config) -> dict:
     NIH = cfg.path("nih_images")
     pneu_root = cfg.path("pneumonia_images")
     THUMB = cfg["examples"]["thumb_px"]
-    df = pd.read_parquet(cfg.processed("dataset.parquet"))
-    bbox = pd.read_parquet(cfg.interim("bbox.parquet"))
+    df = read_table(cfg.processed("dataset.parquet"))
+    bbox = read_table(cfg.interim("bbox.parquet"))
     bbox.columns = ["image", "label", "x", "y", "w", "h"]
 
     examples = {"nih": [], "bbox": None, "pneumonia": []}

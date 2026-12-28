@@ -13,6 +13,7 @@ import json
 import pandas as pd
 
 from src.common.config import Config
+from src.common.io import read_table
 from src.common.tracking import stage_run
 
 
@@ -114,7 +115,7 @@ def run(cfg: Config) -> None:
     out_html = cfg.report("quality_report.html")
     with stage_run("report", cfg) as rec:
         rec.inputs(src, src_pneu, *val_files.values())
-        summary = build_summary(pd.read_parquet(src), pd.read_parquet(src_pneu), pathologies)
+        summary = build_summary(read_table(src), read_table(src_pneu), pathologies)
         out_summary.parent.mkdir(parents=True, exist_ok=True)
         out_summary.write_text(json.dumps(summary, indent=2, ensure_ascii=False),
                                encoding="utf-8")

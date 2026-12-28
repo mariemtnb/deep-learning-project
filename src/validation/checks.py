@@ -16,6 +16,7 @@ import pandas as pd
 import pandera.errors as pae
 
 from src.common.config import Config
+from src.common.io import read_table
 from src.common.tracking import stage_run
 
 from . import schemas
@@ -190,7 +191,7 @@ def run_raw(cfg: Config) -> None:
     srcs = [cfg.interim(f"{n}.parquet") for n in names]
     with stage_run("validate_raw", cfg) as rec:
         rec.inputs(*srcs)
-        frames = [pd.read_parquet(s) for s in srcs]
+        frames = [read_table(s) for s in srcs]
         _finish(rec, raw_checks(cfg, *frames), cfg.report("validation_raw.json"))
 
 
@@ -198,5 +199,5 @@ def run_processed(cfg: Config) -> None:
     src = cfg.processed("dataset.parquet")
     with stage_run("validate", cfg) as rec:
         rec.inputs(src)
-        _finish(rec, processed_checks(cfg, pd.read_parquet(src)),
+        _finish(rec, processed_checks(cfg, read_table(src)),
                 cfg.report("validation_processed.json"))

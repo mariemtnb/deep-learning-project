@@ -7,6 +7,7 @@ import json
 import pandas as pd
 
 from src.cli import main
+from src.common.io import read_table
 from src.validation.checks import processed_checks, raw_checks
 
 
@@ -16,7 +17,7 @@ def _failed(results):
 
 def _raw_frames(cfg):
     names = ["metadata_raw", "bbox", "official_split", "image_index", "image_checks"]
-    return [pd.read_parquet(cfg.interim(f"{n}.parquet")) for n in names]
+    return [read_table(cfg.interim(f"{n}.parquet")) for n in names]
 
 
 def test_pipeline_reports_no_critical_failure(pipeline_done):
@@ -75,6 +76,6 @@ def test_wrong_image_size_is_caught(pipeline_done):
 def test_rerun_is_reproducible(pipeline_done):
     """Même code + même config + mêmes données = même table, octet pour octet."""
     path = pipeline_done.processed("dataset.parquet")
-    before = pd.read_parquet(path)
+    before = read_table(path)
     assert main(["split", "--config", "configs/sample.yaml"]) == 0
-    pd.testing.assert_frame_equal(before, pd.read_parquet(path))
+    pd.testing.assert_frame_equal(before, read_table(path))

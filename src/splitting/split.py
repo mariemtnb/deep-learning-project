@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 
 from src.common.config import Config
+from src.common.io import read_table
 from src.common.tracking import stage_run
 
 KEEP = ["image", "patient_id", "age_clean", "age_invalid", "age_group", "gender", "view",
@@ -48,7 +49,7 @@ def run(cfg: Config) -> None:
     dst_pneu = cfg.processed("pneumonia_index.parquet")
     with stage_run("split", cfg) as rec:
         rec.inputs(*srcs)
-        df = assign_split(pd.read_parquet(srcs[0]), pd.read_parquet(srcs[1]),
+        df = assign_split(read_table(srcs[0]), read_table(srcs[1]),
                           s["val_fraction"], s["group_key"], cfg["seed"])
         df = df[KEEP + lbl_cols].sort_values("image").reset_index(drop=True)
         cfg.path("processed").mkdir(parents=True, exist_ok=True)

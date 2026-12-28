@@ -18,7 +18,6 @@ import random
 import time
 
 import numpy as np
-import pandas as pd
 import psutil
 import torch
 from sklearn.metrics import average_precision_score, roc_auc_score
@@ -26,6 +25,7 @@ from torch.utils.data import DataLoader
 
 from src import mlops
 from src.common.config import Config, load_config
+from src.common.io import read_table
 from src.common.tracking import stage_run
 from src.data.dataset import MultimodalDataset, load_features, multimodal_collate
 from src.models.multimodal import MultimodalModel, count_parameters, model_loss
@@ -77,7 +77,7 @@ def image_source(mcfg: dict) -> str:
 
 
 def make_datasets(cfg: Config, mcfg: dict, seed: int, splits=("train", "val", "test")):
-    table = pd.read_parquet(cfg.processed("dataset.parquet"))
+    table = read_table(cfg.processed("dataset.parquet"))
     path = cfg["preprocess"]["pathologies"]
     src = image_source(mcfg)
     feats = load_features(cfg.path("features")) if ("image" in mcfg["modalities"]

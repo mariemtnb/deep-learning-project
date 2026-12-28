@@ -12,6 +12,7 @@ torch = pytest.importorskip("torch")
 import numpy as np  # noqa: E402
 
 from src import features  # noqa: E402
+from src.common.io import read_table  # noqa: E402
 from src.data.dataset import multimodal_collate  # noqa: E402
 from src.data.transforms import augment_image, augment_tabular, load_image  # noqa: E402
 from src.models.multimodal import MultimodalModel, model_loss  # noqa: E402
@@ -39,8 +40,7 @@ def _batch(cfg, exp, split="train", n=8, source=None):
 
 # ---- Données ---------------------------------------------------------------------
 def test_dataset_reads_pipeline_split_only(feats_done):
-    import pandas as pd
-    table = pd.read_parquet(feats_done.processed("dataset.parquet"))
+    table = read_table(feats_done.processed("dataset.parquet"))
     ds, _ = make_datasets(feats_done, model_config(feats_done, "film_gate"), 0)
     assert sum(len(d) for d in ds.values()) == len(table)
     for s, d in ds.items():
@@ -91,8 +91,7 @@ def test_augmentations_train_only_and_coherent(feats_done):
 
 def test_image_augmentation_keeps_shape_and_range(feats_done):
     cfg = feats_done
-    import pandas as pd
-    t = pd.read_parquet(cfg.processed("dataset.parquet")).iloc[0]
+    t = read_table(cfg.processed("dataset.parquet")).iloc[0]
     x = load_image(cfg.path("nih_images") / t.image_folder / "images" / t.image, 224)
     y = augment_image(x, torch.Generator().manual_seed(0))
     assert y.shape == x.shape and float(y.min()) >= 0 and float(y.max()) <= 1
