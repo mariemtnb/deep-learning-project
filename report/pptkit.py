@@ -4,7 +4,7 @@ from __future__ import annotations
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
-from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_LEGEND_POSITION
+from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_LEGEND_POSITION, XL_TICK_LABEL_POSITION
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR
 from pptx.util import Emu, Inches, Pt
@@ -113,6 +113,7 @@ class Deck:
         ca.format.line.color.rgb = rgb("B9C5CA")
         if kind == "bar":
             ca.reverse_order = True
+            ca.tick_label_position = XL_TICK_LABEL_POSITION.LOW
             va.visible = False
             va.has_major_gridlines = False
         for i, q in enumerate(c.plots[0].series):

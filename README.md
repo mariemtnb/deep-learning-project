@@ -240,6 +240,11 @@ docker build -f Dockerfile.pipeline -t chest-xray-pipeline . && docker run --rm 
 
 ## Documentation
 
+Rapports : `report/rapport_tache5.pdf`, `report/rapport_final.pdf`. Soutenance :
+`report/soutenance.pptx` (notes de l'orateur incluses) et `report/script_demo.md`.
+Pour les reconstruire : `python report/compose.py`, `python report/build_report.py`,
+`python report/soutenance.py`. La répartition du travail se remplit dans `report/meta.yaml`.
+
 `docs/ARCHITECTURE.md`, `docs/MODEL_CARD.md`, `docs/DATA_CARD.md`, `docs/RESPONSIBLE_AI.md`.
 
 ## Démonstration (5 à 10 min)
@@ -258,3 +263,5 @@ docker build -f Dockerfile.pipeline -t chest-xray-pipeline . && docker run --rm 
 2. `mlflow ui --backend-store-uri sqlite:///mlflow.db` : sélectionner les exécutions et
    « Compare » (courbes d'AUC de validation, tags, paramètres).
 3. `pytest tests/test_models.py -v -k "overfits or missing or reproducible"`.
+
+**Tâches 5 et 6 :** le déroulé minuté est dans `report/script_demo.md`.

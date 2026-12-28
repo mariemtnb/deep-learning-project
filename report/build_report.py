@@ -1,7 +1,7 @@
 """Génère les rapports PDF à partir des sources HTML (Edge ou Chrome headless).
 
-    python report/build_report.py              # rapport_tache3 et rapport_tache4
-    python report/build_report.py rapport_tache4
+    python report/build_report.py              # les quatre rapports
+    python report/build_report.py rapport_final
 """
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ def build(name: str) -> None:
 
 
 def main() -> None:
-    for name in sys.argv[1:] or ["rapport_tache3", "rapport_tache4"]:
+    for name in sys.argv[1:] or ["rapport_tache3", "rapport_tache4", "rapport_tache5", "rapport_final"]:
         build(name)
 
 
