@@ -16,8 +16,8 @@ ignore = ["E501"]
 [tool.ruff.lint.per-file-ignores]
 "src/reporting/dashboard.py" = ["E702", "B023", "B007", "UP"]
 "src/reporting/explanation.py" = ["UP"]
-"app/*" = ["UP", "B"]
+"service/datasets.py" = ["UP", "B008", "B904"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
+addopts = "-q -p no:anyio -p no:typeguard"   # ils chargeraient asyncio avant src/__init__.py

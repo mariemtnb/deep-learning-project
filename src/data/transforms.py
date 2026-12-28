@@ -15,20 +15,17 @@ from __future__ import annotations
 
 import numpy as np
 import torch
-from PIL import Image
+
+from src.preprocessing.model_input import AGE_STD, image_array, tabular_array
 
 IMAGENET_MEAN = torch.tensor([0.485, 0.456, 0.406]).view(3, 1, 1)
 IMAGENET_STD = torch.tensor([0.229, 0.224, 0.225]).view(3, 1, 1)
-AGE_MEAN, AGE_STD = 47.0, 17.0
 N_TAB = 4
 
 
 def load_image(path, size: int) -> torch.Tensor:
     """PNG -> tenseur (1, size, size) dans [0, 1]. Les quelques images RGBA passent en L."""
-    with Image.open(path) as im:
-        im = im.convert("L").resize((size, size), Image.BILINEAR)
-        arr = np.asarray(im, dtype=np.float32) / 255.0
-    return torch.from_numpy(arr)[None]
+    return torch.from_numpy(image_array(path, size))[None]
 
 
 def augment_image(x: torch.Tensor, gen: torch.Generator | None = None) -> torch.Tensor:
@@ -51,18 +48,13 @@ def normalize_image(x: torch.Tensor) -> torch.Tensor:
 
 
 def encode_tabular(age, is_male, is_ap, followup) -> torch.Tensor:
-    return torch.tensor([(float(age) - AGE_MEAN) / AGE_STD, float(is_male), float(is_ap),
-                         float(np.log1p(followup))], dtype=torch.float32)
+    return torch.from_numpy(tabular_array(age, is_male, is_ap, followup))
 
 
 def encode_tabular_frame(df) -> np.ndarray:
     """Version vectorisée pour toute une table (même encodage que encode_tabular)."""
-    return np.column_stack([
-        (df["age_clean"].to_numpy(np.float32) - AGE_MEAN) / AGE_STD,
-        (df["gender"] == "M").to_numpy(np.float32),
-        (df["view"] == "AP").to_numpy(np.float32),
-        np.log1p(df["followup"].to_numpy(np.float32)),
-    ]).astype(np.float32)
+    return tabular_array(df["age_clean"].to_numpy(), df["gender"].to_numpy() == "M",
+                         df["view"].to_numpy() == "AP", df["followup"].to_numpy())
 
 
 def augment_tabular(t: torch.Tensor, gen: torch.Generator | None = None,

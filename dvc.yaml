@@ -263,3 +263,177 @@ stages:
     outs:
       - outputs/results.html:
           cache: false
+
+  # --- Tâche 5 : optimisation, évaluation, choix du modèle ---------------------
+  image_cache:
+    cmd: python -m src.finetune cache
+    deps:
+      - src/preprocessing/model_input.py
+      - data/processed/dataset.parquet
+    params:
+      - configs/params.yaml:
+          - features.image_size
+    outs:
+      - data/cache:            # 5,6 Go, se recalcule en 12 min : pas dans le cache DVC
+          cache: false
+
+  finetune:
+    foreach: [0, 1, 2, 3, 4]
+    do:
+      cmd: python -m src.finetune train --seed ${item}
+      deps:
+        - src/finetune.py
+        - src/models/encoders/image.py
+        - data/cache
+        - data/processed/dataset.parquet
+      params:
+        - configs/params.yaml:
+            - finetune.epochs
+            - finetune.batch_size
+            - finetune.lr_encoder
+            - finetune.lr_head
+            - finetune.weight_decay
+      outs:
+        - models/encoder_ft/seed${item}.pt
+        - data/features_ft/seed${item}
+      metrics:
+        - reports/t5/finetune_s${item}.json:
+            cache: false
+
+  optimize:
+    cmd: python -m src.evaluation.optimize
+    deps:
+      - src/evaluation/common.py
+      - src/heads.py
+      - src/models
+      - data/features
+      - data/features_ft
+      - data/processed/dataset.parquet
+      - src/evaluation/optimize.py
+    params:
+      - configs/params.yaml:
+          - search
+    metrics:
+      - reports/t5/search.json:
+          cache: false
+
+  protocol:
+    cmd: python -m src.evaluation.protocol
+    deps:
+      - src/evaluation/common.py
+      - src/evaluation/protocol.py
+      - src/heads.py
+      - src/models
+      - data/features
+      - data/features_ft
+      - data/processed/dataset.parquet
+      - reports/t5/search.json
+    params:
+      - configs/params.yaml:
+          - evaluation
+    outs:
+      - models/t5
+    metrics:
+      - reports/t5/protocol.json:
+          cache: false
+
+  ablation:
+    cmd: python -m src.evaluation.ablation
+    deps:
+      - src/evaluation/ablation.py
+      - src/evaluation/common.py
+      - src/heads.py
+      - data/features
+      - data/features_ft
+      - reports/t5/search.json
+      - reports/t5/protocol.json
+    metrics:
+      - reports/t5/ablation.json:
+          cache: false
+
+  robustness:
+    cmd: python -m src.evaluation.robustness
+    deps:
+      - src/evaluation/robustness.py
+      - src/evaluation/common.py
+      - data/cache
+      - models/t5
+      - models/encoder_ft
+      - reports/t5/protocol.json
+    metrics:
+      - reports/t5/robustness.json:
+          cache: false
+
+  explain:
+    cmd: python -m src.evaluation.explain
+    deps:
+      - src/evaluation/explain.py
+      - src/evaluation/common.py
+      - data/cache
+      - models/t5
+      - models/encoder_ft
+      - reports/t5/protocol.json
+    metrics:
+      - reports/t5/explain.json:
+          cache: false
+
+  select:
+    cmd: python -m src.evaluation.select
+    deps:
+      - src/evaluation/select.py
+      - src/packaging.py
+      - src/serving/model.py
+      - models/t5
+      - models/encoder_ft
+      - reports/t5/protocol.json
+      - reports/t5/robustness.json
+    outs:
+      - deploy/champion:       # suivi par Git : il amorce le registre après un `git clone`
+          cache: false
+    metrics:
+      - reports/t5/selection.json:
+          cache: false
+
+  # --- Tâche 6 : dérive et boucle de réentraînement ----------------------------
+  drift_stream:
+    cmd: python -m src.drift_scenario stream
+    deps:
+      - data/cache
+      - data/processed/dataset.parquet
+    outs:
+      - deploy/stream.npz:
+          cache: false
+
+  drift_run:
+    cmd: python -m src.drift_scenario run
+    deps:
+      - src/drift_scenario.py
+      - src/serving/drift.py
+      - deploy/champion
+      - deploy/stream.npz
+    params:
+      - configs/params.yaml:
+          - monitoring
+    metrics:
+      - reports/t6/drift_run.json:
+          cache: false
+
+  drift_loop:
+    cmd: python -m src.drift_scenario loop
+    deps:
+      - src/drift_scenario.py
+      - deploy/champion
+      - data/cache
+      - models/encoder_ft
+    metrics:
+      - reports/t6/drift_loop.json:
+          cache: false
+
+  evaluation_page:
+    cmd: python -m src.reporting.evaluation_page
+    deps:
+      - src/reporting/evaluation_page.py
+      - reports/t5
+    outs:
+      - outputs/evaluation.html:
+          cache: false

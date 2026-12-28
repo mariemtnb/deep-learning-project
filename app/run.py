@@ -1,14 +1,29 @@
-"""
-Start the interface at http://localhost:8000
-
-Run:  python app/run.py
-"""
+"""Démarre le site et l'API sur http://localhost:8000 (python app/run.py [--open])."""
 import sys
+import threading
+import time
+import urllib.request
+import webbrowser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+URL = "http://localhost:8000"
 
-from app.server import app
+
+def open_when_ready():
+    for _ in range(240):
+        try:
+            urllib.request.urlopen(URL + "/health", timeout=2)
+            webbrowser.open(URL)
+            return
+        except Exception:
+            time.sleep(.5)
+
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=8000, threaded=True)
+    import uvicorn
+
+    import src  # noqa: F401  (avant uvicorn : voir src/__init__.py)
+    if "--open" in sys.argv:
+        threading.Thread(target=open_when_ready, daemon=True).start()
+    uvicorn.run("service.main:app", host="127.0.0.1", port=8000, log_level="warning")

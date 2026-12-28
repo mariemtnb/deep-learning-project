@@ -1,6 +1,9 @@
 # Données lourdes : jamais dans Git
 /project deep learning datasets/
 /data/interim/
+/data/cache/
+/data/model_cache/
+/data/service/
 /data/processed/
 # DVC gère aussi ses propres .gitignore (data/raw/.gitignore)
 

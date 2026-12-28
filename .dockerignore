@@ -1,9 +1,14 @@
-project deep learning datasets
+*
+!app/web
 app/web/node_modules
-build
-logs
-mlruns
-.git
-.dvc/cache
-data/interim
-data/processed
+app/web/dist
+!configs
+!src
+!service
+!docs/MODEL_CARD.md
+!deploy/champion
+!deploy/stream.npz
+!outputs/*.html
+!requirements-app.txt
+!requirements-dl.txt
+**/__pycache__

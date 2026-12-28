@@ -2,7 +2,9 @@ name: ci
 
 on:
   push:
+    branches: ["**"]
   pull_request:
+  workflow_call:
 
 jobs:
   pipeline:
@@ -18,9 +20,9 @@ jobs:
 
       - name: Installation
         run: |
-          pip install -r requirements.txt
+          pip install -r requirements.txt -r requirements-app.txt
           pip install torch==2.14.1 torchvision --index-url https://download.pytorch.org/whl/cpu
-          pip install mlflow==3.12.0 matplotlib==3.10.9 psutil==7.2.2
+          pip install -r requirements-dl.txt
 
       - name: Lint
         run: ruff check .
@@ -40,6 +42,18 @@ jobs:
           done
           python -m src.compare --config configs/sample.yaml --n-boot 20
           python -m src.reporting.results_page --config configs/sample.yaml
+
+      - name: Tâche 5 de bout en bout (échantillon, 2 essais, 1 graine)
+        run: |
+          python -m src.finetune cache --config configs/sample.yaml
+          python -m src.finetune train --seed 0 --config configs/sample.yaml
+          for m in optimize protocol ablation robustness explain select; do
+            python -m src.evaluation.$m --config configs/sample.yaml
+          done
+          python -m src.reporting.evaluation_page --config configs/sample.yaml
+
+      - name: Site web
+        run: npm ci --prefix app/web && npm run build --prefix app/web
 
       - name: Tests (données, chargement, modèles, reproductibilité)
         run: pytest -v

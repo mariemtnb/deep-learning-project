@@ -1,0 +1,47 @@
+name: cd
+
+# Tests -> image -> test de l'image (/health, /predict) -> GHCR -> redéploiement de l'image publiée
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  tests:
+    uses: ./.github/workflows/ci.yml
+
+  image:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ github.sha }}
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construction
+        run: docker compose build api
+      - name: Démarrage de la pile
+        run: docker compose up -d --wait --wait-timeout 300 web prometheus grafana
+      - name: Test de l'image
+        run: python3 scripts/smoke_api.py http://localhost:8000
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: docker compose logs --tail 80
+      - name: Publication
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE:$TAG"
+          for t in latest "${{ github.ref_name }}"; do
+            docker tag "$IMAGE:$TAG" "$IMAGE:$t"; docker push "$IMAGE:$t"
+          done
+      - name: Déploiement de l'image publiée
+        run: |
+          docker compose down
+          docker image rm -f "$IMAGE:$TAG" "$IMAGE:latest"
+          TAG=latest docker compose up -d --no-build --wait --wait-timeout 300 web
+          python3 scripts/smoke_api.py http://localhost:8000

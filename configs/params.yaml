@@ -18,6 +18,10 @@ paths:
   logs: logs
   features: data/features   # embeddings mis en cache (DVC)
   models: models            # points de contrôle (DVC)
+  image_cache: data/cache             # images 224x224 uint8 (5,6 Go, recalculable)
+  features_ft: data/features_ft       # vecteurs de l'encodeur affiné, un dossier par graine
+  model_cache: data/model_cache       # paquets téléchargés du registre
+  service: data/service               # journal des requêtes, nouvelles radios, tâches
 
 ingest:
   metadata_file: Data_Entry_2017.csv
@@ -137,3 +141,55 @@ tracking:
   uri: sqlite:///mlflow.db
   experiment: chest-xray-fusion
   author: "Abir Mhamdi, Mariem Tanabene, Nouhe Laaroussi"
+
+# --------------------------------------------------------------------------- #
+# Tâche 5 : affinage de l'encodeur
+# --------------------------------------------------------------------------- #
+finetune:
+  seeds: [0, 1, 2, 3, 4]
+  epochs: 5
+  batch_size: 96
+  lr_encoder: 0.0002
+  lr_head: 0.001
+  weight_decay: 0.0001
+  cache_workers: 12
+
+# Recherche d'hyperparamètres : même budget pour chaque famille, déclaré à l'avance.
+search:
+  families: [image_only, tabular_only, late, concat, film_gate]
+  n_trials: 40
+  startup_trials: 10        # essais aléatoires avant que TPE ne prenne la main
+  warmup_epochs: 3          # pas d'élagage avant la 3e époque
+  seed: 0                   # graine d'entraînement (et encodeur) utilisée pour tous les essais
+
+evaluation:
+  seeds: [0, 1, 2, 3, 4]
+  n_boot: 500
+  ablation_base: film_gate  # fusion retenue : le modèle qui contient tous les composants
+  missing_rates: [0.0, 0.25, 0.5, 0.75, 1.0]
+  shuffle_repeats: 5
+  explain_images: 400       # images de test pour la fidélité des cartes
+
+# --------------------------------------------------------------------------- #
+# Tâche 6 : service, surveillance, réentraînement
+# --------------------------------------------------------------------------- #
+deployment:
+  model_name: chest-xray-fusion
+  bundle: deploy/champion         # copie versionnée du premier champion (amorce le registre)
+  max_image_mb: 25
+  max_image_pixels: 40000000
+  log_retention_days: 90
+
+monitoring:
+  window: 200                     # requêtes par fenêtre de surveillance
+  min_window: 50
+  false_alarm_rate: 0.01          # seuils calés sur des fenêtres saines (voir drift_scenario)
+  missing_rate_alert: 0.30
+  error_rate_alert: 0.05
+  stream: deploy/stream.npz        # 300 radios de validation pour simuler un flux
+
+retrain:
+  new_image_weight: 1             # poids d'une nouvelle radio dans le tirage des lots
+  n_boot: 200
+  max_auc_loss: 0.002             # non-infériorité sur le jeu de référence
+  max_class_loss: 0.03            # aucune pathologie ne doit perdre plus que cela

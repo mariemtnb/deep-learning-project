@@ -9,7 +9,7 @@ scikit-learn==1.8.0
 dvc==3.67.1
 pytest==9.0.3
 ruff==0.17.4
-# Interface web et document explicatif
-flask==2.3.3
-requests==2.32.3
+# Tests de l'API et documents
+httpx==0.28.1
 python-docx==1.2.0
+python-pptx==1.0.2

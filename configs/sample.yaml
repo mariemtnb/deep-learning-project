@@ -13,6 +13,10 @@ paths:
   logs: build/sample/logs
   features: build/sample/features
   models: build/sample/models
+  image_cache: build/sample/cache
+  features_ft: build/sample/features_ft
+  model_cache: build/sample/model_cache
+  service: build/sample/service
 
 images:
   check_sample: 1000          # tout l'échantillon est contrôlé
@@ -40,3 +44,24 @@ train:
 tracking:
   uri: sqlite:///build/sample/mlflow.db
   experiment: chest-xray-fusion-ci
+
+finetune:
+  seeds: [0]
+  epochs: 1
+  batch_size: 16
+  cache_workers: 0
+
+search:
+  n_trials: 2
+  startup_trials: 1
+
+evaluation:
+  seeds: [0]
+  n_boot: 20
+  explain_images: 8
+
+deployment:
+  bundle: build/sample/champion
+
+monitoring:
+  stream: build/sample/stream.npz

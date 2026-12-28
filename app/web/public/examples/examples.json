@@ -1,0 +1,66 @@
+[
+ {
+  "file": "effusion.png",
+  "source": "00022877_023.png",
+  "age": 56,
+  "sex": "F",
+  "view": "AP",
+  "followup": 23,
+  "labels": [
+   "Effusion"
+  ]
+ },
+ {
+  "file": "cardiomegaly.png",
+  "source": "00010381_000.png",
+  "age": 60,
+  "sex": "M",
+  "view": "PA",
+  "followup": 0,
+  "labels": [
+   "Cardiomegaly"
+  ]
+ },
+ {
+  "file": "pneumothorax.png",
+  "source": "00007670_001.png",
+  "age": 46,
+  "sex": "F",
+  "view": "AP",
+  "followup": 1,
+  "labels": [
+   "Pneumothorax"
+  ]
+ },
+ {
+  "file": "atelectasis.png",
+  "source": "00004822_011.png",
+  "age": 24,
+  "sex": "M",
+  "view": "AP",
+  "followup": 11,
+  "labels": [
+   "Atelectasis"
+  ]
+ },
+ {
+  "file": "emphysema.png",
+  "source": "00013380_005.png",
+  "age": 48,
+  "sex": "F",
+  "view": "PA",
+  "followup": 5,
+  "labels": [
+   "Emphysema"
+  ]
+ },
+ {
+  "file": "normal.png",
+  "source": "00002437_001.png",
+  "age": 54,
+  "sex": "F",
+  "view": "PA",
+  "followup": 1,
+  "labels": []
+ }
+]

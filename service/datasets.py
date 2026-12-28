@@ -1,9 +1,5 @@
-"""
-Backend for the project interface: add datasets from a link or an upload, inspect
-them, treat tabular files, and download the results.
-
-Run:  python app/run.py
-"""
+"""Datasets page: add a dataset from a link or an upload, describe it, inspect it,
+treat its tables and download the result."""
 from __future__ import annotations
 
 import io
@@ -21,28 +17,26 @@ from urllib.parse import unquote, urljoin, urlparse
 
 import pandas as pd
 import requests
-from flask import Flask, jsonify, request, send_file, send_from_directory
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse, Response
+from pydantic import BaseModel, Field
+from starlette.background import BackgroundTask
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "outputs"
 # Table produite par le pipeline (dvc repro / dvc pull). Les copies traitées vont à côté.
 PROCESSED = ROOT / "data" / "processed"
 STORE = ROOT / "data_store"
-DIST = ROOT / "app" / "web" / "dist"
 STORE.mkdir(exist_ok=True)
 
 MAX_DOWNLOAD = 5 * 1024**3
 MAX_UNZIPPED = 20 * 1024**3
 TABULAR = {".csv", ".tsv", ".parquet", ".json"}
 BUILTIN = "nih-processed"
+DEFAULT_NOTE = ("NIH ChestX-ray14 after the project pipeline: one row per X-ray with age, sex, "
+                "view, follow-up number and 14 finding labels, split by patient.")
 
-app = Flask(__name__, static_folder=None)
+router = APIRouter(prefix="/api/datasets")
 meta_lock = threading.Lock()
-
-
-class HTTPException(Exception):
-    def __init__(self, status: int, detail: str):
-        self.status, self.detail = status, detail
 
 
 # --------------------------------------------------------------------------- #
@@ -58,8 +52,11 @@ def dataset_dir(ds_id: str) -> Path:
 
 def read_meta(ds_id: str) -> dict:
     if ds_id == BUILTIN:
+        note = STORE / "builtin.json"
+        extra = json.loads(note.read_text(encoding="utf-8")) if note.exists() else {}
         return {"id": BUILTIN, "name": "NIH processed metadata", "source": "Project pipeline",
-                "status": "ready", "builtin": True, "bytes": 0, "error": None}
+                "status": "ready", "builtin": True, "bytes": 0, "error": None,
+                "description": DEFAULT_NOTE, **extra}
     return json.loads((dataset_dir(ds_id) / "meta.json").read_text(encoding="utf-8"))
 
 
@@ -71,11 +68,11 @@ def write_meta(ds_id: str, **changes) -> None:
         path.write_text(json.dumps(meta), encoding="utf-8")
 
 
-def create_dataset(name: str, source: str, status: str) -> str:
+def create_dataset(name: str, source: str, status: str, description: str = "") -> str:
     ds_id = uuid.uuid4().hex[:12]
     (STORE / ds_id / "files").mkdir(parents=True)
     write_meta(ds_id, id=ds_id, name=name, source=source, status=status, bytes=0,
-               error=None, created=time.time(), builtin=False)
+               error=None, created=time.time(), builtin=False, description=description)
     return ds_id
 
 
@@ -272,74 +269,94 @@ def apply_op(df: pd.DataFrame, op: dict) -> tuple[pd.DataFrame, str]:
 # --------------------------------------------------------------------------- #
 # API
 # --------------------------------------------------------------------------- #
-@app.errorhandler(HTTPException)
-def http_error(e: HTTPException):
-    return jsonify(detail=e.detail), e.status
+class Link(BaseModel):
+    url: str = Field(max_length=2000)
+    name: str = Field("", max_length=120)
+    description: str = Field("", max_length=4000)
 
 
-@app.get("/api/summary")
-def summary():
-    return json.loads((OUT / "summary.json").read_text(encoding="utf-8"))
+class Edit(BaseModel):
+    name: str | None = Field(None, min_length=1, max_length=120)
+    description: str | None = Field(None, max_length=4000)
 
 
-@app.get("/api/datasets")
+class Treat(BaseModel):
+    file: str
+    ops: list[dict] = Field(max_length=20)
+
+
+@router.get("")
 def datasets():
-    ids = [BUILTIN] + [p.name for p in STORE.iterdir() if (p / "meta.json").exists()]
+    ids = [p.name for p in STORE.iterdir() if (p / "meta.json").exists()]
+    if (PROCESSED / "dataset.parquet").exists():
+        ids.append(BUILTIN)
     rows = [{**read_meta(i), "n_files": len(list_files(i))} for i in ids]
-    return jsonify(sorted(rows, key=lambda m: -m.get("created", 9e12)))
+    return sorted(rows, key=lambda m: -m.get("created", 9e12))
 
 
-@app.post("/api/datasets/link")
-def add_link():
-    body = request.get_json()
-    url, name = body.get("url", ""), body.get("name", "").strip()
+@router.post("/link", status_code=202)
+def add_link(body: Link):
     try:
-        check_public_url(url)
+        check_public_url(body.url)
     except ValueError as e:
         raise HTTPException(400, str(e))
-    name = name or Path(unquote(urlparse(url).path)).name or url
-    ds_id = create_dataset(name, url, "downloading")
-    threading.Thread(target=download_job, args=(ds_id, url), daemon=True).start()
-    return {"id": ds_id}, 202
+    name = body.name.strip() or Path(unquote(urlparse(body.url).path)).name or body.url
+    ds_id = create_dataset(name, body.url, "downloading", body.description.strip())
+    threading.Thread(target=download_job, args=(ds_id, body.url), daemon=True).start()
+    return {"id": ds_id}
 
 
-@app.post("/api/datasets/upload")
-def upload():
-    if "file" not in request.files:
-        raise HTTPException(400, "No file was sent")
-    file = request.files["file"]
+@router.post("/upload", status_code=201)
+def upload(file: UploadFile = File(...), name: str = Form("", max_length=120),
+           description: str = Form("", max_length=4000)):
     filename = clean_filename(file.filename or "upload.bin")
-    ds_id = create_dataset(request.form.get("name", "").strip() or filename,
-                           "Uploaded file", "unpacking")
+    ds_id = create_dataset(name.strip() or filename, "Uploaded file", "unpacking",
+                           description.strip())
     dest = files_root(ds_id) / filename
-    file.save(dest)
+    with dest.open("wb") as fh:
+        shutil.copyfileobj(file.file, fh, 1 << 20)
     write_meta(ds_id, bytes=dest.stat().st_size)
     try:
         finish_import(ds_id, dest)
     except Exception as e:
         write_meta(ds_id, status="failed", error=str(e))
-    return {"id": ds_id}, 201
+    return {"id": ds_id}
 
 
-@app.get("/api/datasets/<ds_id>")
+@router.get("/{ds_id}")
 def dataset(ds_id: str):
     files = list_files(ds_id)
     return {**read_meta(ds_id), "n_files": len(files), "files": files[:500],
             "files_cut": len(files) > 500}
 
 
-@app.get("/api/datasets/<ds_id>/profile")
-def dataset_profile(ds_id: str):
-    return profile(load_table(safe_file(ds_id, request.args.get("file", ""))))
+@router.patch("/{ds_id}")
+def edit(ds_id: str, body: Edit):
+    """Rename a dataset or change its description. The data itself is not touched."""
+    dataset_dir(ds_id)
+    changes = {k: v.strip() for k, v in body.model_dump(exclude_none=True).items()}
+    if "name" in changes and not changes["name"]:
+        raise HTTPException(422, "The name cannot be empty")
+    if ds_id != BUILTIN:
+        write_meta(ds_id, **changes)
+    elif "description" in changes:
+        with meta_lock:
+            (STORE / "builtin.json").write_text(
+                json.dumps({"description": changes["description"]}), encoding="utf-8")
+    return read_meta(ds_id)
 
 
-@app.post("/api/datasets/<ds_id>/treat")
-def treat(ds_id: str):
-    body = request.get_json()
-    source = safe_file(ds_id, body.get("file", ""))
+@router.get("/{ds_id}/profile")
+def dataset_profile(ds_id: str, file: str = ""):
+    return profile(load_table(safe_file(ds_id, file)))
+
+
+@router.post("/{ds_id}/treat")
+def treat(ds_id: str, body: Treat):
+    source = safe_file(ds_id, body.file)
     df = load_table(source)
     log = []
-    for op in body.get("ops", []):
+    for op in body.ops:
         df, line = apply_op(df, op)
         log.append(line)
     stem = re.sub(r"__treated_\d+$", "", source.stem)
@@ -352,48 +369,27 @@ def treat(ds_id: str):
             "profile": profile(df)}
 
 
-@app.get("/api/datasets/<ds_id>/download")
-def download(ds_id: str):
-    file = request.args.get("file", "")
+@router.get("/{ds_id}/download")
+def download(ds_id: str, file: str = ""):
     if file:
-        return send_file(safe_file(ds_id, file), as_attachment=True)
+        p = safe_file(ds_id, file)
+        return FileResponse(p, filename=p.name)
     if ds_id == BUILTIN:
-        return send_file(PROCESSED / "dataset.parquet", as_attachment=True)
+        buf = io.StringIO()
+        pd.read_parquet(PROCESSED / "dataset.parquet").to_csv(buf, index=False)
+        return Response(buf.getvalue(), media_type="text/csv", headers={
+            "Content-Disposition": 'attachment; filename="nih_processed.csv"'})
     temp = STORE / f"{ds_id}-{uuid.uuid4().hex}.zip"
     with zipfile.ZipFile(temp, "w", zipfile.ZIP_DEFLATED) as zf:
         for f in list_files(ds_id):
             zf.write(files_root(ds_id) / f["path"], f["path"])
-    data = io.BytesIO(temp.read_bytes()) if temp.stat().st_size < 2**31 else None
-    if data is None:
-        return send_file(temp, as_attachment=True,
-                         download_name=f"{clean_filename(read_meta(ds_id)['name'])}.zip")
-    temp.unlink()
-    return send_file(data, as_attachment=True,
-                     download_name=f"{clean_filename(read_meta(ds_id)['name'])}.zip")
+    return FileResponse(temp, filename=f"{clean_filename(read_meta(ds_id)['name'])}.zip",
+                        background=BackgroundTask(temp.unlink, missing_ok=True))
 
 
-@app.delete("/api/datasets/<ds_id>")
+@router.delete("/{ds_id}")
 def delete(ds_id: str):
     if ds_id == BUILTIN:
         raise HTTPException(400, "The project dataset cannot be deleted")
     shutil.rmtree(dataset_dir(ds_id))
     return {"ok": True}
-
-
-@app.get("/report")
-def report():
-    return send_file(OUT / "dashboard.html")
-
-
-@app.get("/results")
-def results():
-    page = OUT / "results.html"
-    if not page.exists():
-        raise HTTPException(404, "outputs/results.html is missing: run `dvc repro results_page`")
-    return send_file(page)
-
-
-@app.get("/")
-@app.get("/<path:path>")
-def web(path: str = "index.html"):
-    return send_from_directory(DIST, path)
