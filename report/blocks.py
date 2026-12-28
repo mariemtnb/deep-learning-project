@@ -1,6 +1,8 @@
 """Tableaux et figures des rapports, lus dans reports/. Aucun chiffre n'est tapé à la main."""
 from __future__ import annotations
 
+import html
+
 import compose as k
 from compose import FAMS, NOM, f, fig, ic, nb, pc, sg, tab
 
@@ -10,13 +12,18 @@ PLEIN = {"lr": "Taux d'apprentissage", "batch_size": "Taille de lot",
          "tab_dim": "Dimension clinique", "encoder": "Encodeur",
          "p_mod": "Abandon de la clinique", "aux_weight": "Poids auxiliaire"}
 PAIRE = "{} − {}"
+LARGEUR = {"FIG_CONF": 50, "FIG_ROC": 78, "FIG_REL": 68, "FIG_ABL": 70, "FIG_MISS": 78,
+           "FIG_SHAP": 72, "FIG_GAL": 66}
 
 
 def val(x):
     if isinstance(x, dict):
         return " / ".join(val(v) for v in x.values())
     if isinstance(x, float):
-        return f"{x:.2g}".replace(".", ",") if abs(x) >= 1e-3 else f"{x:.1e}".replace(".", ",")
+        if abs(x) >= 1e-3:
+            return f"{x:.2g}".replace(".", ",")
+        m, e = f"{x:.1e}".split("e")
+        return f"{m.replace('.', ',')}·10<sup>−{abs(int(e))}</sup>"
     return {"finetuned": "affiné", "imagenet": "figé"}.get(x, str(x))
 
 
@@ -66,7 +73,7 @@ def protocol():
               [[NOM[m], f(r[m]["ece_raw"], 4), f(r[m]["ece_calibrated"], 4)] for m in FAMS])
     b = p["errors"]["best"]
     sub = tab(["Sous-groupe", "Images", "Prévalence", "Image seule", NOM[b]],
-              [[n, nb(d["n"]), pc(d["prevalence"], 1), f(d["image_only"]), f(d[b])]
+              [[html.escape(n), nb(d["n"]), pc(d["prevalence"], 1), f(d["image_only"]), f(d[b])]
                for n, d in p["subgroups"].items()])
     e = p["errors"]
     err = tab(["Désaccord entre modalités", "faible", "2", "3", "fort"],
@@ -78,16 +85,23 @@ def protocol():
                [[lab, c["classe"], f(c["p"], 2), c["labels"].replace("|", ", "),
                  f"{c['age']}, {c['sexe']}, {c['vue']}, {c['suivi']}"]
                 for key, lab in (("faux_positifs", "Faux positif"), ("faux_negatifs", "Faux négatif"))
-                for c in e["confident_errors"][key][::3][:4]], left=2)
+                for c in e["confident_errors"][key][::3][:4]], left=5)
     return {"RES_MAIN": main, "RES_TESTS": tests, "RES_CLASSES": per, "RES_ECE": ece,
             "RES_SUB": sub, "RES_ERR": err + err2, "RES_CONF": conf}
 
 
 def ablation():
     a = k.load("t5/ablation")
-    return {"ABLATION": tab(["Variante", "AUC test", "Écart", "IC 95 %", "Significatif"],
+    pr = k.load("t5/probe")
+    probe = tab(["Variable clinique", "Ce que la sonde retrouve dans la radio", "Repère"],
+                [["Vue AP ou PA", f"AUC {f(pr['vue']['auc'])}", "0,5 = hasard"],
+                 ["Sexe", f"AUC {f(pr['sexe']['auc'])}", "0,5 = hasard"],
+                 ["Âge", f"erreur moyenne de {f(pr['age']['mae'], 1)} ans, corrélation {f(pr['age']['corr'], 2)}",
+                  "corrélation 0 = hasard"],
+                 ["Suivi (log)", f"corrélation {f(pr['suivi']['corr'], 2)}", "corrélation 0 = hasard"]], left=3)
+    return {"PROBE": probe, "ABLATION": tab(["Variante", "AUC test", "Écart", "IC 95 %", "Significatif"],
                             [[q["name"], f"{f(q['auc_mean'], 4)} ± {f(q['auc_std'], 4)}",
-                              "–" if i == 0 else sg(q["diff"]), "–" if i == 0 else ic(q["ci95"]),
+                              "–" if i == 0 else sg(q["diff_ensemble"]), "–" if i == 0 else ic(q["ci95"]),
                               "–" if i == 0 else "oui" if q["significant"] else "non"]
                              for i, q in enumerate(a["rows"])], {0})}
 
@@ -173,7 +187,7 @@ def selection():
 def figures():
     g = {"FIG_SEARCH": ("search_history", "Historique de la recherche pour chaque famille"),
          "FIG_ROC": ("roc_pr", "Courbes ROC et précision-rappel, six classes les plus fréquentes"),
-         "FIG_CONF": ("confusion", "Matrices de confusion par pathologie"),
+         "FIG_CONF": ("confusion", "Spécificité, sensibilité et précision par pathologie, aux seuils choisis sur la validation"),
          "FIG_REL": ("reliability", "Diagrammes de fiabilité, avant et après calibration"),
          "FIG_SUB": ("subgroups", "AUC par sous-groupe"),
          "FIG_ABL": ("ablation", "Écart d'AUC de chaque variante au modèle complet"),
@@ -192,5 +206,32 @@ def all_t5() -> dict:
     out = {}
     for fn in (search, protocol, ablation, robustness, explain, selection):
         out.update(fn())
-    out.update({n: fig(p, cap) for n, (p, cap) in figures().items() if (k.HERE / p).resolve().exists()})
+    out.update({n: fig(p, cap, LARGEUR.get(n, 100)) for n, (p, cap) in figures().items() if (k.HERE / p).resolve().exists()})
     return out
+
+
+def all_t6() -> dict:
+    s, ld = k.load("t5/selection"), k.load("t6/load")
+    run, loop = k.load("t6/drift_run"), k.load("t6/drift_loop")
+    p = ld["predict"]
+    perf = tab(["Charge", "p50 (ms)", "p95 (ms)", "Débit (requêtes/s)"],
+               [[f"/predict, {n} client{'s' if n != '1' else ''}", f(d["p50_ms"], 0), f(d["p95_ms"], 0),
+                 f(d["req_per_s"], 0)] for n, d in p.items()]
+               + [["/explain, 1 client", f(ld["explain"]["p50_ms"], 0), f(ld["explain"]["p95_ms"], 0), "–"]])
+    rows = []
+    for w in run["windows"]:
+        c = {q["name"]: q for q in w["checks"]}
+        rows.append([w["window"], pc(w["brightness"]), f(c["image_mmd"]["value"], 4),
+                     f(c["prediction_psi"]["value"]), "<b>alerte</b>" if w["alert"] else "non"])
+    lim = {q["name"]: q["limit"] for q in run["windows"][0]["checks"]}
+    der = tab(["Fenêtre", "Luminosité", f"MMD des images (seuil {f(lim['image_mmd'], 4)})",
+               f"PSI des prédictions (seuil {f(lim['prediction_psi'])})", "État"], rows)
+    c, q = loop["champion"], loop["challenger"]
+    bcl = tab(["AUC macro (test)", "Radios normales", "Radios assombries de moitié"],
+              [["Champion", f(c["auc_normal"], 4), f(c["auc_dark"], 4)],
+               ["Challenger", f(q["auc_normal"], 4), f(q["auc_dark"], 4)]])
+    return {"ONNX_DIFF": f"Écart maximal de {f(s['onnx_max_abs_diff'])} sur les scores de 64 radios de test, "
+                         "dont une partie vient des vecteurs en cache, arrondis en demi-précision.",
+            "PERF": perf, "TAB_DERIVE": der, "TAB_BOUCLE": bcl,
+            "FIG_DERIVE": fig(P6 + "drift.png", "Scénario de dérive : les radios s'assombrissent "
+                              "à partir de la 5<sup>e</sup> fenêtre", 82)}

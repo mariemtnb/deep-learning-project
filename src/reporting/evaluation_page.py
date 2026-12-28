@@ -117,7 +117,7 @@ def build(r: dict) -> str:
                 [[esc(c.replace("_", " ")), *[num(fam[f]["auc_per_class"][c]) for f in order]]
                  for c in cl])
     ab = r["ablation"]["rows"]
-    abl = forest([(ABL.get(q["name"], q["name"]), q["diff"], q["ci95"]) for q in ab[1:]])
+    abl = forest([(ABL.get(q["name"], q["name"]), q["diff_ensemble"], q["ci95"]) for q in ab[1:]])
     R = r["robustness"]
     miss = "".join(lines(t, list(next(iter(R["missing"][k].values()))),
                          {f: [q["mean"] for q in v.values()] for f, v in R["missing"][k].items()},

@@ -1,0 +1,18 @@
+<h1 class="new">Annexe C. Guide de reproduction</h1>
+<h3>Utiliser le site</h3>
+<pre>git clone https://github.com/mariemtnb/deep-learning-project
+start.bat                          # Windows : installe ce qui manque, puis ouvre le site
+docker compose up -d               # ou la pile complète : site 8000, MLflow 5000, Grafana 3000</pre>
+<p>Le modèle retenu est dans le dépôt : la prédiction fonctionne sans les données. Le réentraînement demande les vecteurs, à récupérer avec <code>dvc pull</code> depuis notre stockage partagé.</p>
+<h3>Vérifier la chaîne sans les 47 Go</h3>
+<pre>pip install -r requirements.txt -r requirements-dl.txt -r requirements-app.txt
+pytest                             # tests, sur l'échantillon versionné</pre>
+<h3>Tout refaire</h3>
+<pre>kaggle datasets download nih-chest-xrays/data    # 47 Go, à décompresser (voir README)
+dvc repro                          # données, encodeurs, optimisation, évaluation, choix du modèle
+python scripts/load_test.py        # latence et débit du service lancé
+python scripts/probe_clinical.py   # sonde de la section 6.3
+python report/compose.py && python report/build_report.py rapport_tache5 rapport_final</pre>
+<table><tr><th>Étape</th><th>Durée sur RTX 4070</th></tr><tr><td>Affinage de l'encodeur</td><td>environ 17 min par graine, 5 graines</td></tr>
+<tr><td>Optimisation (200 essais)</td><td>environ 18 min</td></tr><tr><td>Protocole, ablations, robustesse, explicabilité, choix</td><td>environ 25 min</td></tr></table>
+<p>Tous les paramètres sont dans <code>configs/params.yaml</code>.</p>

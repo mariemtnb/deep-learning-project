@@ -7,6 +7,7 @@
 <tr><td>1 et 2</td><td>Choix des sources, analyse exploratoire, premier nettoyage</td><td>Découper par patient ; les classes rares demandent un traitement à part</td></tr>
 <tr><td>3</td><td>Pipeline DataOps, étude des fusions</td><td>Le test officiel est plus « malade » que la validation ; FiLM + porte retenu</td></tr>
 <tr><td>4</td><td>Cinq modèles entraînés sur un encodeur figé</td><td>La représentation de l'image est le goulot d'étranglement, pas la fusion</td></tr>
-<tr><td>5</td><td>Encodeur affiné, optimisation, évaluation approfondie</td><td>Section 6</td></tr>
-<tr><td>6</td><td>Service, site web, surveillance, réentraînement</td><td>Section 7</td></tr></table>
+<tr><td>5</td><td>Encodeur affiné, optimisation, évaluation approfondie</td><td>Affiner l'encodeur apporte 0,07 d'AUC ; aucune fusion ne bat l'image seule</td></tr>
+<tr><td>6</td><td>Service, site web, surveillance, réentraînement</td><td>La dérive des images est détectée avant la perte de qualité ; réentraîner la tête seule la corrige mal</td></tr></table>
+<p><b>La réponse, en bref.</b> Sur nos données, non : avec un bon encodeur, la clinique n'apporte aucun gain mesurable, car la radio la contient déjà en grande partie (section 6.3).</p>
 <div class="box"><b>Usage.</b> Ce travail est pédagogique. Le système n'a été validé par aucun médecin et ne doit pas servir à un diagnostic.</div>

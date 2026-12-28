@@ -1,0 +1,613 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fusion d'images et de données cliniques, de la donnée au service</title><style>
+@page { size: A4; margin: 18mm 18mm 18mm 18mm;
+  @bottom-center { content: counter(page) " / " counter(pages); font: 9pt "Segoe UI", sans-serif; color: #777; } }
+@page :first { @bottom-center { content: none; } }
+* { box-sizing: border-box; }
+body { font: 10.1pt/1.45 "Cambria", "Georgia", serif; color: #1c1c1c; margin: 0; }
+h1, h2, h3, .cover, th, .fig-cap, pre, code { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+h1 { font-size: 15pt; margin: 16pt 0 7pt; color: #12324a; break-after: avoid; }
+h2 { font-size: 12pt; margin: 13pt 0 5pt; color: #12324a; break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 9pt 0 3pt; break-after: avoid; }
+p { margin: 0 0 6pt; text-align: justify; hyphens: auto; }
+ul, ol { margin: 0 0 7pt; padding-left: 18pt; } li { margin-bottom: 2pt; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 8.9pt; line-height: 1.35; }
+tr { break-inside: avoid; }
+th { background: #eaf0f5; text-align: left; font-weight: 600; font-size: 8.6pt; }
+th, td { border: 0.6pt solid #c9d3dc; padding: 3.5pt 5pt; vertical-align: top; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.hl td { background: #f6f9fc; font-weight: 600; }
+code { font-size: 8.8pt; background: #f2f4f6; padding: 0 2pt; border-radius: 2pt; }
+pre { font-size: 8.3pt; line-height: 1.38; background: #f6f7f9; border: 0.6pt solid #dde2e7; padding: 7pt 9pt; white-space: pre-wrap; break-inside: avoid; margin: 4pt 0 9pt; }
+.fig { margin: 8pt 0 10pt; break-inside: avoid; text-align: center; }
+.fig img { max-width: 100%; }
+.fig-cap { font-size: 8.6pt; color: #555; margin-top: 3pt; }
+.eq { font-family: "Cambria Math", "Cambria", serif; font-size: 10.4pt; margin: 4pt 0 7pt 18pt; line-height: 1.7; }
+.box { border-left: 3pt solid #2f6f95; background: #f3f7fa; padding: 6pt 9pt; margin: 6pt 0 9pt; break-inside: avoid; }
+.cover { height: 250mm; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .top { font-size: 10pt; color: #555; }
+.cover .t { display: block; font-size: 25pt; line-height: 1.2; color: #12324a; font-weight: 600; margin: 70mm 0 6mm; }
+.cover .sub { font-size: 13pt; color: #2f6f95; margin-bottom: 18mm; }
+.cover table { width: auto; font-size: 10pt; } .cover td { border: 0; padding: 2pt 14pt 2pt 0; }
+.toc { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; } .toc div { margin: 1.5pt 0; }
+ol.ref { font-size: 9pt; padding-left: 20pt; } ol.ref li { margin-bottom: 3pt; text-align: left; }
+
+h1.new { break-before: page; } table:not(:has(tr:nth-child(10))) { break-inside: avoid; }
+tr:nth-child(-n+3), tr:nth-last-child(2) { break-after: avoid; } .fig img { max-height: 225mm; }
+.shots { display:grid; grid-template-columns:1fr 1fr; gap:6pt; } .shots img { width:100%; border:.6pt solid #c9d3dc; }
+</style></head><body>
+<section class="cover">
+  <div class="top">Université SESAME · Module Deep Learning · Projet en équipe · A.U. 2026-2027</div>
+  <div><span class="t">Diagnostic assisté sur radiographie thoracique</span><div class="sub">Fusion d'images et de données cliniques, de la donnée au service</div>
+    <table><tr><td><b>Équipe</b></td><td>{{AUTEURS}}</td></tr>
+      <tr><td><b>Encadrante</b></td><td>Aroua Hedhili</td></tr>
+      <tr><td><b>Dépôt</b></td><td>{{DEPOT}} (tag <code>v1.0</code>)</td></tr>
+      <tr><td><b>Date</b></td><td>Décembre 2026</td></tr></table></div>
+  <div class="toc"><div><b>Sommaire</b></div><div>1. Introduction et problématique</div><div>2. Données</div><div>3. Architecture DataOps et MLOps</div><div>4. État de l'art de la fusion multimodale</div><div>5. Modèles et entraînement</div><div>6. Évaluation, robustesse et explicabilité</div><div>7. Déploiement et MLOps</div><div>8. IA responsable, éthique et confidentialité</div><div>9. Bilan critique, limites et perspectives</div><div>Annexes : fiche du modèle, fiche de données, guide de reproduction, références</div></div>
+</section>
+<div style="break-before: page"></div>
+<h1>1. Introduction et problématique</h1>
+<p>Une radiographie thoracique est l'examen d'imagerie le plus courant, et sa lecture est difficile : une même image peut montrer plusieurs anomalies, certaines très discrètes, et l'interprétation dépend du contexte. Le radiologue ne regarde pas seulement l'image. Il sait si le patient a 25 ou 80 ans, s'il a été radiographié debout ou au lit, et si c'est son premier cliché ou le vingtième.</p>
+<p>Notre projet part de cette remarque. <b>Un modèle qui reçoit l'image et quelques données cliniques fait-il mieux qu'un modèle qui ne voit que l'image ?</b> Et si oui, est-ce parce qu'il comprend mieux l'image, ou parce qu'il exploite des raccourcis ? La tâche est une classification multi-label : pour chaque radiographie, estimer la probabilité de 14 pathologies.</p>
+<p>La question n'est pas gagnée d'avance. Les données cliniques disponibles se résument à quatre nombres (âge, sexe, vue, rang du cliché dans le suivi) face à une image d'un million de pixels. L'intérêt de la multimodalité doit donc être mesuré, pas supposé.</p>
+<p>Le projet a aussi un objectif d'ingénierie : construire un système complet, de la donnée brute à un service surveillé que l'on peut réentraîner. Le tableau résume le chemin parcouru.</p>
+<table><tr><th>Tâche</th><th>Ce qui a été fait</th><th>Ce qu'on en a retenu</th></tr>
+<tr><td>1 et 2</td><td>Choix des sources, analyse exploratoire, premier nettoyage</td><td>Découper par patient ; les classes rares demandent un traitement à part</td></tr>
+<tr><td>3</td><td>Pipeline DataOps, étude des fusions</td><td>Le test officiel est plus « malade » que la validation ; FiLM + porte retenu</td></tr>
+<tr><td>4</td><td>Cinq modèles entraînés sur un encodeur figé</td><td>La représentation de l'image est le goulot d'étranglement, pas la fusion</td></tr>
+<tr><td>5</td><td>Encodeur affiné, optimisation, évaluation approfondie</td><td>Affiner l'encodeur apporte 0,07 d'AUC ; aucune fusion ne bat l'image seule</td></tr>
+<tr><td>6</td><td>Service, site web, surveillance, réentraînement</td><td>La dérive des images est détectée avant la perte de qualité ; réentraîner la tête seule la corrige mal</td></tr></table>
+<p><b>La réponse, en bref.</b> Sur nos données, non : avec un bon encodeur, la clinique n'apporte aucun gain mesurable, car la radio la contient déjà en grande partie (section 6.3).</p>
+<div class="box"><b>Usage.</b> Ce travail est pédagogique. Le système n'a été validé par aucun médecin et ne doit pas servir à un diagnostic.</div>
+
+<h1>2. Données et analyse exploratoire (Tâches 1 et 2)</h1>
+<h2>2.1 Sources</h2>
+<p>Le jeu principal est <b>NIH ChestX-ray14</b> [11] : 112&nbsp;120 radiographies de 30&nbsp;805 patients, avec pour chacune l'âge, le sexe, la vue (PA ou AP) et le numéro de suivi. Les 14 étiquettes ont été extraites automatiquement des comptes rendus. S'y ajoutent 984 boîtes tracées par des radiologues sur 880 images ; nous ne les utilisons jamais pour entraîner, seulement pour vérifier les explications (section 6). Le jeu <b>Chest X-Ray Pneumonia</b> [12] (5&nbsp;856 images d'enfants, un autre hôpital) n'a pas de données cliniques. Il sert de test hors domaine.</p>
+<h2>2.2 Volumes et découpage</h2>
+<table><tr><th>Ensemble</th><th class="n">Images</th><th class="n">Patients</th><th class="n">Normales</th><th class="n">Vue AP</th><th class="n">Pneumothorax</th></tr>
+<tr><td>Entraînement</td><td class="n">77 724</td><td class="n">25 208</td><td class="n">58,6 %</td><td class="n">34,8 %</td><td class="n">3,0 %</td></tr>
+<tr><td>Validation</td><td class="n">8 800</td><td class="n">2 800</td><td class="n">56,6 %</td><td class="n">–</td><td class="n">3,0 %</td></tr>
+<tr><td>Test officiel</td><td class="n">25 596</td><td class="n">2 797</td><td class="n">38,5 %</td><td class="n">56,6 %</td><td class="n">10,4 %</td></tr></table>
+<p>Un patient a en moyenne 3,64 clichés et jusqu'à 184. Un découpage par image placerait le même thorax à l'entraînement et au test, et gonflerait les scores. Nous découpons donc par patient, en gardant la liste de test officielle pour rester comparables aux travaux publiés.</p>
+<h2>2.3 Ce que l'exploration a montré</h2>
+<ul><li><b>Déséquilibre fort.</b> 53,8 % des images n'ont aucune pathologie ; Infiltration est la plus fréquente (17,7 %), Hernia la plus rare (227 images, 0,2 %). L'exactitude n'a donc aucun sens ici : un modèle qui répond toujours « rien » aurait plus de 90 % de bonnes réponses sur la plupart des classes.</li>
+<li><b>Le test ne ressemble pas à l'entraînement.</b> Ses patients sont beaucoup plus suivis (20 clichés en moyenne contre 5), plus souvent au lit, plus souvent atteints. Les scores de validation sont donc optimistes.</li>
+<li><b>La vue est liée à la gravité.</b> Edema est 11 fois plus fréquent sur un cliché AP que PA. Un modèle peut apprendre « patient au lit » au lieu de « œdème visible ».</li>
+<li><b>Peu d'erreurs de saisie, mais réelles.</b> 16 âges impossibles (148, 411…) remplacés par la médiane avec un indicateur, un en-tête CSV cassé, deux images RGBA sur 300 contrôlées.</li></ul>
+<h2>2.4 Ce que vaut la clinique seule</h2>
+<p>Avant de choisir une fusion, nous avons mesuré l'information contenue dans les quatre variables cliniques avec une régression logistique : AUC moyenne de 0,66 en validation. Ce signal est réel mais très inégal : 0,86 pour Hernia (liée à l'âge), 0,79 pour Edema (liée à la vue), 0,53 pour Mass, soit presque le hasard.</p>
+
+<h1>3. Architecture DataOps et MLOps</h1>
+<h2>3.1 Principe</h2>
+<p>Tout ce qui produit un chiffre de ce rapport est une étape de <code>dvc.yaml</code>. Une étape déclare ses entrées, ses paramètres et ses sorties ; DVC ne la relance que si l'un d'eux a changé. Nous n'avons donc pas de notebook à exécuter dans le bon ordre, et un résultat peut être rattaché au code et aux données qui l'ont produit.</p>
+<table><tr><th>Phase</th><th>Étapes</th><th>Sortie principale</th></tr>
+<tr><td>Données</td><td>ingestion, validation brute, nettoyage, appariement, découpage, validation finale</td><td><code>dataset.parquet</code>, une ligne par radio</td></tr>
+<tr><td>Tâche 4</td><td><code>features</code>, <code>train@…</code>, <code>evaluate@…</code>, <code>compare</code></td><td>Cinq modèles sur encodeur figé</td></tr>
+<tr><td>Tâche 5</td><td><code>image_cache</code>, <code>finetune</code>, <code>optimize</code>, <code>protocol</code>, <code>ablation</code>, <code>robustness</code>, <code>explain</code>, <code>select</code></td><td>Modèle retenu et ses preuves</td></tr>
+<tr><td>Tâche 6</td><td>scénario de dérive, service, réentraînement</td><td>API, site, versions du registre</td></tr></table>
+<h2>3.2 Des contrôles qui bloquent</h2>
+<p>Les données sont contrôlées deux fois, avant et après le nettoyage, avec des schémas pandera et des règles écrites pour ce jeu. Un contrôle bloquant arrête le pipeline. Les plus utiles ont été :</p>
+<ul><li><b>Aucun patient commun</b> entre entraînement, validation et test ;</li>
+<li><b>Couverture image–clinique</b> de 100 %, appariée par nom de fichier ;</li>
+<li><b>Âges plausibles</b>, qui a révélé les 16 âges impossibles ;</li>
+<li><b>Écart de prévalence</b> entre ensembles, simple avertissement, mais c'est lui qui nous a appris que le test officiel est plus difficile que la validation.</li></ul>
+<h2>3.3 Trois outils, trois rôles</h2>
+<table><tr><th>Outil</th><th>Ce qu'il versionne</th><th>Question à laquelle il répond</th></tr>
+<tr><td>Git</td><td>Code, configuration, <code>dvc.lock</code>, rapports</td><td>Quel code a produit ce résultat ?</td></tr>
+<tr><td>DVC</td><td>Données, vecteurs, modèles</td><td>Avec quelles données exactement ?</td></tr>
+<tr><td>MLflow</td><td>Exécutions, métriques, versions du modèle</td><td>Quel essai était le meilleur, et lequel est en service ?</td></tr></table>
+<p>Chaque exécution MLflow porte le commit Git et l'empreinte MD5 de <code>dataset.parquet</code>. Les images brutes (47 Go) ne sont ni dans Git ni dans DVC : l'empreinte des données et la procédure de téléchargement suffisent à les retrouver.</p>
+<h2>3.4 Reproductibilité</h2>
+<p>Les paramètres sont regroupés dans <code>configs/params.yaml</code> et les graines sont fixées. En Tâche 4, relancer les 15 entraînements sur le commit final a redonné exactement les mêmes scores. Un échantillon de quelques dizaines de patients accompagne le dépôt : il permet à la CI, et à toute personne sans les 47 Go, d'exécuter la chaîne complète. Ses scores n'ont aucune valeur, il vérifie seulement que le code tourne.</p>
+
+<h1>4. État de l'art de la fusion multimodale</h1>
+
+<p>Baltrušaitis et al. [1] distinguent cinq problèmes en apprentissage multimodal : représentation,
+traduction, alignement, fusion et co-apprentissage. Nous nous intéressons ici à la fusion, c'est-à-dire
+à la façon de combiner les modalités pour prédire. La revue de Huang et al. [13], centrée sur l'imagerie
+médicale et le dossier patient, montre que la question se pose surtout en ces termes : à quel moment du
+réseau combiner, et avec quel opérateur.</p>
+
+<h2>4.1 Les trois niveaux de fusion</h2>
+<p><b>Fusion précoce.</b> On combine les modalités avant le modèle principal : soit les données brutes
+(par exemple en ajoutant l'âge comme canal constant de l'image), soit des caractéristiques extraites
+séparément puis concaténées et données à un seul classifieur. C'est simple et cela laisse le modèle
+apprendre toutes les interactions, mais les représentations doivent être compatibles en échelle et en
+dimension. Coller 4 nombres à 50&nbsp;000 pixels ne fonctionne pas : le signal clinique est noyé.</p>
+<p><b>Fusion tardive.</b> On entraîne un modèle par modalité et on combine les prédictions : vote,
+moyenne pondérée, ou un méta-modèle appris (stacking). C'est modulaire, robuste à l'absence d'une
+modalité (on utilise le modèle restant), et la contribution de chacune se lit dans les poids. En
+revanche, aucune interaction fine n'est possible : le modèle image ne peut pas interpréter une
+silhouette cardiaque différemment selon la vue.</p>
+<p><b>Fusion intermédiaire (ou hybride).</b> Chaque modalité a son encodeur, et les représentations
+latentes sont combinées à l'intérieur du réseau, entraîné de bout en bout. C'est le cadre le plus
+utilisé aujourd'hui, et celui où se placent presque tous les mécanismes ci-dessous. Le prix à payer est
+un entraînement plus délicat (une modalité peut dominer) et une interprétabilité plus faible.</p>
+
+<h2>4.2 Mécanismes de fusion</h2>
+<p><b>Concaténation, somme, produit.</b> La concaténation <i>z</i> = [<i>h</i><sub>A</sub> ; <i>h</i><sub>B</sub>]
+suivie d'un MLP est la base de référence. La somme pondérée impose des dimensions égales ; le produit
+élément par élément (<i>h</i><sub>A</sub> ⊙ <i>h</i><sub>B</sub>) introduit une interaction
+multiplicative sans augmenter la dimension.</p>
+<p><b>Gated Multimodal Unit (GMU)</b> [4]. Une porte <i>z</i> = σ(<i>W</i><sub>z</sub>[<i>x</i><sub>A</sub> ; <i>x</i><sub>B</sub>])
+décide, pour chaque dimension et chaque exemple, de la part de chaque modalité :
+<i>h</i> = <i>z</i> ⊙ tanh(<i>W</i><sub>A</sub><i>x</i><sub>A</sub>) + (1 − <i>z</i>) ⊙ tanh(<i>W</i><sub>B</sub><i>x</i><sub>B</sub>).
+Peu coûteux, et la porte se lit comme une mesure de contribution.</p>
+<p><b>FiLM</b> [5]. Une modalité « conditionne » l'autre : elle produit, pour chaque canal d'une carte de
+caractéristiques, un gain γ et un biais β, et la carte devient γ ⊙ <i>F</i> + β. Conçu pour le
+raisonnement visuel guidé par une question, FiLM convient quand une modalité courte doit changer la façon
+de lire une modalité riche. Le coût est une couche linéaire.</p>
+<p><b>Tensor Fusion Network (TFN)</b> [2]. On calcule le produit extérieur des représentations, chacune
+augmentée d'un 1 : (<i>h</i><sub>A</sub> ⊕ 1) ⊗ (<i>h</i><sub>B</sub> ⊕ 1). On obtient toutes les
+interactions unimodales, bimodales (et trimodales pour trois modalités), mais la dimension explose :
+1025 × 65 ≈ 67&nbsp;000 pour nos dimensions. <b>LMF</b> [3] factorise le tenseur de poids en rang faible
+<i>r</i> et ramène le coût à une somme de <i>r</i> produits de projections, avec des résultats proches.</p>
+<p><b>Pooling bilinéaire compact (MCB, MFB)</b> [14, 15]. Même idée d'interactions d'ordre deux,
+approximées par projection aléatoire (Count Sketch + FFT pour MCB) ou par factorisation (MFB). Très
+utilisés en question-réponse visuelle, quand les deux modalités sont de grande dimension.</p>
+<p><b>Attention croisée et transformers multimodaux.</b> Les tokens d'une modalité servent de requêtes
+sur les tokens de l'autre : softmax(<i>Q</i><sub>A</sub><i>K</i><sub>B</sub><sup>⊤</sup>/√<i>d</i>)<i>V</i><sub>B</sub>
+[16]. Le Multimodal Transformer [6] le fait dans les deux sens et gère des séquences non alignées.
+C'est le mécanisme le plus expressif, mais il suppose des séquences de tokens des deux côtés et beaucoup
+de données ; les paires de modalités coûtent en O(<i>n·m</i>).</p>
+<p><b>Goulots d'attention</b> [7]. Les modalités n'échangent qu'à travers un petit nombre de tokens
+partagés, ce qui force à condenser l'information et réduit le coût de l'attention croisée complète.</p>
+<p><b>Alignement contrastif (CLIP)</b> [8]. Deux encodeurs projettent les paires dans un espace commun
+et une perte contrastive rapproche les paires correspondantes. C'est une méthode de pré-entraînement plus
+que de fusion : elle suppose deux modalités riches et sémantiquement équivalentes (image et texte), avec
+des centaines de milliers de paires.</p>
+<p><b>Fusion par graphes.</b> Les modalités ou les échantillons deviennent des nœuds, et un réseau de
+graphe [17] propage l'information. Pertinent quand la relation entre entités est connue (patients
+similaires, régions anatomiques), plus difficile à mettre en œuvre.</p>
+
+<h2>4.3 Difficultés propres au multimodal</h2>
+<ul>
+  <li><b>Hétérogénéité</b> : une carte 1024×7×7 d'un côté, 4 scalaires de l'autre ; il faut des encodeurs et des projections propres à chaque modalité.</li>
+  <li><b>Alignement</b> : temporel (vidéo et audio) ou sémantique (mot et région d'image). Dans notre cas, il est donné par la clé <code>image</code>.</li>
+  <li><b>Modalités manquantes à l'inférence</b> : la fusion tardive s'en accommode, la fusion intermédiaire demande un jeton « absent » appris ou un entraînement avec suppression aléatoire de modalité (ModDrop [18]).</li>
+  <li><b>Déséquilibre entre modalités</b> : Wang et al. [19] montrent qu'un réseau multimodal fait parfois moins bien que le meilleur unimodal, parce que la modalité qui apprend le plus vite domine et que l'autre est sous-entraînée. Des pertes par modalité ou un mélange de gradients corrigent ce biais.</li>
+  <li><b>Coût de calcul</b> : TFN et l'attention croisée complète sont quadratiques en dimension ou en nombre de tokens.</li>
+  <li><b>Interprétabilité</b> : facile en fusion tardive (poids), possible avec une porte (GMU) ou un conditionnement (FiLM), plus floue avec l'attention profonde.</li>
+</ul>
+
+<h2>4.4 Tableau comparatif</h2>
+<table>
+  <tr><th style="width:15%">Approche</th><th style="width:22%">Principe</th><th style="width:21%">Avantages</th><th style="width:21%">Limites</th><th>Conditions d'usage / réf.</th></tr>
+  <tr><td>Fusion précoce</td><td>Concaténer entrées ou caractéristiques avant un modèle unique</td><td>Simple ; toutes les interactions sont apprenables</td><td>Échelles incompatibles ; la petite modalité est noyée ; pas de modalité manquante</td><td>Modalités de même nature et de même granularité [1]</td></tr>
+  <tr><td>Fusion tardive</td><td>Un modèle par modalité, puis vote, moyenne pondérée ou stacking</td><td>Modulaire ; robuste à l'absence ; contributions lisibles</td><td>Aucune interaction fine entre modalités</td><td>Modalités indépendantes, chacune suffisante ; baseline [1, 13]</td></tr>
+  <tr><td>Intermédiaire – concaténation</td><td>[<i>h</i><sub>A</sub> ; <i>h</i><sub>B</sub>] puis MLP, bout en bout</td><td>Simple ; interactions via le MLP</td><td>Interactions faibles ; domination d'une modalité</td><td>Baseline de référence [13]</td></tr>
+  <tr><td>Intermédiaire – somme / produit pondérés</td><td>Combinaison élément par élément de projections</td><td>Léger ; interaction multiplicative (produit)</td><td>Dimensions égales ; interactions limitées</td><td>Modalités de poids comparable</td></tr>
+  <tr><td>GMU</td><td>Porte sigmoïde qui pondère chaque modalité par dimension</td><td>Peu coûteux ; contribution mesurable</td><td>Reste une combinaison convexe, pas un conditionnement</td><td>Modalités d'utilité variable selon l'exemple [4]</td></tr>
+  <tr><td>FiLM</td><td>Une modalité produit γ, β qui modulent les canaux de l'autre</td><td>Interaction fine pour un coût d'une couche linéaire ; adapté à un contexte court</td><td>Asymétrique ; suppose une modalité « contexte »</td><td>Modalité courte qui change l'interprétation d'une modalité riche [5]</td></tr>
+  <tr><td>TFN / LMF</td><td>Produit extérieur des représentations (LMF : rang faible)</td><td>Interactions explicites d'ordre 1 à <i>M</i></td><td>Dimension explosive (TFN) ; LMF plus léger</td><td>Peu de modalités de petite dimension [2, 3]</td></tr>
+  <tr><td>Pooling bilinéaire (MCB, MFB)</td><td>Interactions d'ordre 2 approchées (sketch, factorisation)</td><td>Expressif ; plus léger que le bilinéaire exact</td><td>Hyperparamètres sensibles ; peu interprétable</td><td>Deux modalités denses de grande dimension (VQA) [14, 15]</td></tr>
+  <tr><td>Intermédiaire – attention croisée</td><td>Tokens d'une modalité en requêtes sur l'autre</td><td>Le plus expressif ; gère le non-aligné</td><td>Beaucoup de données ; coût O(<i>nm</i>) ; tokens requis des deux côtés</td><td>Séquences riches des deux côtés [6, 16]</td></tr>
+  <tr><td>Goulots d'attention</td><td>Échange via quelques tokens partagés</td><td>Moins coûteux que l'attention complète</td><td>Architecture transformer complète</td><td>Vidéo + audio, grands volumes [7]</td></tr>
+  <tr><td>Alignement contrastif</td><td>Espace commun appris par perte contrastive</td><td>Pré-entraînement puissant ; zéro-shot</td><td>Paires sémantiquement équivalentes, très nombreuses</td><td>Image + texte à grande échelle [8]</td></tr>
+  <tr><td>Fusion par graphes</td><td>Nœuds = modalités ou patients, propagation par GNN</td><td>Exploite des relations connues</td><td>Construction du graphe ; mise en œuvre lourde</td><td>Relations explicites entre entités [17]</td></tr>
+</table>
+
+<!-- ===================================================================== -->
+
+<h1>5. Modèles et entraînement (Tâche 4)</h1>
+<h2>5.1 Cinq modèles, une seule différence</h2>
+<p>Pour que la comparaison porte sur la fusion et sur rien d'autre, les cinq modèles partagent les mêmes encodeurs, la même tête, les mêmes données et le même protocole.</p>
+<table><tr><th>Modèle</th><th>Représentation donnée à la tête</th><th>Rôle</th></tr>
+<tr><td>Image seule</td><td>z = ReLU(W·v), v ∈ ℝ<sup>1024</sup></td><td>Référence à battre</td></tr>
+<tr><td>Clinique seule</td><td>z = ReLU(W·t), t issu d'un MLP</td><td>Plancher</td></tr>
+<tr><td>Fusion tardive</td><td>Une branche par modalité, moyenne des probabilités</td><td>Fusion sans interaction</td></tr>
+<tr><td>Concaténation</td><td>z = ReLU(W[v ; t])</td><td>Fusion simple</td></tr>
+<tr><td>FiLM + porte</td><td>v′ = (1+γ(t))⊙v + β(t), puis z = P<sub>v</sub>v′ + g⊙P<sub>t</sub>t</td><td>Fusion retenue en Tâche 3</td></tr></table>
+<p>FiLM laisse la clinique changer la lecture de l'image : γ et β, calculés à partir des données cliniques, amplifient ou atténuent chaque canal visuel. La porte g dose ensuite l'apport direct de la clinique. W<sub>f</sub> est initialisé à zéro, donc le modèle démarre comme un modèle image seule et n'apprend la modulation que si elle est utile.</p>
+<div class="fig">
+<svg viewBox="0 0 720 300" width="100%" font-family="Segoe UI, Arial, sans-serif" font-size="10.5">
+  <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a6b7b"/></marker></defs>
+  <rect x="8" y="30" width="96" height="70" rx="4" fill="#f4f6f8" stroke="#9fb3c4"/>
+  <text x="56" y="58" text-anchor="middle" font-weight="600">Radiographie</text><text x="56" y="73" text-anchor="middle" fill="#555">3×224×224</text><text x="56" y="88" text-anchor="middle" fill="#555" font-size="9">niveaux de gris</text>
+  <rect x="8" y="200" width="96" height="70" rx="4" fill="#f4f6f8" stroke="#9fb3c4"/>
+  <text x="56" y="223" text-anchor="middle" font-weight="600">Clinique c</text><text x="56" y="238" text-anchor="middle" fill="#555" font-size="9">âge norm., sexe,</text><text x="56" y="251" text-anchor="middle" fill="#555" font-size="9">AP, log(1+suivi)</text><text x="56" y="264" text-anchor="middle" fill="#555" font-size="9">+ masque m</text>
+  <rect x="130" y="30" width="118" height="70" rx="4" fill="#eaf2f8" stroke="#2f6f95"/>
+  <text x="189" y="55" text-anchor="middle" font-weight="600">DenseNet-121</text><text x="189" y="70" text-anchor="middle" fill="#555" font-size="9">ImageNet, affiné</text><text x="189" y="88" text-anchor="middle" fill="#2f6f95">F : 1024×7×7</text>
+  <rect x="130" y="200" width="118" height="70" rx="4" fill="#eaf2f8" stroke="#2f6f95"/>
+  <text x="189" y="222" text-anchor="middle" font-weight="600">MLP 4→64→64</text><text x="189" y="238" text-anchor="middle" fill="#555" font-size="9">si m = 0 : t = t_absent</text><text x="189" y="258" text-anchor="middle" fill="#2f6f95">t : 64</text>
+  <rect x="276" y="118" width="110" height="56" rx="4" fill="#fbeee6" stroke="#b9531f"/>
+  <text x="331" y="140" text-anchor="middle" font-weight="600">FiLM</text><text x="331" y="156" text-anchor="middle" fill="#555" font-size="9">γ, β = W t (init. 0)</text>
+  <rect x="276" y="30" width="110" height="70" rx="4" fill="#fbeee6" stroke="#b9531f"/>
+  <text x="331" y="55" text-anchor="middle" font-weight="600">F' = (1+γ)⊙F + β</text><text x="331" y="72" text-anchor="middle" fill="#555" font-size="9">puis moyenne spatiale</text><text x="331" y="88" text-anchor="middle" fill="#2f6f95">v : 1024</text>
+  <rect x="414" y="88" width="118" height="84" rx="4" fill="#fbeee6" stroke="#b9531f"/>
+  <text x="473" y="110" text-anchor="middle" font-weight="600">Porte</text><text x="473" y="126" text-anchor="middle" font-size="9" fill="#555">g = σ(W_g [v ; t])</text><text x="473" y="142" text-anchor="middle" font-size="9" fill="#555">z = P_v v + g ⊙ P_t t</text><text x="473" y="160" text-anchor="middle" fill="#2f6f95">z : 256</text>
+  <rect x="560" y="96" width="150" height="62" rx="4" fill="#eaf2f8" stroke="#2f6f95"/>
+  <text x="635" y="118" text-anchor="middle" font-weight="600">Tête</text><text x="635" y="134" text-anchor="middle" font-size="9" fill="#555">Dropout 0,2 + Linéaire 256→14</text><text x="635" y="150" text-anchor="middle" font-size="9" fill="#555">ŷ : 14 logits (sigmoïdes)</text>
+  <rect x="560" y="10" width="150" height="54" rx="4" fill="#f1f3f5" stroke="#6b7c8c" stroke-dasharray="4 3"/>
+  <text x="635" y="31" text-anchor="middle" font-weight="600">Tête auxiliaire</text><text x="635" y="48" text-anchor="middle" font-size="9" fill="#555">GAP(F) → 14 (image seule)</text>
+  <g stroke="#5a6b7b" fill="none" marker-end="url(#b)">
+    <path d="M104,65 H128"/><path d="M104,235 H128"/><path d="M248,65 H274"/>
+    <path d="M248,225 C266,225 266,160 274,155"/><path d="M331,118 V102"/>
+    <path d="M386,65 C404,65 400,110 412,112"/><path d="M248,245 C360,250 420,200 450,174"/>
+    <path d="M532,128 H558"/><path d="M248,50 C330,10 480,30 558,36"/>
+  </g>
+  <text x="380" y="285" font-size="9.5" fill="#444">Paramètres hors encodeur image : ≈ 0,7 M · encodeur DenseNet-121 : 7,0 M</text>
+</svg>
+<div class="fig-cap">FiLM + porte, l'architecture proposée en Tâche 3. Les dimensions sont celles de départ ; la Tâche 5 les a réglées.</div></div><h3>Description formelle</h3><div class="eq">
+<i>F</i> = <i>E</i><sub>img</sub>(<i>x</i>) ∈ ℝ<sup>C×H×W</sup>, &nbsp; <i>C</i> = 1024, <i>H</i> = <i>W</i> = 7<br>
+<i>t</i> = <i>m</i> · <i>E</i><sub>tab</sub>(<i>c</i>) + (1 − <i>m</i>) · <i>t</i><sub>∅</sub> ∈ ℝ<sup>64</sup> &nbsp;&nbsp; (<i>t</i><sub>∅</sub> appris)<br>
+[γ ; β] = <i>W</i><sub>f</sub> <i>t</i> + <i>b</i><sub>f</sub>, &nbsp; γ, β ∈ ℝ<sup>C</sup>, &nbsp; <i>W</i><sub>f</sub> et <i>b</i><sub>f</sub> initialisés à 0<br>
+<i>F</i>′<sub>k,i,j</sub> = (1 + γ<sub>k</sub>) <i>F</i><sub>k,i,j</sub> + β<sub>k</sub><br>
+<i>v</i> = (1 / <i>HW</i>) Σ<sub>i,j</sub> <i>F</i>′<sub>:,i,j</sub> ∈ ℝ<sup>C</sup><br>
+<i>g</i> = σ(<i>W</i><sub>g</sub> [<i>v</i> ; <i>t</i>] + <i>b</i><sub>g</sub>) ∈ (0, 1)<sup>256</sup><br>
+<i>z</i> = <i>P</i><sub>v</sub> <i>v</i> + <i>g</i> ⊙ <i>P</i><sub>t</sub> <i>t</i> ∈ ℝ<sup>256</sup><br>
+ŷ = <i>W</i><sub>h</sub> <i>z</i> + <i>b</i><sub>h</sub> ∈ ℝ<sup>14</sup>, &nbsp;&nbsp; ŷ<sub>img</sub> = <i>W</i><sub>a</sub> GAP(<i>F</i>) + <i>b</i><sub>a</sub>
+</div>
+<p>Deux détails comptent. On écrit (1 + γ) plutôt que γ, et on initialise <i>W</i><sub>f</sub> à zéro :
+au départ <i>F</i>′ = <i>F</i>, le réseau se comporte comme un modèle image seule et n'apprend la modulation
+que si elle fait baisser la perte. Cela évite de détruire les caractéristiques pré-entraînées dans les
+premières itérations. Ensuite, la porte <i>g</i> ne s'applique qu'au chemin clinique direct : l'image passe
+toujours. La moyenne de <i>g</i> sur un ensemble de test donne une mesure simple de la part du contexte.</p>
+
+<h2>5.2 Modalités manquantes et déséquilibres</h2>
+<ul><li><b>Jeton d'absence.</b> Chaque modalité a un vecteur appris qui la remplace quand elle manque. Pendant l'entraînement, la clinique est retirée au hasard (<i>modality dropout</i> [18]) pour que ce jeton apprenne quelque chose.</li>
+<li><b>Tête auxiliaire.</b> Une seconde sortie, sur l'image seule, oblige la branche image à rester utile, comme le recommandent Wang et al. [19].</li>
+<li><b>Classes rares.</b> Poids positifs √((N−P)/P), de 2,3 pour Infiltration à 24,7 pour Hernia. Le rapport brut irait jusqu'à 611 et laisserait quelques images dominer le gradient.</li></ul>
+<h2>5.3 Entraînement</h2>
+<p>AdamW, un cycle d'échauffement puis une décroissance cosinus, précision mixte, écrêtage du gradient, arrêt anticipé sur l'AUC de validation. Les augmentations restent plausibles : rotation de ±7°, translation de ±5 %, zoom, contraste. Pas de retournement horizontal, qui mettrait le cœur à droite. Chaque exécution est enregistrée dans MLflow avec sa configuration, le commit Git et l'empreinte des données.</p>
+<h3>Pseudo-algorithme (valeurs de départ, Tâche 3)</h3><pre>Entrées : batch {x, c, m, y} issu de data/processed/dataset.parquet (ChestXrayDataset)
+          encodeurs E_img, E_tab ; jeton t_∅ ; module FiLM+porte F ; têtes H, H_aux
+          p_drop = 0,2 ; λ = 0,3 ; pos_weight w ∈ R^14
+
+Passe avant
+ 1. Fmap ← E_img(x)                               # Fmap ∈ R^{B×1024×7×7}
+ 2. si entraînement : m ← m ⊙ Bernoulli(1 − p_drop) # suppression aléatoire de la clinique
+ 3. t ← m · E_tab(c) + (1 − m) · t_∅              # t ∈ R^{B×64}
+ 4. γ, β ← découpe(W_f t + b_f)                   # γ, β ∈ R^{B×1024}
+ 5. v ← moyenne_spatiale((1 + γ) ⊙ Fmap + β)      # v ∈ R^{B×1024}
+ 6. g ← σ(W_g [v ; t]) ;  z ← P_v v + g ⊙ P_t t   # z ∈ R^{B×256}
+ 7. ŷ ← H(z) ;  ŷ_img ← H_aux(moyenne_spatiale(Fmap))   # R^{B×14}
+
+Entraînement (une époque)
+ 8. L ← BCE_w(ŷ, y) + λ · BCE_w(ŷ_img, y)
+ 9. rétropropagation ; AdamW (lr 1e-4 encodeur image, 1e-3 reste, décroissance cosinus)
+10. fin d'époque : AUC moyenne sur val ; sauvegarde du meilleur modèle ;
+    journalisation MLflow (paramètres, hash DVC de dataset.parquet, AUC par classe, moyenne de g)</pre>
+
+<h2>5.4 Résultats de la Tâche 4 : encodeur figé</h2>
+<table><tr><th>Modèle</th><th class="n">AUC macro test</th><th class="n">Image masquée</th><th class="n">Clinique masquée</th></tr>
+<tr><td>Image seule</td><td class="n">0,7362 ± 0,0009</td><td class="n">–</td><td class="n">–</td></tr>
+<tr><td>Clinique seule</td><td class="n">0,6372 ± 0,0019</td><td class="n">–</td><td class="n">–</td></tr>
+<tr><td>Fusion tardive</td><td class="n">0,7368 ± 0,0017</td><td class="n">0,6354</td><td class="n">0,7345</td></tr>
+<tr class="hl"><td>Concaténation</td><td class="n">0,7392 ± 0,0020</td><td class="n">0,5853</td><td class="n">0,7341</td></tr>
+<tr><td>FiLM + porte</td><td class="n">0,7352 ± 0,0035</td><td class="n">0,6011</td><td class="n">0,7239</td></tr></table>
+<p class="fig-cap">Moyenne sur 3 graines, test officiel (25 596 images).</p><div class="fig"><img src="../reports/plots/film_gate/learning_curves.png" style="width:80%"><div class="fig-cap">Tâche 4, FiLM + porte : courbes d'apprentissage des 3 graines</div></div>
+<p>La concaténation bat l'image seule de 0,003, un gain faible mais significatif. FiLM + porte, notre choix de la Tâche 3, ne fait pas mieux que l'image seule et reste sous la concaténation. Nous avions fait l'hypothèse que l'encodeur, pré-entraîné sur des photos ordinaires et jamais adapté aux radios, limitait tous les modèles. <b>La Tâche 5 teste cette hypothèse.</b></p>
+
+<h1>6. Évaluation, robustesse et explicabilité (Tâche 5)</h1>
+<h2>6.1 Protocole</h2><h3>Ce qui change par rapport à la Tâche 4</h3>
+<p>La Tâche 4 s'arrêtait sur une hypothèse : l'encodeur image, pré-entraîné sur des photos ordinaires et jamais adapté aux radios, limitait tous les modèles. Nous commençons donc par l'affiner. Le DenseNet-121 est réentraîné en entier sur les 77&nbsp;724 radios du train, pendant 5 époques, avec un taux d'apprentissage maximal de 2·10<sup>−4</sup> pour l'encodeur et de 10<sup>−3</sup> pour la tête. L'opération est répétée avec 5 graines, ce qui donne 5 encodeurs différents.</p>
+<p>Chaque encodeur sert ensuite à calculer un vecteur de 1&nbsp;024 valeurs par image, mis en cache. Les têtes de fusion s'entraînent sur ces vecteurs, en quelques secondes au lieu de plusieurs minutes. C'est ce qui rend possibles 40 essais d'optimisation pour chacune des 5 familles, puis 5 graines par variante d'ablation.</p>
+<div class="box"><b>La limite de ce choix.</b> L'encodeur est affiné sur l'image seule, puis figé pendant l'entraînement de la fusion. Ce n'est pas un entraînement de bout en bout : la clinique ne peut pas influencer les couches de convolution. FiLM agit donc toujours en fin de réseau.</div>
+<h3>Règles fixées avant de regarder les résultats</h3>
+<ul><li>Le test officiel (25&nbsp;596 images, 2&nbsp;797 patients) ne sert ni à régler, ni à choisir. Le code d'optimisation ne le charge pas pour calculer son objectif.</li>
+<li>Toutes les familles reçoivent le même budget d'optimisation, modèles unimodaux compris. Un modèle proposé bien réglé face à des références laissées par défaut gagnerait sans mérite.</li>
+<li>Chaque résultat est donné sur 5 graines, avec moyenne et écart-type.</li>
+<li>Les critères de choix du modèle final sont écrits dans le code avant l'évaluation (section 6.7).</li></ul>
+<h3>Statistiques</h3>
+<table><tr><th>Question</th><th>Méthode</th><th>Pourquoi</th></tr>
+<tr><td>Quelle est l'incertitude due au test ?</td><td>Bootstrap de 500 tirages sur les <b>patients</b>, IC à 95 %</td><td>Un patient a jusqu'à 184 images : les tirer une par une donnerait des intervalles trop étroits</td></tr>
+<tr><td>Deux modèles diffèrent-ils ?</td><td>Mêmes tirages pour les deux, IC sur la différence</td><td>L'appariement retire la variabilité commune</td></tr>
+<tr><td>Leurs décisions diffèrent-elles ?</td><td>McNemar exact par pathologie, correction de Holm</td><td>14 tests à la fois : sans correction, un faux positif est probable</td></tr>
+<tr><td>L'écart tient-il d'une graine à l'autre ?</td><td>Wilcoxon sur les 5 paires</td><td>Demandé par l'énoncé, mais avec 5 paires la plus petite valeur p possible est 0,0625 : ce test ne peut pas conclure seul à 5 %</td></tr>
+<tr><td>Les probabilités sont-elles fiables ?</td><td>ECE avant et après calibration de Platt, réglée sur la validation</td><td>La pondération des classes rares gonfle les probabilités brutes</td></tr></table>
+<p>McNemar suppose des observations indépendantes, ce qui n'est pas tout à fait vrai ici puisqu'un patient a plusieurs images. Nous le donnons parce qu'il est demandé, mais nos conclusions s'appuient sur le bootstrap par patient.</p>
+
+<h2>6.2 Optimisation des hyperparamètres</h2><p>La recherche utilise Optuna, avec l'algorithme TPE (10 essais aléatoires, puis 30 guidés) et un élagage médian qui arrête un essai après la 3<sup>e</sup> époque s'il est moins bon que la médiane des précédents. L'objectif est l'AUC macro de validation. Une commande suffit, <code>dvc repro optimize</code>, et chaque essai est une exécution MLflow rangée sous l'étude de sa famille.</p>
+<table><tr><th>Hyperparamètre</th><th>Espace</th><th>Justification</th></tr>
+<tr><td>Taux d'apprentissage</td><td>10<sup>−4</sup> à 10<sup>−2</sup> (log)</td><td>Encadre d'un facteur 10 la valeur de la Tâche 4</td></tr>
+<tr><td>Taille de lot</td><td>256, 512, 1024, 2048</td><td>Les vecteurs tiennent en mémoire GPU</td></tr>
+<tr><td>Décroissance des poids</td><td>10<sup>−6</sup> à 10<sup>−1</sup> (log)</td><td>La tête sur-apprenait en 4 époques en Tâche 4</td></tr>
+<tr><td>Dropout</td><td>0 à 0,6</td><td>Même raison</td></tr>
+<tr><td>Dimension de fusion</td><td>128, 256, 512</td><td>Autour de la valeur de la Tâche 4 (256)</td></tr>
+<tr><td>Encodeur</td><td>ImageNet figé ou affiné</td><td>La stratégie de dégel est ainsi un choix de la recherche, pas le nôtre</td></tr>
+<tr><td>Dimension clinique (fusions)</td><td>16, 32, 64, 128</td><td>Quatre variables en entrée : 64 est peut-être trop</td></tr>
+<tr><td>Abandon de la clinique (fusions)</td><td>0 à 0,5</td><td>0,2 avait été choisi sans le régler</td></tr>
+<tr><td>Poids de la perte auxiliaire</td><td>0 à 1</td><td>0,3 avait été choisi sans le régler</td></tr></table>
+<div class="fig"><img src="../reports/plots/t5/search_history.png" style="width:100%"><div class="fig-cap">Historique de la recherche pour chaque famille</div></div><table><tr><th>Importance</th><th class="n">Image seule</th><th class="n">Clinique seule</th><th class="n">Fusion tardive</th><th class="n">Concaténation</th><th class="n">FiLM + porte</th></tr><tr><td>Taux d'apprentissage</td><td class="n">3 %</td><td class="n">55 %</td><td class="n">2 %</td><td class="n">5 %</td><td class="n">4 %</td></tr><tr><td>Taille de lot</td><td class="n">0 %</td><td class="n">13 %</td><td class="n">1 %</td><td class="n">0 %</td><td class="n">2 %</td></tr><tr><td>Décroissance</td><td class="n">0 %</td><td class="n">7 %</td><td class="n">0 %</td><td class="n">0 %</td><td class="n">0 %</td></tr><tr><td>Dropout</td><td class="n">0 %</td><td class="n">19 %</td><td class="n">0 %</td><td class="n">0 %</td><td class="n">0 %</td></tr><tr><td>Dimension de fusion</td><td class="n">2 %</td><td class="n">7 %</td><td class="n">0 %</td><td class="n">0 %</td><td class="n">0 %</td></tr><tr><td>Dimension clinique</td><td class="n">–</td><td class="n">–</td><td class="n">0 %</td><td class="n">2 %</td><td class="n">2 %</td></tr><tr><td>Encodeur</td><td class="n">95 %</td><td class="n">–</td><td class="n">96 %</td><td class="n">93 %</td><td class="n">92 %</td></tr><tr><td>Abandon de la clinique</td><td class="n">–</td><td class="n">–</td><td class="n">2 %</td><td class="n">0 %</td><td class="n">0 %</td></tr><tr><td>Poids auxiliaire</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">0 %</td><td class="n">0 %</td></tr></table><p><b>Lecture.</b> L'encodeur affiné l'emporte dans toutes les familles et concentre plus de 90 % de l'importance ; le reste des réglages déplace l'AUC de quelques millièmes. Pour la clinique seule, qui n'a pas d'encodeur, c'est le taux d'apprentissage qui domine. Les courbes se stabilisent avant le 40<sup>e</sup> essai : un budget plus grand n'aurait probablement rien changé.</p>
+
+<h2>6.3 Résultats</h2>
+<h3>Affiner l'encodeur change tout, sauf l'intérêt de la fusion</h3>
+<table><tr><th>Modèle</th><th class="n">AUC val.</th><th class="n">AUC test</th><th class="n">AP test</th><th class="n">AUC de l'ensemble [IC 95 %]</th></tr><tr><td>Image seule</td><td class="n">0,8401</td><td class="n">0,8112 ± 0,0027</td><td class="n">0,2887 ± 0,0032</td><td class="n">0,8222 [0,8166 ; 0,8269]</td></tr><tr><td>Clinique seule</td><td class="n">0,6733</td><td class="n">0,6329 ± 0,0045</td><td class="n">0,1075 ± 0,0015</td><td class="n">0,6373 [0,6278 ; 0,6474]</td></tr><tr><td>Fusion tardive</td><td class="n">0,8337</td><td class="n">0,8078 ± 0,0012</td><td class="n">0,2844 ± 0,0041</td><td class="n">0,8207 [0,8148 ; 0,8254]</td></tr><tr class=hl><td>Concaténation</td><td class="n">0,8407</td><td class="n">0,8105 ± 0,0027</td><td class="n">0,2897 ± 0,0027</td><td class="n">0,8218 [0,8154 ; 0,8264]</td></tr><tr><td>FiLM + porte</td><td class="n">0,8397</td><td class="n">0,8087 ± 0,0022</td><td class="n">0,2875 ± 0,0026</td><td class="n">0,8204 [0,8142 ; 0,8252]</td></tr></table>
+<p class="fig-cap">Moyenne ± écart-type sur 5 graines, test officiel. L'ensemble fait la moyenne des probabilités des 5 graines ; c'est lui que le bootstrap évalue.</p>
+<p>Tous les modèles qui voient l'image gagnent environ 0,07 d'AUC par rapport à la Tâche 4 (0,811 contre 0,736 pour l'image seule). L'hypothèse formulée alors est confirmée : <b>c'est la représentation de l'image qui limitait les scores.</b></p>
+<p>L'autre résultat est moins agréable. En Tâche 4, la concaténation battait l'image seule de 0,003. Avec un bon encodeur, cet avantage disparaît.</p>
+<table><tr><th>Comparaison</th><th class="n">Écart d'AUC</th><th class="n">IC 95 % (patients)</th><th class="n">Significatif</th><th class="n">Wilcoxon p</th><th class="n">Classes McNemar</th></tr><tr><td>FiLM + porte − image seule</td><td class="n">−0,0018</td><td class="n">[−0,0037 ; −0,0003]</td><td class="n">oui</td><td class="n">0,062</td><td class="n">10 / 14</td></tr><tr><td>FiLM + porte − concaténation</td><td class="n">−0,0014</td><td class="n">[−0,0029 ; −0,0001]</td><td class="n">oui</td><td class="n">0,062</td><td class="n">10 / 14</td></tr><tr><td>FiLM + porte − fusion tardive</td><td class="n">−0,0003</td><td class="n">[−0,0027 ; +0,0019]</td><td class="n">non</td><td class="n">0,438</td><td class="n">13 / 14</td></tr><tr><td>Concaténation − image seule</td><td class="n">−0,0004</td><td class="n">[−0,0018 ; +0,0009]</td><td class="n">non</td><td class="n">0,062</td><td class="n">12 / 14</td></tr><tr><td>Fusion tardive − image seule</td><td class="n">−0,0016</td><td class="n">[−0,0031 ; −0,0001]</td><td class="n">oui</td><td class="n">0,125</td><td class="n">12 / 14</td></tr></table>
+<p class="fig-cap">Écart entre ensembles. McNemar : nombre de pathologies où les décisions diffèrent après correction de Holm.</p>
+<ul><li><b>Aucune fusion ne bat l'image seule.</b> La concaténation est à égalité (l'intervalle contient zéro). FiLM + porte et la fusion tardive sont légèrement en dessous, et l'écart est significatif.</li>
+<li><b>Ces écarts sont minuscules.</b> 0,002 d'AUC n'aurait aucune conséquence pratique. Avec 25&nbsp;596 images, un test détecte des différences sans importance.</li>
+<li><b>McNemar et l'AUC ne disent pas la même chose.</b> Les décisions diffèrent sur 10 à 13 pathologies, parce que les seuils d'alerte tombent à des endroits différents, pas parce qu'un modèle classe mieux.</li>
+<li><b>Wilcoxon</b> donne au mieux p = 0,062, sa limite avec 5 paires (section 6.1).</li></ul>
+<h3>Pourquoi la clinique n'apporte plus rien</h3>
+<p>La clinique seule atteint 0,633 : elle contient bien une information. Pourquoi ne s'ajoute-t-elle pas à l'image ? Une explication possible est que l'image la contient déjà. Nous l'avons vérifié avec une sonde linéaire : un modèle linéaire essaie de retrouver chaque variable clinique à partir du seul vecteur image, que l'encodeur a appris sans jamais voir ces variables.</p>
+<table><tr><th>Variable clinique</th><th>Ce que la sonde retrouve dans la radio</th><th>Repère</th></tr><tr><td>Vue AP ou PA</td><td>AUC 0,999</td><td>0,5 = hasard</td></tr><tr><td>Sexe</td><td>AUC 0,941</td><td>0,5 = hasard</td></tr><tr><td>Âge</td><td>erreur moyenne de 9,1 ans, corrélation 0,71</td><td>corrélation 0 = hasard</td></tr><tr><td>Suivi (log)</td><td>corrélation 0,59</td><td>corrélation 0 = hasard</td></tr></table>
+<p class="fig-cap">Sonde apprise sur 12 000 radios du train, mesurée sur 12 000 radios du test (graine 0).</p>
+<p><b>La radio dit presque tout ce que la clinique dit.</b> La vue y est lisible à coup sûr, le sexe presque toujours, l'âge à 9 ans près en moyenne. Donner ces variables une seconde fois n'apprend presque rien au modèle. Avec l'encodeur figé de la Tâche 4, moins adapté aux radios, elles gardaient une petite utilité. Notre conclusion ne vaut que pour ces quatre variables : des symptômes, une température ou un bilan sanguin ne se lisent pas sur une radio et pourraient apporter davantage.</p>
+<h3>Résultats par pathologie</h3>
+<table><tr><th>Pathologie</th><th class="n">Image seule</th><th class="n">Clinique seule</th><th class="n">Fusion tardive</th><th class="n">Concaténation</th><th class="n">FiLM + porte</th></tr><tr><td>Emphysema</td><td class="n">0,918</td><td class="n">0,640</td><td class="n">0,906</td><td class="n">0,917</td><td class="n">0,916</td></tr><tr><td>Hernia</td><td class="n">0,925</td><td class="n">0,845</td><td class="n">0,933</td><td class="n">0,912</td><td class="n">0,904</td></tr><tr><td>Cardiomegaly</td><td class="n">0,886</td><td class="n">0,544</td><td class="n">0,876</td><td class="n">0,884</td><td class="n">0,886</td></tr><tr><td>Pneumothorax</td><td class="n">0,861</td><td class="n">0,688</td><td class="n">0,859</td><td class="n">0,863</td><td class="n">0,857</td></tr><tr><td>Edema</td><td class="n">0,845</td><td class="n">0,693</td><td class="n">0,838</td><td class="n">0,845</td><td class="n">0,845</td></tr><tr><td>Effusion</td><td class="n">0,826</td><td class="n">0,600</td><td class="n">0,820</td><td class="n">0,827</td><td class="n">0,827</td></tr><tr><td>Mass</td><td class="n">0,824</td><td class="n">0,559</td><td class="n">0,823</td><td class="n">0,826</td><td class="n">0,828</td></tr><tr><td>Fibrosis</td><td class="n">0,821</td><td class="n">0,679</td><td class="n">0,816</td><td class="n">0,814</td><td class="n">0,816</td></tr><tr><td>Pleural_Thickening</td><td class="n">0,775</td><td class="n">0,619</td><td class="n">0,770</td><td class="n">0,775</td><td class="n">0,772</td></tr><tr><td>Atelectasis</td><td class="n">0,770</td><td class="n">0,574</td><td class="n">0,763</td><td class="n">0,770</td><td class="n">0,771</td></tr><tr><td>Nodule</td><td class="n">0,746</td><td class="n">0,558</td><td class="n">0,748</td><td class="n">0,751</td><td class="n">0,751</td></tr><tr><td>Consolidation</td><td class="n">0,743</td><td class="n">0,643</td><td class="n">0,741</td><td class="n">0,746</td><td class="n">0,743</td></tr><tr><td>Pneumonia</td><td class="n">0,721</td><td class="n">0,577</td><td class="n">0,709</td><td class="n">0,717</td><td class="n">0,709</td></tr><tr><td>Infiltration</td><td class="n">0,698</td><td class="n">0,642</td><td class="n">0,708</td><td class="n">0,700</td><td class="n">0,697</td></tr></table>
+<p>Les écarts entre pathologies dépassent largement les écarts entre modèles. Emphysema et Hernia dépassent 0,90 ; Infiltration et Pneumonia restent vers 0,70. Ces deux dernières désignent des opacités qui se ressemblent, et leurs étiquettes viennent de textes rédigés de façon variable. Hernia compte très peu de cas : son score varie d'un modèle à l'autre sans que l'on puisse en tirer une conclusion.</p>
+<div class="fig"><img src="../reports/plots/t5/roc_pr.png" style="width:78%"><div class="fig-cap">Courbes ROC et précision-rappel, six classes les plus fréquentes</div></div>
+<p>Les courbes précision-rappel rappellent une réalité que l'AUC cache : sur une pathologie rare, la plupart des alertes sont fausses. Pour Pneumonia, au seuil choisi, la précision est de 6 %.</p>
+<div class="fig"><img src="../reports/plots/t5/confusion.png" style="width:50%"><div class="fig-cap">Spécificité, sensibilité et précision par pathologie, aux seuils choisis sur la validation</div></div>
+<h3>Les probabilités sont-elles fiables ?</h3>
+<table><tr><th>Modèle</th><th class="n">ECE brute</th><th class="n">ECE après calibration</th></tr><tr><td>Image seule</td><td class="n">0,1039</td><td class="n">0,0106</td></tr><tr><td>Clinique seule</td><td class="n">0,1048</td><td class="n">0,0192</td></tr><tr><td>Fusion tardive</td><td class="n">0,1062</td><td class="n">0,0129</td></tr><tr><td>Concaténation</td><td class="n">0,0979</td><td class="n">0,0103</td></tr><tr><td>FiLM + porte</td><td class="n">0,0988</td><td class="n">0,0108</td></tr></table>
+<div class="fig"><img src="../reports/plots/t5/reliability.png" style="width:68%"><div class="fig-cap">Diagrammes de fiabilité, avant et après calibration</div></div>
+<p>Les sorties brutes sont trop élevées, conséquence de la pondération des classes rares. La calibration de Platt divise l'erreur par dix environ, sans changer le classement ni l'AUC. Quand le modèle annonce 40 %, la pathologie est présente dans environ 40 % des cas.</p>
+<h3>Où le modèle se trompe</h3>
+<table><tr><th>Sous-groupe</th><th class="n">Images</th><th class="n">Prévalence</th><th class="n">Image seule</th><th class="n">Concaténation</th></tr><tr><td>Vue PA</td><td class="n">11 096</td><td class="n">7,0 %</td><td class="n">0,821</td><td class="n">0,823</td></tr><tr><td>Vue AP</td><td class="n">14 500</td><td class="n">8,0 %</td><td class="n">0,796</td><td class="n">0,792</td></tr><tr><td>Femmes</td><td class="n">10 714</td><td class="n">7,6 %</td><td class="n">0,823</td><td class="n">0,823</td></tr><tr><td>Hommes</td><td class="n">14 882</td><td class="n">7,6 %</td><td class="n">0,821</td><td class="n">0,820</td></tr><tr><td>&lt; 30 ans</td><td class="n">4 306</td><td class="n">7,2 %</td><td class="n">0,786</td><td class="n">0,778</td></tr><tr><td>30-60 ans</td><td class="n">15 212</td><td class="n">7,6 %</td><td class="n">0,823</td><td class="n">0,824</td></tr><tr><td>≥ 60 ans</td><td class="n">6 078</td><td class="n">8,0 %</td><td class="n">0,812</td><td class="n">0,812</td></tr><tr><td>1re radio</td><td class="n">2 797</td><td class="n">3,3 %</td><td class="n">0,868</td><td class="n">0,871</td></tr><tr><td>Suivi 1-9</td><td class="n">8 587</td><td class="n">7,5 %</td><td class="n">0,828</td><td class="n">0,828</td></tr><tr><td>Suivi ≥ 10</td><td class="n">14 212</td><td class="n">8,5 %</td><td class="n">0,798</td><td class="n">0,794</td></tr></table>
+<p class="fig-cap">AUC macro moyenne par sous-groupe.</p>
+<p>Le modèle est moins bon sur les clichés AP, souvent pris au lit, chez les moins de 30 ans et chez les patients très suivis. Ce ne sont pas des détails : les patients alités et très suivis sont aussi les plus malades. L'écart entre femmes et hommes est de 0,003.</p>
+<table><tr><th>Désaccord entre modalités</th><th class="n">faible</th><th class="n">2</th><th class="n">3</th><th class="n">fort</th></tr><tr><td>Taux d'erreur moyen</td><td class="n">9,7 %</td><td class="n">12,8 %</td><td class="n">13,5 %</td><td class="n">14,2 %</td></tr></table><table><tr><th>Pathologies sur l'image</th><th class="n">0</th><th class="n">1</th><th class="n">2</th><th class="n">3</th><th class="n">4 et +</th></tr><tr><td>Taux d'erreur moyen</td><td class="n">9,0 %</td><td class="n">12,9 %</td><td class="n">15,4 %</td><td class="n">17,9 %</td><td class="n">22,3 %</td></tr></table>
+<p>Le taux d'erreur augmente quand les deux modalités se contredisent, et surtout avec le nombre de pathologies présentes sur l'image.</p>
+<table><tr><th>Type</th><th>Pathologie</th><th>p</th><th>Étiquettes</th><th>Âge, sexe, vue, suivi</th></tr><tr><td>Faux positif</td><td>Infiltration</td><td>0,66</td><td>Consolidation</td><td>6, F, AP, 4</td></tr><tr><td>Faux positif</td><td>Effusion</td><td>0,86</td><td>No Finding</td><td>31, M, PA, 11</td></tr><tr><td>Faux positif</td><td>Atelectasis</td><td>0,81</td><td>No Finding</td><td>44, M, PA, 33</td></tr><tr><td>Faux positif</td><td>Pneumothorax</td><td>0,72</td><td>No Finding</td><td>23, F, PA, 34</td></tr><tr><td>Faux négatif</td><td>Infiltration</td><td>0,02</td><td>Infiltration</td><td>19, M, AP, 0</td></tr><tr><td>Faux négatif</td><td>Effusion</td><td>0,00</td><td>Effusion, Infiltration</td><td>23, F, PA, 17</td></tr><tr><td>Faux négatif</td><td>Atelectasis</td><td>0,00</td><td>Atelectasis</td><td>48, F, PA, 5</td></tr><tr><td>Faux négatif</td><td>Pneumothorax</td><td>0,00</td><td>Pneumothorax</td><td>35, M, AP, 21</td></tr></table>
+<p class="fig-cap">Erreurs commises avec une forte confiance (extrait).</p>
+<p>Plusieurs « faux positifs » à plus de 0,7 portent l'étiquette <i>No Finding</i>, ou une étiquette voisine (Infiltration prédite, Consolidation notée). Certains sont peut-être des erreurs d'étiquetage plutôt que du modèle, mais seul un radiologue pourrait le dire.</p>
+
+<h2>6.4 Ablation</h2>
+<p>Nous partons de FiLM + porte, le modèle proposé en Tâche 3, avec ses meilleurs hyperparamètres. Une seule chose change à la fois, et chaque variante est réentraînée sur les 5 graines.</p>
+<table><tr><th>Variante</th><th class="n">AUC test</th><th class="n">Écart</th><th class="n">IC 95 %</th><th class="n">Significatif</th></tr><tr class=hl><td>Modèle complet</td><td class="n">0,8087 ± 0,0022</td><td class="n">–</td><td class="n">–</td><td class="n">–</td></tr><tr><td>Sans clinique (image seule)</td><td class="n">0,8093 ± 0,0023</td><td class="n">+0,0009</td><td class="n">[−0,0010 ; +0,0033]</td><td class="n">non</td></tr><tr><td>Sans image (clinique seule)</td><td class="n">0,6357 ± 0,0012</td><td class="n">−0,1835</td><td class="n">[−0,1932 ; −0,1720]</td><td class="n">oui</td></tr><tr><td>Fusion → concaténation</td><td class="n">0,8103 ± 0,0017</td><td class="n">+0,0013</td><td class="n">[−0,0003 ; +0,0032]</td><td class="n">non</td></tr><tr><td>Fusion → fusion tardive</td><td class="n">0,8091 ± 0,0021</td><td class="n">−0,0008</td><td class="n">[−0,0031 ; +0,0019]</td><td class="n">non</td></tr><tr><td>Sans « modality dropout »</td><td class="n">0,8081 ± 0,0022</td><td class="n">−0,0005</td><td class="n">[−0,0011 ; +0,0001]</td><td class="n">non</td></tr><tr><td>Sans perte auxiliaire</td><td class="n">0,8087 ± 0,0022</td><td class="n">0,0000</td><td class="n">[0,0000 ; 0,0000]</td><td class="n">non</td></tr><tr><td>Encodeur affiné → figé (ImageNet)</td><td class="n">0,7380 ± 0,0011</td><td class="n">−0,0798</td><td class="n">[−0,0844 ; −0,0748]</td><td class="n">oui</td></tr><tr><td>Sans augmentation</td><td class="n">0,8087 ± 0,0022</td><td class="n">0,0000</td><td class="n">[−0,0006 ; +0,0005]</td><td class="n">non</td></tr><tr><td>Sans pondération des classes</td><td class="n">0,8059 ± 0,0024</td><td class="n">−0,0020</td><td class="n">[−0,0034 ; −0,0011]</td><td class="n">oui</td></tr></table>
+<p class="fig-cap">AUC : moyenne des 5 graines. Écart et intervalle : ensembles des 5 graines, bootstrap par patient.</p>
+<div class="fig"><img src="../reports/plots/t5/ablation.png" style="width:70%"><div class="fig-cap">Écart d'AUC de chaque variante au modèle complet</div></div>
+<ul><li><b>Deux composants comptent vraiment :</b> l'image (−0,18 sans elle) et l'affinage de l'encodeur (−0,08 sans lui).</li>
+<li><b>La pondération des classes aide un peu</b> (−0,002 sans elle).</li>
+<li><b>La clinique, FiLM, la porte et l'abandon de modalité n'ont pas d'effet mesurable.</b> Remplacer notre fusion par une simple concaténation ne coûte rien.</li>
+<li><b>La perte auxiliaire donne un écart exactement nul, et c'est normal.</b> Elle entraîne une tête à part, posée sur des vecteurs déjà calculés. Elle ne partage aucun poids avec le reste, donc elle ne peut rien changer. Elle n'aurait d'utilité que dans un entraînement de bout en bout. Les deux entraînements donnent d'ailleurs les mêmes scores de validation à chaque époque.</li>
+<li><b>L'augmentation testée est celle des vecteurs en cache.</b> Celle de l'affinage de l'encodeur n'a pas été retirée, faute de temps de calcul.</li></ul>
+<p>Le modèle final pourrait donc être beaucoup plus simple que notre proposition de départ. C'est l'enseignement principal de cette ablation.</p>
+
+<h2>6.5 Robustesse</h2>
+<h3>Modalité manquante</h3>
+<div class="fig"><img src="../reports/plots/t5/robust_missing.png" style="width:78%"><div class="fig-cap">AUC selon la part de modalité manquante</div></div>
+<p>Retirer la clinique ne change rien, même à 100 %. Retirer l'image fait chuter tous les modèles.</p>
+<table><tr><th>Part manquante</th><th class="n">0 %</th><th class="n">25 %</th><th class="n">50 %</th><th class="n">75 %</th><th class="n">100 %</th></tr><tr><td>Fusion tardive</td><td class="n">0,808</td><td class="n">0,771</td><td class="n">0,721</td><td class="n">0,661</td><td class="n">0,589</td></tr><tr><td>Concaténation</td><td class="n">0,810</td><td class="n">0,763</td><td class="n">0,699</td><td class="n">0,617</td><td class="n">0,518</td></tr><tr><td>FiLM + porte</td><td class="n">0,809</td><td class="n">0,727</td><td class="n">0,653</td><td class="n">0,580</td><td class="n">0,509</td></tr><tr><td>Image seule</td><td class="n">0,811</td><td class="n">0,743</td><td class="n">0,671</td><td class="n">0,593</td><td class="n">0,512</td></tr></table>
+<p>Un détail nous a surpris. Sans aucune image, la concaténation tombe à 0,518, alors que la clinique seule vaut 0,633. Le modèle a donc l'information et ne sait pas s'en servir. La cause est dans l'entraînement : l'abandon de modalité ne retire que la clinique, jamais l'image, parce que l'image est toujours présente dans nos données. Le jeton « image absente » n'a donc rien appris. La fusion tardive résiste mieux (0,589), car sa branche clinique est entraînée séparément.</p>
+<div class="box"><b>Conséquence sur le service.</b> Sans radio, l'API ne donne pas de diagnostic : elle répond <code>Undetermined</code> et ne lève aucune alerte.</div>
+<h3>Corruptions de l'image</h3>
+<div class="fig"><img src="../reports/plots/t5/robust_image.png" style="width:100%"><div class="fig-cap">AUC selon l'intensité des corruptions de l'image</div></div>
+<p>Le bruit est le point faible le plus net : un écart-type de 0,03, à peine visible à l'œil, fait passer l'AUC de 0,81 à 0,67. Le flou et une compression JPEG forte coûtent cher aussi. La luminosité a peu d'effet jusqu'à une division par deux. Ajouter du bruit et du flou aux augmentations de l'encodeur serait la première amélioration à essayer. Toutes les fusions se dégradent comme l'image seule : la clinique ne compense pas une mauvaise image.</p>
+<h3>Corruptions de la clinique et paires incohérentes</h3>
+<div class="fig"><img src="../reports/plots/t5/robust_tabular.png" style="width:100%"><div class="fig-cap">AUC selon la part de données cliniques corrompues</div></div>
+<p>Bruiter l'âge, inverser le sexe ou la vue ne change presque rien. Une erreur d'unité (âge multiplié par 10) fait en revanche chuter FiLM + porte jusqu'à 0,65, parce que la valeur sort du domaine connu et que FiLM multiplie tous les canaux de l'image. La concaténation y résiste mieux. L'API refuse d'ailleurs tout âge supérieur à 120.</p>
+<table><tr><th></th><th class="n">Fusion tardive</th><th class="n">Concaténation</th><th class="n">FiLM + porte</th></tr><tr><td>AUC, paires cohérentes</td><td class="n">0,808</td><td class="n">0,810</td><td class="n">0,809</td></tr><tr><td>AUC, clinique d'un autre patient</td><td class="n">0,797</td><td class="n">0,810</td><td class="n">0,808</td></tr><tr><td>AUC contre les étiquettes de cet autre patient</td><td class="n">0,547</td><td class="n">0,502</td><td class="n">0,501</td></tr><tr><td>Corrélation avec la sortie « image seule »</td><td class="n">0,851</td><td class="n">0,998</td><td class="n">0,992</td></tr><tr><td>Corrélation avec la sortie « clinique seule »</td><td class="n">0,329</td><td class="n">0,053</td><td class="n">0,096</td></tr></table>
+<p>Associer à chaque radio la clinique d'un autre patient laisse l'AUC de la concaténation à 0,810. Sa sortie est corrélée à 0,998 avec celle qu'elle donne sans clinique. <b>Elle suit l'image et ignore la clinique.</b></p>
+<h3>Autre hôpital, autres patients</h3>
+<table><tr><th>Radios pédiatriques</th><th class="n">Images</th><th class="n">Pneumonia</th><th class="n">Consolidation</th><th class="n">Infiltration</th></tr><tr><td>Image seule</td><td class="n">624</td><td class="n">0,634</td><td class="n">0,855</td><td class="n">0,662</td></tr><tr><td>Fusion tardive</td><td class="n">624</td><td class="n">0,574</td><td class="n">0,822</td><td class="n">0,538</td></tr><tr><td>Concaténation</td><td class="n">624</td><td class="n">0,662</td><td class="n">0,868</td><td class="n">0,622</td></tr><tr><td>FiLM + porte</td><td class="n">624</td><td class="n">0,582</td><td class="n">0,857</td><td class="n">0,591</td></tr></table>
+<p>Les 624 radios pédiatriques de Kermany et al. viennent d'un autre hôpital et d'enfants, absents de nos données. L'image y a une étiquette binaire, pneumonie ou normal, et aucune clinique. Notre sortie Pneumonia n'y vaut que 0,57 à 0,66, mais la sortie Consolidation atteint 0,82 à 0,87. Le modèle voit bien une opacité et lui donne un autre nom, ce qui reflète le flou des étiquettes NIH. Il ne faut pas pour autant l'utiliser sur des enfants.</p>
+
+<h2>6.6 Explicabilité</h2>
+<h3>Quelle modalité compte ?</h3>
+<div class="fig"><img src="../reports/plots/t5/modality_shapley.png" style="width:72%"><div class="fig-cap">Contribution de Shapley de chaque modalité, par pathologie</div></div>
+<p>La valeur de Shapley répartit entre les deux modalités l'AUC gagnée au-dessus de 0,5. Pour la concaténation, <b>l'image apporte 0,301 et la clinique 0,009</b>. La clinique aide un peu pour Hernia, Pneumothorax et Fibrosis. Sa contribution est légèrement négative pour Edema et Consolidation.</p>
+<table><tr><th>Modèle</th><th class="n">AUC du modèle</th><th class="n">AUC sans interaction (EMAP)</th><th class="n">Part d'interaction</th></tr><tr><td>Fusion tardive</td><td class="n">0,8096</td><td class="n">0,8108</td><td class="n">0,7 %</td></tr><tr><td>Concaténation</td><td class="n">0,8171</td><td class="n">0,8176</td><td class="n">0,1 %</td></tr><tr><td>FiLM + porte</td><td class="n">0,8164</td><td class="n">0,8162</td><td class="n">0,2 %</td></tr></table>
+<p>EMAP remplace le modèle par sa meilleure version sans interaction entre modalités. Si l'AUC ne baisse pas, c'est que le modèle n'exploite pas d'interaction. C'est le cas ici : même FiLM, conçu pour créer cette interaction, s'en passe.</p>
+<h3>Quelles variables cliniques ?</h3>
+<table><tr><th>Variable</th><th class="n">|Shapley| moyen (logit)</th><th class="n">Perte d'AUC si mélangée</th></tr><tr><td>âge</td><td class="n">0,032</td><td class="n">−0,0005</td></tr><tr><td>sexe</td><td class="n">0,029</td><td class="n">0,0000</td></tr><tr><td>vue AP</td><td class="n">0,046</td><td class="n">0,0001</td></tr><tr><td>suivi</td><td class="n">0,064</td><td class="n">0,0009</td></tr></table>
+<p>Le suivi et la vue pèsent le plus, ce qui correspond aux raccourcis redoutés en Tâche 3. Leur effet reste très faible (0,06 logit au plus) et mélanger une variable entre patients ne coûte presque rien.</p>
+<h3>Où le modèle regarde-t-il ?</h3>
+<div class="fig"><img src="../reports/plots/t5/gallery.png" style="width:66%"><div class="fig-cap">Exemples d'explications, prédictions justes et fausses</div></div>
+<p>Sur les vrais positifs, Grad-CAM désigne le cœur pour Cardiomegaly et la base du poumon pour Effusion. Le faux négatif de Cardiomegaly est instructif : la carte met en avant le cou, hors du thorax, signe que le modèle n'a rien trouvé d'utile. Dans tous les cas, la décision vient de l'image, et la clinique ne pèse presque rien.</p>
+<p>Une carte plausible n'est pas une preuve. Nous avons donc soumis trois méthodes à trois contrôles.</p>
+<table><tr><th>Méthode</th><th class="n">Suppression ↓</th><th class="n">IC de l'écart au hasard</th><th class="n">Insertion ↑</th><th class="n">IC de l'écart au hasard</th></tr><tr><td>Grad-CAM</td><td class="n">0,207</td><td class="n">[+0,002 ; +0,018]</td><td class="n">0,482</td><td class="n">[+0,273 ; +0,306]</td></tr><tr><td>Integrated Gradients</td><td class="n">0,232</td><td class="n">[+0,027 ; +0,042]</td><td class="n">0,411</td><td class="n">[+0,203 ; +0,233]</td></tr><tr><td>Occlusion</td><td class="n">0,184</td><td class="n">[−0,022 ; −0,006]</td><td class="n">0,493</td><td class="n">[+0,283 ; +0,315]</td></tr><tr><td>Aléatoire</td><td class="n">0,197</td><td class="n">–</td><td class="n">0,193</td><td class="n">–</td></tr></table>
+<p class="fig-cap">Fidélité : suppression et insertion progressives des zones désignées. Un écart négatif en suppression, ou positif en insertion, est meilleur que le hasard.</p>
+<table><tr><th>Couches rendues aléatoires</th><th class="n">tête</th><th class="n">+ dernier bloc</th><th class="n">+ tout l'encodeur</th></tr><tr><td>Grad-CAM</td><td class="n">0,00</td><td class="n">−0,10</td><td class="n">0,10</td></tr><tr><td>Integrated Gradients</td><td class="n">0,87</td><td class="n">0,78</td><td class="n">0,64</td></tr><tr><td>Occlusion</td><td class="n">0,00</td><td class="n">0,07</td><td class="n">0,00</td></tr></table>
+<p class="fig-cap">Contrôle par randomisation : similarité avec la carte d'origine quand les poids deviennent aléatoires. Elle doit tomber vers 0.</p>
+<table><tr><th>Pathologie</th><th class="n">Grad-CAM</th><th class="n">Integrated Gradients</th><th class="n">Occlusion</th></tr><tr><td><b>Toutes</b></td><td class="n"><b>34 %</b></td><td class="n"><b>49 %</b></td><td class="n"><b>37 %</b></td></tr><tr><td>Atelectasis</td><td class="n">25 %</td><td class="n">37 %</td><td class="n">21 %</td></tr><tr><td>Cardiomegaly</td><td class="n">86 %</td><td class="n">95 %</td><td class="n">82 %</td></tr><tr><td>Effusion</td><td class="n">33 %</td><td class="n">42 %</td><td class="n">31 %</td></tr><tr><td>Infiltration</td><td class="n">33 %</td><td class="n">57 %</td><td class="n">49 %</td></tr><tr><td>Mass</td><td class="n">42 %</td><td class="n">56 %</td><td class="n">19 %</td></tr><tr><td>Nodule</td><td class="n">11 %</td><td class="n">23 %</td><td class="n">6 %</td></tr><tr><td>Pneumonia</td><td class="n">13 %</td><td class="n">56 %</td><td class="n">49 %</td></tr><tr><td>Pneumothorax</td><td class="n">16 %</td><td class="n">13 %</td><td class="n">19 %</td></tr></table>
+<p class="fig-cap">Part des cas où le maximum de la carte tombe dans la boîte dessinée par un radiologue (984 boîtes). Au hasard : 8 %.</p>
+<table><tr><th>Méthode</th><th>Suppression</th><th>Insertion</th><th>Randomisation</th><th>Boîtes</th><th>Verdict</th></tr>
+<tr><td>Grad-CAM</td><td>Pas mieux que le hasard</td><td>Réussie</td><td>Réussie</td><td>34 %</td><td>Utilisable avec prudence</td></tr>
+<tr><td>Integrated Gradients</td><td>Pas mieux que le hasard</td><td>Réussie</td><td>Échec (0,64)</td><td>49 %</td><td>Suit les contours de l'image autant que le modèle</td></tr>
+<tr class="hl"><td>Occlusion</td><td>Réussie</td><td>Réussie</td><td>Réussie</td><td>37 %</td><td>La plus fiable, mais lente</td></tr></table>
+<p>Integrated Gradients a le meilleur score sur les boîtes, mais sa carte change peu quand on détruit le modèle : elle décrit surtout l'image. Nous ne l'utilisons donc pas. Le service montre Grad-CAM, un compromis entre vitesse et fidélité. Aucune méthode ne localise bien les petites lésions (Nodule : 6 à 23 %). Une carte de 7 × 7 cases indique une région, pas un contour.</p>
+
+<h2>6.7 Choix du modèle final</h2>
+<p>L'objet du projet est la fusion, donc le choix porte sur les trois modèles multimodaux. Les critères, écrits avant l'évaluation, s'appliquent dans l'ordre et sur la validation seulement :</p>
+<ol><li>garder les modèles dont l'AUC est à moins d'un écart-type de la meilleure ;</li><li>parmi eux, garder les plus robustes quand la moitié des données manque (à 0,002 près) ;</li><li>puis le plus léger.</li></ol>
+<table><tr><th>Fusion</th><th class="n">AUC val.</th><th class="n">AUC val., 50 % manquant</th><th class="n">Paramètres de la tête</th><th class="n">Critère 1</th><th class="n">Critère 2</th><th class="n">Choix</th></tr><tr><td>Fusion tardive</td><td class="n">0,8337 ± 0,0027</td><td class="n">0,7916</td><td class="n">275 340</td><td class="n">non</td><td class="n">non</td><td class="n"></td></tr><tr><td>Concaténation</td><td class="n">0,8407 ± 0,0014</td><td class="n">0,7806</td><td class="n">153 724</td><td class="n">oui</td><td class="n">oui</td><td class="n"><b>retenu</b></td></tr><tr><td>FiLM + porte</td><td class="n">0,8397 ± 0,0018</td><td class="n">0,7684</td><td class="n">593 948</td><td class="n">oui</td><td class="n">non</td><td class="n"></td></tr></table>
+<p><b>La concaténation est retenue</b>, avec la graine 2, la meilleure en validation. Son AUC de test est de 0,810 et son ECE de 0,011. Sa tête compte quatre fois moins de paramètres que FiLM + porte.</p>
+<p>Un modèle image seule ferait aussi bien. Nous gardons la fusion parce qu'elle ne coûte rien, qu'elle accepte l'absence de clinique et qu'elle pourra recevoir des variables plus utiles. Ce n'est pas un gain de performance.</p>
+<table><tr><th>Version</th><th class="n">p50 (ms)</th><th class="n">p95 (ms)</th><th class="n">Taille (Mo)</th></tr><tr><td>ONNX, CPU</td><td class="n">12,7</td><td class="n">35,0</td><td class="n">27,5</td></tr><tr><td>PyTorch, GPU</td><td class="n">14,0</td><td class="n">25,7</td><td class="n">–</td></tr><tr><td>Encodeur int8, CPU</td><td class="n">20,3</td><td class="n">50,6</td><td class="n">7,6</td></tr></table>
+<p>La compression en entiers 8 bits divise la taille par 3,6, mais elle est plus lente sur notre processeur et fait passer l'AUC de 0,812 à 0,791 sur 4&nbsp;000 radios. Nous ne l'utilisons pas. Le modèle est enregistré dans le registre MLflow sous l'alias <code>champion</code> ; sa fiche est en annexe.</p>
+
+<h1>7. Déploiement et MLOps (Tâche 6)</h1>
+<h2>7.1 Vue d'ensemble</h2>
+<div class="fig"><svg viewBox="0 0 720 300" width="100%" font-family="Segoe UI, Arial, sans-serif" font-size="10.5">
+<defs><marker id="fl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#4a5b68"/></marker></defs>
+<g fill="#f6f9fc" stroke="#c9d3dc"><rect x="6" y="22" width="218" height="150" rx="6"/><rect x="238" y="22" width="218" height="150" rx="6"/><rect x="470" y="22" width="244" height="150" rx="6"/><rect x="6" y="204" width="708" height="88" rx="6"/></g>
+<g font-weight="600" fill="#12324a"><text x="14" y="15">Données (Git + DVC)</text><text x="246" y="15">Expériences (MLflow)</text><text x="478" y="15">Service (Docker)</text><text x="110" y="198">Boucle de réentraînement</text></g>
+<g fill="#fff" stroke="#2f6f95"><rect x="18" y="34" width="194" height="34" rx="4"/><rect x="18" y="82" width="194" height="34" rx="4"/><rect x="18" y="130" width="194" height="34" rx="4"/>
+<rect x="250" y="34" width="194" height="34" rx="4"/><rect x="250" y="82" width="194" height="34" rx="4"/><rect x="250" y="130" width="194" height="34" rx="4"/>
+<rect x="482" y="34" width="104" height="34" rx="4"/><rect x="600" y="34" width="102" height="34" rx="4"/><rect x="482" y="82" width="220" height="34" rx="4"/><rect x="482" y="130" width="220" height="34" rx="4"/>
+<rect x="18" y="224" width="150" height="50" rx="4"/><rect x="200" y="224" width="150" height="50" rx="4"/><rect x="382" y="224" width="150" height="50" rx="4"/><rect x="564" y="224" width="138" height="50" rx="4"/></g>
+<g text-anchor="middle" fill="#1c1c1c">
+<text x="115" y="48">NIH ChestX-ray14</text><text x="115" y="61" fill="#555">112 120 radios + 4 variables cliniques</text>
+<text x="115" y="96">Pipeline DVC</text><text x="115" y="109" fill="#555">contrôles, découpage par patient</text>
+<text x="115" y="144">Encodeur affiné</text><text x="115" y="157" fill="#555">vecteurs de 1 024 valeurs en cache</text>
+<text x="347" y="48">Optuna</text><text x="347" y="61" fill="#555">40 essais × 5 familles</text>
+<text x="347" y="96">Évaluation sur 5 graines</text><text x="347" y="109" fill="#555">ablations, robustesse, explications</text>
+<text x="347" y="144">Choix, export ONNX</text><text x="347" y="157" fill="#555">registre : champion / challenger</text>
+<text x="534" y="48">Site web</text><text x="534" y="61" fill="#555">nginx, React</text><text x="651" y="48">Grafana</text><text x="651" y="61" fill="#555">Prometheus</text>
+<text x="592" y="96">API FastAPI</text><text x="592" y="109" fill="#555">/predict  /explain  /health  /metrics</text>
+<text x="592" y="144">Journal sans donnée brute</text><text x="592" y="157" fill="#555">dérive par modalité (MMD, PSI)</text>
+<text x="93" y="245">Alerte ou ajout</text><text x="93" y="259" fill="#555">radio + étiquettes</text>
+<text x="275" y="245">Réentraînement</text><text x="275" y="259" fill="#555">de la tête de fusion</text>
+<text x="457" y="245">Trois règles</text><text x="457" y="259" fill="#555">comparaison au champion</text>
+<text x="633" y="245">Décision humaine</text><text x="633" y="259" fill="#555">promotion ou rejet</text></g>
+<g stroke="#4a5b68" fill="none" stroke-width="1.1" marker-end="url(#fl)"><path d="M115 68V81"/><path d="M115 116V129"/><path d="M212 147H231V51H249"/><path d="M347 68V81"/><path d="M347 116V129"/><path d="M444 147H463V99H481"/><path d="M534 68V81"/><path d="M651 81V69"/><path d="M592 116V129"/><path d="M592 164V184H93V223"/><path d="M168 249H199"/><path d="M350 249H381"/><path d="M532 249H563"/><path d="M702 249H709V99H703"/></g>
+</svg><div class="fig-cap">Le système complet. Le modèle promu revient en service par l'alias <code>champion</code> du registre.</div></div>
+
+<h2>7.2 Emballer le modèle</h2>
+<p>Le modèle retenu est exporté en deux fichiers ONNX : l'encodeur (radio → carte et vecteur) et la tête (vecteur + clinique + masques → 14 scores). Le paquet contient aussi la calibration, les seuils, un échantillon de référence pour la dérive et une fiche <code>meta.json</code> avec le commit Git, l'empreinte MD5 des données et les métriques. Séparer l'encodeur et la tête a deux avantages : le réentraînement ne remplace que la tête, et l'explication réutilise la carte déjà calculée.</p>
+<table><tr><th>Vérification</th><th>Test</th></tr>
+<tr><td>Non-régression</td><td>Les sorties ONNX et PyTorch sont comparées, avec les deux modalités puis avec une seule. Écart maximal de 0,024 sur les scores de 64 radios de test, dont une partie vient des vecteurs en cache, arrondis en demi-précision.</td></tr>
+<tr><td>Même prétraitement partout</td><td>Une image du jeu de test passe par le code d'entraînement et par celui de l'API : les deux représentations sont identiques au bit près.</td></tr>
+<tr><td>Provenance</td><td>L'API charge le modèle par l'alias <code>champion</code> du registre MLflow, jamais par un chemin de fichier.</td></tr></table>
+<p>Après un <code>git clone</code>, le registre est vide. L'API y enregistre alors le paquet versionné dans <code>deploy/champion</code>, puis le charge par son alias. Un nouvel utilisateur obtient donc exactement notre modèle, sans étape manuelle.</p>
+<h2>7.3 L'API</h2>
+<table><tr><th>Point d'accès</th><th>Rôle</th></tr>
+<tr><td><code>POST /predict</code></td><td>Image et/ou clinique. Renvoie le diagnostic, la confiance, les 14 probabilités, la version du modèle, les modalités utilisées et manquantes, les avertissements, la latence</td></tr>
+<tr><td><code>POST /explain</code></td><td>Carte de chaleur, part de chaque modalité, part de chaque variable clinique</td></tr>
+<tr><td><code>GET /health</code>, <code>/model-info</code>, <code>/model-card</code></td><td>État, version, métriques de référence, fiche du modèle</td></tr>
+<tr><td><code>GET /metrics</code></td><td>Compteurs, histogrammes et dérive au format Prometheus</td></tr></table>
+<p><b>Entrées contrôlées.</b> Une image doit être un vrai PNG ou JPEG de 25 Mo au plus. L'âge, le sexe et la vue se donnent ensemble ou pas du tout : une clinique partielle serait complétée en silence, ce que nous refusons. Chaque refus renvoie un message clair et un code 4xx.</p>
+<p><b>Savoir dire « je ne sais pas ».</b> Un modèle répond toujours quelque chose, même sur la photo d'un chat. L'API mesure donc la distance entre le vecteur de l'image et ceux de la validation, au-delà du 99,5<sup>e</sup> centile elle avertit que le résultat n'est pas fiable. Une image en couleur est aussi signalée.</p>
+<table><tr><th>Charge</th><th class="n">p50 (ms)</th><th class="n">p95 (ms)</th><th class="n">Débit (requêtes/s)</th></tr><tr><td>/predict, 1 client</td><td class="n">32</td><td class="n">42</td><td class="n">29</td></tr><tr><td>/predict, 4 clients</td><td class="n">44</td><td class="n">56</td><td class="n">88</td></tr><tr><td>/predict, 8 clients</td><td class="n">77</td><td class="n">101</td><td class="n">98</td></tr><tr><td>/explain, 1 client</td><td class="n">78</td><td class="n">96</td><td class="n">–</td></tr></table>
+<p class="fig-cap">Mesures sur notre machine, 120 requêtes par ligne, encodeur ONNX sur processeur.</p>
+<p><b>Refuser de conclure sans radio.</b> La section 6.5 montre que la clinique seule ne suffit pas au modèle. L'API accepte la requête, mais répond <code>Undetermined</code> et ne lève aucune alerte.</p>
+<h2>7.4 Le site</h2>
+<p>Le même serveur fournit le site, lancé par <code>start.bat</code>. La page <i>Predict</i> affiche les probabilités avec leur seuil, la carte de chaleur et la contribution de chaque entrée. <i>Training X-rays</i> permet d'ajouter une radio avec sa description et ses étiquettes, puis de réentraîner. <i>Monitoring</i> montre le trafic et la dérive. <i>Datasets</i> sert à ajouter et décrire des jeux de données.</p>
+<div class="fig"><img src="img/site_predict.jpg" style="width:80%;border:.6pt solid #c9d3dc"><div class="fig-cap">Page <i>Predict</i> sur une radio du test étiquetée Effusion. Le modèle trouve l'épanchement, mais ajoute trois alertes absentes de l'étiquette.</div></div>
+<div class="fig"><div class="shots"><img src="img/site_train.jpg"><img src="img/site_drift.jpg"></div><div class="fig-cap">Ajout d'une radio avec description et étiquettes ; simulation de dérive</div></div>
+<p>Tous les exemples proposés sur la page ne sont pas réussis : sur six radios du test, le modèle manque un cas de cardiomégalie et un d'atélectasie, et voit deux anomalies sur une radio normale. Nous les avons laissés, parce qu'ils montrent le niveau réel du modèle.</p>
+<h2>7.5 Conteneurs et intégration continue</h2>
+<p>Le <code>Dockerfile</code> est multi-étapes et l'image finale tourne sans droits root. L'API n'embarque pas PyTorch : seule l'image de réentraînement en a besoin. <code>docker compose</code> démarre l'API, le site derrière nginx, MLflow, Prometheus et Grafana. L'image de l'API pèse 1,2 Go. Sur notre machine, les cinq services sont prêts en 20 secondes environ, et le même test d'API passe qu'en local.</p>
+<p>À chaque push, la CI exécute le lint, le pipeline, les Tâches 4 et 5 sur un échantillon, la construction du site et les tests. Sur une étiquette <code>v*</code>, un second workflow construit l'image, démarre la pile, appelle <code>/health</code> et <code>/predict</code>, publie l'image sur GHCR, puis redémarre la pile à partir de l'image publiée.</p>
+<p><b>Pourquoi un déploiement local ?</b> Le modèle tourne vite sur CPU, le trafic est celui d'une démonstration, et des images médicales n'ont pas à quitter la machine. L'image publiée permettrait de déployer ailleurs sans modification, mais il faudrait d'abord ajouter une authentification.</p>
+<h2>7.6 Surveiller la dérive</h2>
+<p>Chaque modalité a sa statistique. Pour les images, nous comparons la distribution des vecteurs récents à la validation par la MMD à noyau RBF. Pour l'âge, le sexe, la vue, le suivi et la probabilité maximale, nous utilisons le PSI. S'y ajoutent la part de modalités manquantes et la part de refus.</p>
+<p><b>D'où viennent les seuils.</b> La règle courante « PSI &gt; 0,25 » ne tient pas compte de la taille de la fenêtre : sur 100 requêtes, le hasard seul peut la dépasser. Nous tirons 500 fenêtres saines dans la validation et prenons le 99<sup>e</sup> centile de chaque statistique. Le taux de fausse alerte visé est donc de 1 % par contrôle et par fenêtre.</p>
+<p><b>Le scénario.</b> Dix fenêtres de 100 requêtes, tirées de la validation. Les quatre premières sont normales, puis la luminosité baisse, comme sur un appareil mal réglé.</p>
+<table><tr><th>Fenêtre</th><th class="n">Luminosité</th><th class="n">MMD des images (seuil 0,0098)</th><th class="n">PSI des prédictions (seuil 0,180)</th><th class="n">État</th></tr><tr><td>1</td><td class="n">100 %</td><td class="n">0,0049</td><td class="n">0,060</td><td class="n">non</td></tr><tr><td>2</td><td class="n">100 %</td><td class="n">0,0077</td><td class="n">0,043</td><td class="n">non</td></tr><tr><td>3</td><td class="n">100 %</td><td class="n">0,0061</td><td class="n">0,118</td><td class="n">non</td></tr><tr><td>4</td><td class="n">100 %</td><td class="n">0,0068</td><td class="n">0,056</td><td class="n">non</td></tr><tr><td>5</td><td class="n">90 %</td><td class="n">0,0074</td><td class="n">0,104</td><td class="n">non</td></tr><tr><td>6</td><td class="n">80 %</td><td class="n">0,0092</td><td class="n">0,080</td><td class="n">non</td></tr><tr><td>7</td><td class="n">70 %</td><td class="n">0,0148</td><td class="n">0,043</td><td class="n"><b>alerte</b></td></tr><tr><td>8</td><td class="n">60 %</td><td class="n">0,0180</td><td class="n">0,056</td><td class="n"><b>alerte</b></td></tr><tr><td>9</td><td class="n">50 %</td><td class="n">0,0332</td><td class="n">0,126</td><td class="n"><b>alerte</b></td></tr><tr><td>10</td><td class="n">40 %</td><td class="n">0,0800</td><td class="n">0,356</td><td class="n"><b>alerte</b></td></tr></table>
+<div class="fig"><img src="../reports/plots/t6/drift.png" style="width:82%"><div class="fig-cap">Scénario de dérive : les radios s'assombrissent à partir de la 5<sup>e</sup> fenêtre</div></div>
+<p>Les quatre fenêtres saines ne déclenchent rien. L'alerte vient des images à la 7<sup>e</sup> fenêtre, quand il reste 70 % de luminosité, bien avant que les prédictions ne bougent (40 %). Surveiller les seules prédictions aurait donc fait perdre trois fenêtres. L'alerte arrive aussi avant une vraie perte de qualité : l'AUC baisse de moins de 0,01 à cette luminosité (section 6.5). Les seuils sont fixés sur 100 requêtes : une dérive plus lente demanderait une fenêtre plus longue.</p>
+<div class="fig"><img src="img/grafana.png" style="width:96%"><div class="fig-cap">Extrait du tableau de bord Grafana pendant un test de charge sur la pile Docker</div></div>
+<h2>7.7 Réentraîner</h2>
+<ol><li>L'utilisateur ajoute des radios étiquetées et lance le réentraînement.</li>
+<li>La tête est réentraînée sur les 77&nbsp;724 radios d'origine plus les nouvelles. Validation et test NIH ne changent pas.</li>
+<li>Le <i>challenger</i> est comparé au <i>champion</i> sur trois règles : AUC globale (perte d'au plus 0,002), pire pathologie (perte d'au plus 0,03) et erreur de calibration (hausse d'au plus 0,01).</li>
+<li>Il est enregistré dans le registre. Il ne remplace le champion que si l'utilisateur le décide, et le retour arrière se fait en un clic.</li></ol>
+<p><b>Essai de la boucle complète.</b> Après l'alerte, nous ajoutons 3&nbsp;000 radios assombries de moitié et étiquetées, avec un poids de 5, puis nous réentraînons.</p>
+<table><tr><th>AUC macro (test)</th><th class="n">Radios normales</th><th class="n">Radios assombries de moitié</th></tr><tr><td>Champion</td><td class="n">0,8102</td><td class="n">0,7946</td></tr><tr><td>Challenger</td><td class="n">0,8100</td><td class="n">0,7955</td></tr></table>
+<p>Le challenger passe les trois règles, mais il ne regagne que 0,001 d'AUC sur les radios sombres. <b>Réentraîner la tête ne répare presque pas cette dérive</b>, car le défaut vient de l'encodeur, qui n'a pas appris à lire des images sombres. Ici, il faudrait corriger la luminosité à l'entrée ou affiner de nouveau l'encodeur. La boucle fonctionne ; le remède n'est pas le bon pour ce type de dérive. Sur notre machine, un réentraînement complet, comparaison comprise, dure moins d'une minute.</p>
+<p>Deux limites à connaître. Quelques radios parmi 77&nbsp;724 ne changent presque rien : un réglage permet de leur donner plus de poids, au risque de dégrader le reste, ce que les règles de promotion détectent. Et comparer beaucoup de challengers sur le même test finirait par le sur-apprendre : dans un vrai service, il faudrait le renouveler.</p>
+
+<h1>8. IA responsable, éthique et confidentialité</h1>
+<h2>8.1 Mauvais usages et conséquences d'une erreur</h2>
+<p>Le risque principal est qu'on utilise l'outil pour un vrai diagnostic. Une pathologie manquée retarde une prise en charge ; une fausse alerte entraîne des examens inutiles. Les deux erreurs n'ont pas le même poids, et le bon compromis est une décision médicale, pas un réglage informatique. Nous affichons donc, avec chaque explication, la sensibilité et la spécificité mesurées pour la pathologie concernée.</p>
+<h2>8.2 Biais</h2>
+<ul><li><b>Population.</b> Un seul hôpital américain, très peu d'enfants. Rien ne garantit les performances sur des patients tunisiens ni sur un autre appareil.</li>
+<li><b>Étiquettes.</b> Extraites automatiquement de comptes rendus, avec des erreurs documentées [23]. Un bon score signifie « d'accord avec ces étiquettes », pas « médicalement juste ».</li>
+<li><b>Raccourcis.</b> La vue et le suivi indiquent un patient grave. Zech et al. [21] ont montré qu'un modèle peut reconnaître l'hôpital plutôt que la maladie.</li>
+<li><b>Sous-groupes.</b> Seyyed-Kalantari et al. [22] ont mesuré davantage de sous-diagnostics chez certains groupes avec des modèles entraînés sur ces mêmes données. Nous publions nos scores par sexe, âge et vue (section 6).</li></ul>
+<h2>8.3 Données personnelles</h2>
+<p>Les données de santé sont sensibles, au sens de la loi organique tunisienne n° 2004-63 comme du RGPD (article 9). Les données d'entraînement sont publiques et dé-identifiées ; le risque porte sur les radios envoyées au site.</p>
+<table><tr><th>Principe</th><th>Mise en œuvre</th></tr>
+<tr><td>Minimisation</td><td>Une prédiction n'enregistre ni l'image, ni le nom du fichier, ni l'âge exact. Un test automatique le vérifie</td></tr>
+<tr><td>Conservation limitée</td><td>Le journal est effacé après 90 jours</td></tr>
+<tr><td>Choix de la personne</td><td>Une radio n'entre dans l'entraînement que par un ajout explicite</td></tr>
+<tr><td>Effacement</td><td>Un bouton supprime l'image et sa ligne. Son influence sur un modèle déjà entraîné reste jusqu'au réentraînement suivant</td></tr>
+<tr><td>Localisation</td><td>Aucune donnée n'est envoyée à un service externe</td></tr></table>
+<p>Avant un usage réel, il faudrait étudier les formalités auprès de l'INPDP, mener une analyse d'impact, établir une base légale ou recueillir un consentement, et traiter la question du statut de dispositif médical. L'analyse complète est dans <code>docs/RESPONSIBLE_AI.md</code>. Elle ne remplace pas un avis juridique.</p>
+
+<h1>9. Bilan critique, limites et perspectives</h1>
+<h2>9.1 Réponse à la question de départ</h2>
+<p>La multimodalité n'a pas amélioré le diagnostic dans ce projet. Le modèle retenu, une simple concaténation, atteint une AUC de 0,810, comme le modèle qui ne voit que l'image. Notre proposition de la Tâche 3, FiLM + porte, était plus élaborée et fait un peu moins bien. Ce résultat est négatif, mais il est solide : 5 graines, le même budget de réglage pour tous, des intervalles calculés par patient, et une explication vérifiée. La radio permet de retrouver la vue, le sexe et une bonne partie de l'âge.</p>
+<p>Le vrai progrès est venu d'ailleurs : affiner l'encodeur a rapporté environ 0,07 d'AUC, plus de vingt fois le gain de fusion mesuré en Tâche 4.</p>
+<h2>9.2 Ce que nous ferions autrement</h2>
+<table><tr><th>Choix</th><th>Ce que nous en pensons maintenant</th></tr>
+<tr><td>Étudier la fusion avant l'encodeur</td><td>L'ordre inverse aurait été meilleur : comparer des fusions sur un encodeur faible a donné, en Tâche 4, un gain qui a ensuite disparu</td></tr>
+<tr><td>Quatre variables cliniques</td><td>C'était tout ce que NIH fournit. Une sonde sur les images, faite dès la Tâche 2, aurait montré qu'elles étaient redondantes</td></tr>
+<tr><td>Vecteurs en cache</td><td>Bon choix : il a rendu possibles 200 essais et 5 graines. Le prix est l'absence d'entraînement de bout en bout</td></tr>
+<tr><td>Réentraîner la tête seule</td><td>Rapide, mais inefficace contre une dérive de l'image</td></tr></table>
+<h2>9.3 Limites</h2>
+<ul><li>Un seul hôpital, des étiquettes extraites automatiquement, y compris dans le test.</li>
+<li>Une sensibilité faible pour plusieurs pathologies : 26 % pour Pneumonia sur le test.</li>
+<li>Une forte sensibilité au bruit et au flou de l'image.</li>
+<li>Des explications grossières, contrôlées mais jamais relues par un radiologue.</li>
+<li>Un service sans authentification, prévu pour une seule machine.</li></ul>
+<h2>9.4 Perspectives</h2>
+<ol><li>Ajouter du bruit, du flou et des variations de luminosité à l'affinage de l'encodeur : c'est le défaut le plus net et le plus simple à corriger.</li>
+<li>Retirer parfois l'image pendant l'entraînement, pour que le modèle sache utiliser la clinique seule.</li>
+<li>Remplacer nos quatre variables par des données qui ne se voient pas sur la radio : symptômes, constantes vitales, biologie. MIMIC-CXR relié à MIMIC-IV le permettrait. C'est là que la fusion aurait une vraie chance.</li>
+<li>Faire relire un échantillon par un radiologue.</li></ol>
+<h2>9.5 Répartition du travail</h2>
+<table><tr><th>Membre</th><th>Contributions principales</th></tr><tr><td>Abir Mhamdi</td><td><span style="background:#ffe9a8">À compléter par l'équipe</span></td></tr><tr><td>Mariem Tanabene</td><td><span style="background:#ffe9a8">À compléter par l'équipe</span></td></tr><tr><td>Nouhe Laaroussi</td><td><span style="background:#ffe9a8">À compléter par l'équipe</span></td></tr></table>
+
+<h1 class="new">Annexe A. Fiche du modèle</h1>
+<p>Modèle <code>chest-xray-fusion</code>, version 1 du registre MLflow (alias <code>champion</code>).</p>
+<h3>1. Description</h3>
+<table><tr><td>Tâche</td><td>14 pathologies thoraciques, plusieurs possibles par radio (classification multi-label)</td></tr><tr><td>Entrées</td><td>Radio de face (PNG ou JPEG) ; en option : âge, sexe, vue PA/AP, nombre de radios antérieures</td></tr><tr><td>Sorties</td><td>Une probabilité calibrée et un seuil d'alerte par pathologie, avertissements, explication</td></tr><tr><td>Architecture</td><td>DenseNet-121 affiné sur les radios, petit réseau clinique (32 neurones), concaténation, tête de 153 724 paramètres</td></tr><tr><td>Entraînement</td><td>77 724 radios de 25 208 patients NIH ; graine 2 ; hyperparamètres choisis par Optuna (40 essais) sur la validation</td></tr><tr><td>Format</td><td>ONNX, 27,5 Mo ; environ 13 ms par radio en médiane sur processeur, 35 ms au 95e centile</td></tr><tr><td>Traçabilité</td><td>Code <code>14d6f89</code>, données DVC <code>d58e942c</code>, inscrits dans <code>meta.json</code> et dans le registre</td></tr><tr><td>Auteurs</td><td>Abir Mhamdi, Mariem Tanabene, Nouhe Laaroussi, Université SESAME, 2026</td></tr></table>
+<h3>2. Usage</h3>
+<p><b>Prévu :</b> démonstration et enseignement, sur des radios publiques ou dé-identifiées d'adultes.</p>
+<p><b>Exclu :</b> tout diagnostic réel, le tri de patients, les radios de profil, les enfants, les autres examens (scanner, IRM). Aucun médecin n'a validé ce modèle.</p>
+<p><b>La radio est obligatoire pour conclure.</b> Sans elle, l'AUC tombe à 0,52, soit presque le hasard : l'API répond <code>Undetermined</code> et ne lève aucune alerte.</p>
+<h3>3. Performances</h3>
+<p>Test officiel NIH : 25 596 radios de 2 797 patients jamais vus à l'entraînement.</p>
+<ul><li><b>AUC macro : 0,810</b> pour la version déployée ; 0,811 ± 0,003 sur 5 graines.</li><li>Erreur de calibration (ECE) : 0,011, contre 0,098 avant calibration (moyenne de 5 graines).</li></ul>
+<table><tr><th>Pathologie</th><th>AUC (test)</th><th>Fréquence (val.)</th><th>Seuil d'alerte</th><th>Sensibilité (val.)</th><th>Spécificité (val.)</th></tr><tr><td>Atelectasis</td><td>0,771</td><td>10,6 %</td><td>22 %</td><td>56 %</td><td>88 %</td></tr><tr><td>Cardiomegaly</td><td>0,886</td><td>2,1 %</td><td>15 %</td><td>41 %</td><td>98 %</td></tr><tr><td>Effusion</td><td>0,827</td><td>11,1 %</td><td>30 %</td><td>65 %</td><td>92 %</td></tr><tr><td>Infiltration</td><td>0,703</td><td>16,8 %</td><td>20 %</td><td>53 %</td><td>78 %</td></tr><tr><td>Mass</td><td>0,823</td><td>3,9 %</td><td>24 %</td><td>34 %</td><td>98 %</td></tr><tr><td>Nodule</td><td>0,756</td><td>5,8 %</td><td>16 %</td><td>34 %</td><td>95 %</td></tr><tr><td>Pneumonia</td><td>0,710</td><td>1,2 %</td><td>5 %</td><td>20 %</td><td>97 %</td></tr><tr><td>Pneumothorax</td><td>0,866</td><td>3,0 %</td><td>12 %</td><td>45 %</td><td>96 %</td></tr><tr><td>Consolidation</td><td>0,743</td><td>3,5 %</td><td>13 %</td><td>26 %</td><td>96 %</td></tr><tr><td>Edema</td><td>0,842</td><td>1,5 %</td><td>13 %</td><td>36 %</td><td>98 %</td></tr><tr><td>Emphysema</td><td>0,917</td><td>1,5 %</td><td>16 %</td><td>40 %</td><td>99 %</td></tr><tr><td>Fibrosis</td><td>0,814</td><td>1,5 %</td><td>8 %</td><td>31 %</td><td>98 %</td></tr><tr><td>Pleural_Thickening</td><td>0,773</td><td>2,7 %</td><td>7 %</td><td>43 %</td><td>92 %</td></tr><tr><td>Hernia</td><td>0,911</td><td>0,2 %</td><td>24 %</td><td>71 %</td><td>100 %</td></tr></table>
+<p>La sensibilité est faible pour plusieurs pathologies : <b>l'absence d'alerte ne veut pas dire que la radio est normale.</b></p>
+<h3>4. Équité et sous-groupes</h3>
+<p>AUC de la concaténation (moyenne des 5 graines) :</p>
+<table><tr><th>Groupe</th><th>AUC</th><th>Groupe</th><th>AUC</th></tr><tr><td>Femmes</td><td>0,823</td><td>Hommes</td><td>0,820</td></tr><tr><td>Moins de 30 ans</td><td>0,778</td><td>30 à 60 ans</td><td>0,824</td></tr><tr><td>60 ans et plus</td><td>0,812</td><td>Vue PA / vue AP</td><td>0,823 / 0,792</td></tr><tr><td>Première radio</td><td>0,871</td><td>Dixième suivi et plus</td><td>0,794</td></tr></table>
+<p>Le modèle est moins bon chez les moins de 30 ans, sur les clichés AP et chez les patients très suivis.</p>
+<h3>5. Limites connues</h3>
+<ul><li><b>Les données cliniques n'apportent rien de mesurable.</b> L'écart avec l'image seule est de −0,0004 (IC 95 % : −0,0018 à +0,0009). Remplacer les données cliniques par celles d'un autre patient ne change pas l'AUC.</li><li><b>Sensible à la qualité de l'image.</b> Un bruit léger (σ = 0,03) fait passer l'AUC de 0,81 à 0,67 ; le flou et la compression JPEG la dégradent aussi. La luminosité a peu d'effet.</li><li><b>Étiquettes bruitées</b>, extraites automatiquement des comptes rendus, y compris dans le test.</li><li><b>Un seul hôpital</b> américain. Sur 624 radios pédiatriques d'un autre hôpital, l'AUC de Pneumonia est de 0,66.</li><li><b>La carte de chaleur est grossière.</b> Son maximum tombe dans la boîte du radiologue 34 fois sur 100 (hasard : 8 sur 100). Elle montre une zone d'influence, pas une lésion.</li></ul>
+<h3>6. Maintenance</h3>
+<p>La page Monitoring suit la dérive de l'image, des données cliniques et des prédictions. Un nouveau modèle remplace l'actuel seulement s'il ne perd pas plus de 0,002 d'AUC, pas plus de 0,03 sur une pathologie et pas plus de 0,01 de calibration. Voir <code>docs/ARCHITECTURE.md</code> et <code>docs/RESPONSIBLE_AI.md</code>.</p>
+<h1 class="new">Annexe B. Fiche de données</h1>
+<p>Projet : diagnostic assisté sur radiographie thoracique, entrée multimodale image + données cliniques. Version des données décrite : <code>data/raw/nih.dvc</code> et <code>dvc.lock</code> du tag <code>task3</code>.</p>
+<h3>1. Sources</h3>
+<table><tr><th>Source</th><th>Contenu</th><th>Accès / licence</th><th>Rôle</th></tr><tr><td>NIH ChestX-ray14 (Wang et al., 2017), miroir Kaggle <code>nih-chest-xrays/data</code></td><td>112 120 radiographies PNG 1024×1024, 30 805 patients, 14 pathologies extraites des comptes rendus, âge, sexe, vue (PA/AP), numéro de suivi, 984 boîtes englobantes sur 880 images</td><td>Public, dé-identifié par le NIH Clinical Center. Licence CC0 sur Kaggle ; le NIH demande de citer l'article et de mentionner le NIH Clinical Center.</td><td>Jeu principal (image + tabulaire)</td></tr><tr><td>Chest X-Ray Images (Pneumonia), Kermany et al. (2018), Kaggle <code>paultimothymooney/chest-xray-pneumonia</code></td><td>5 856 radiographies pédiatriques JPEG, 2 classes (NORMAL / PNEUMONIA)</td><td>Public, CC BY 4.0</td><td>Prototype binaire, contrôle externe. Pas de données cliniques : non utilisé pour la fusion.</td></tr></table>
+<h3>2. Volumes (exécution complète du pipeline)</h3>
+<table><tr><th></th><th>Images</th><th>Patients</th><th>Images normales</th></tr><tr><td>train</td><td>77 724</td><td>25 208</td><td>58,6 %</td></tr><tr><td>val</td><td>8 800</td><td>2 800</td><td>56,6 %</td></tr><tr><td>test (officiel NIH)</td><td>25 596</td><td>2 797</td><td>38,5 %</td></tr></table>
+<ul><li>3,64 radiographies par patient en moyenne, médiane 1, maximum 184.</li><li>Images sur disque : 112 120 / 112 120 retrouvées, 0 orpheline. 45,06 Go.</li><li>Jeu pédiatrique : train 1 341 normales / 3 875 pneumonies, val 8 / 8, test 234 / 390.</li></ul>
+<h3>3. Variables (table <code>data/processed/dataset.parquet</code>)</h3>
+<table><tr><th>Colonne</th><th>Type</th><th>Description</th></tr><tr><td><code>image</code></td><td>str</td><td>Nom du fichier, clé de jointure avec l'image</td></tr><tr><td><code>patient_id</code></td><td>int</td><td>Identifiant patient (clé de découpage)</td></tr><tr><td><code>age_clean</code></td><td>int</td><td>Âge après réparation des valeurs impossibles</td></tr><tr><td><code>age_invalid</code></td><td>bool</td><td>Âge d'origine hors [1, 100]</td></tr><tr><td><code>gender</code>, <code>view</code></td><td>cat</td><td>M/F ; PA/AP</td></tr><tr><td><code>followup</code></td><td>int</td><td>Rang de la radiographie dans l'historique du patient</td></tr><tr><td><code>width</code>, <code>height</code></td><td>int</td><td>Dimensions d'origine avant réduction à 1024×1024</td></tr><tr><td><code>finding_labels</code></td><td>str</td><td>Labels bruts séparés par <code>|</code></td></tr><tr><td><code>lbl_*</code> (14)</td><td>0/1</td><td>Encodage multi-label</td></tr><tr><td><code>is_normal</code>, <code>n_findings</code>, <code>is_multilabel</code></td><td>int</td><td>Dérivées des labels</td></tr><tr><td><code>split</code></td><td>cat</td><td>train / val / test, attribué par patient</td></tr><tr><td><code>image_folder</code>, <code>has_image</code>, <code>has_tabular</code>, <code>has_bbox</code></td><td></td><td>Alignement et masque de modalités</td></tr></table>
+<h3>4. Prétraitements appliqués</h3>
+<ol><li>En-tête CSV réparé (colonnes coupées par une virgule, colonne vide finale), renommage par position.</li><li>16 âges impossibles (&gt; 100 ans, ex. 148, 411) remplacés par la médiane des âges valides (49 ans) ; l'indicateur <code>age_invalid</code> est conservé.</li><li>Sexe et vue normalisés (majuscules, espaces).</li><li>Labels éclatés en 14 colonnes binaires.</li><li>Appariement image ↔ ligne clinique par nom de fichier ; masque <code>has_image</code> / <code>has_tabular</code>.</li><li>Test officiel conservé ; validation = 10 % des patients du train_val, tirés avec la graine 42.</li></ol>
+<p>Les images ne sont pas modifiées par le pipeline de cette tâche. Le redimensionnement 224×224 et la normalisation ImageNet sont faits par <code>src/preprocessing/model_input.py</code>, utilisé à l'entraînement et par l'API.</p>
+<h3>5. Biais et limites connus</h3>
+<ul><li><b>Labels bruités.</b> Les 14 labels sont extraits par NLP des comptes rendus ; les auteurs estiment une précision supérieure à 90 %, et des relectures indépendantes (Oakden-Rayner, 2020) trouvent des erreurs bien plus fréquentes sur certaines classes. Un plafond de performance est donc attendu.</li><li><b>Test plus « malade » que train.</b> Le test officiel contient des patients plus suivis (20 radios de suivi en moyenne contre 5 en train), plus de clichés AP (56,6 % contre 34,8 %) et plus de trois fois plus de pneumothorax (10,4 % contre 3,0 %). Le contrôle d'écart de prévalence val/test le signale (7,4 points sur Pneumothorax). Les scores de validation seront optimistes par rapport au test.</li><li><b>Raccourcis possibles.</b> La vue AP (patient alité) et le numéro de suivi sont corrélés à la gravité : Edema est 11 fois plus fréquent en AP qu'en PA. Un modèle peut apprendre la vue au lieu de la pathologie.</li><li><b>Déséquilibre.</b> Hernia : 0,2 % des images (227) ; Infiltration : 17,7 %.</li><li><b>Population.</b> Un seul hôpital (NIH Clinical Center, États-Unis), 56 % d'hommes, très peu d'enfants. Le jeu pédiatrique ne compense pas : autre hôpital, autre format, autre tâche.</li><li><b>2 images RGBA</b> sur 300 contrôlées : à convertir en niveaux de gris (fait dans le Dataset).</li></ul>
+<h3>6. Usage prévu et usages à éviter</h3>
+<p>Prévu : enseignement, comparaison de stratégies de fusion. À éviter : toute décision clinique, ou l'affirmation qu'un score sur ce jeu se transpose à un autre hôpital sans validation externe.</p>
+<h3>Radios ajoutées par les utilisateurs (Tâche 6)</h3>
+<table><tr><td>Emplacement</td><td><code>data/service/</code> (base SQLite et images PNG), hors Git et hors DVC</td></tr><tr><td>Contenu</td><td>Image en niveaux de gris sans métadonnées, âge, sexe, vue, suivi, étiquettes cochées, description libre</td></tr><tr><td>Contrôles</td><td>Format, taille, doublon exact (SHA-256), ressemblance aux radios d'entraînement</td></tr><tr><td>Utilisation</td><td>Train uniquement. La validation et le test NIH ne changent jamais, sinon les versions ne seraient plus comparables</td></tr><tr><td>Limites</td><td>Étiquettes saisies par une seule personne, sans relecture. La description n'est pas lue par le modèle : elle sert à proposer des étiquettes et à documenter</td></tr><tr><td>Traçabilité</td><td>Chaque radio porte le numéro de la première version qui l'a utilisée</td></tr></table>
+<h1 class="new">Annexe C. Guide de reproduction</h1>
+<h3>Utiliser le site</h3>
+<pre>git clone https://github.com/mariemtnb/deep-learning-project
+start.bat                          # Windows : installe ce qui manque, puis ouvre le site
+docker compose up -d               # ou la pile complète : site 8000, MLflow 5000, Grafana 3000</pre>
+<p>Le modèle retenu est dans le dépôt : la prédiction fonctionne sans les données. Le réentraînement demande les vecteurs, à récupérer avec <code>dvc pull</code> depuis notre stockage partagé.</p>
+<h3>Vérifier la chaîne sans les 47 Go</h3>
+<pre>pip install -r requirements.txt -r requirements-dl.txt -r requirements-app.txt
+pytest                             # tests, sur l'échantillon versionné</pre>
+<h3>Tout refaire</h3>
+<pre>kaggle datasets download nih-chest-xrays/data    # 47 Go, à décompresser (voir README)
+dvc repro                          # données, encodeurs, optimisation, évaluation, choix du modèle
+python scripts/load_test.py        # latence et débit du service lancé
+python scripts/probe_clinical.py   # sonde de la section 6.3
+python report/compose.py && python report/build_report.py rapport_tache5 rapport_final</pre>
+<table><tr><th>Étape</th><th>Durée sur RTX 4070</th></tr><tr><td>Affinage de l'encodeur</td><td>environ 17 min par graine, 5 graines</td></tr>
+<tr><td>Optimisation (200 essais)</td><td>environ 18 min</td></tr><tr><td>Protocole, ablations, robustesse, explicabilité, choix</td><td>environ 25 min</td></tr></table>
+<p>Tous les paramètres sont dans <code>configs/params.yaml</code>.</p>
+
+<h1>Références</h1>
+<ol class="ref">
+  <li>T. Baltrušaitis, C. Ahuja, L.-P. Morency, « Multimodal Machine Learning: A Survey and Taxonomy », <i>IEEE TPAMI</i>, 41(2), 2019.</li>
+  <li>A. Zadeh, M. Chen, S. Poria, E. Cambria, L.-P. Morency, « Tensor Fusion Network for Multimodal Sentiment Analysis », <i>EMNLP</i>, 2017.</li>
+  <li>Z. Liu, Y. Shen, V. B. Lakshminarasimhan, P. P. Liang, A. Zadeh, L.-P. Morency, « Efficient Low-rank Multimodal Fusion with Modality-Specific Factors », <i>ACL</i>, 2018.</li>
+  <li>J. Arevalo, T. Solorio, M. Montes-y-Gómez, F. A. González, « Gated Multimodal Units for Information Fusion », <i>ICLR Workshop</i>, 2017.</li>
+  <li>E. Perez, F. Strub, H. de Vries, V. Dumoulin, A. Courville, « FiLM: Visual Reasoning with a General Conditioning Layer », <i>AAAI</i>, 2018.</li>
+  <li>Y.-H. H. Tsai, S. Bai, P. P. Liang, J. Z. Kolter, L.-P. Morency, R. Salakhutdinov, « Multimodal Transformer for Unaligned Multimodal Language Sequences », <i>ACL</i>, 2019.</li>
+  <li>A. Nagrani, S. Yang, A. Arnab, A. Jansen, C. Schmid, C. Sun, « Attention Bottlenecks for Multimodal Fusion », <i>NeurIPS</i>, 2021.</li>
+  <li>A. Radford et al., « Learning Transferable Visual Models From Natural Language Supervision », <i>ICML</i>, 2021.</li>
+  <li>D. Kreuzberger, N. Kühl, S. Hirschl, « Machine Learning Operations (MLOps): Overview, Definition, and Architecture », <i>IEEE Access</i>, 11, 2023.</li>
+  <li>Documentation officielle : DVC (dvc.org/doc), pandera (pandera.readthedocs.io), GitHub Actions (docs.github.com/actions).</li>
+  <li>X. Wang, Y. Peng, L. Lu, Z. Lu, M. Bagheri, R. M. Summers, « ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks on Weakly-Supervised Classification and Localization of Common Thorax Diseases », <i>CVPR</i>, 2017.</li>
+  <li>D. S. Kermany et al., « Identifying Medical Diagnoses and Treatable Diseases by Image-Based Deep Learning », <i>Cell</i>, 172(5), 2018.</li>
+  <li>S.-C. Huang, A. Pareek, S. Seyyedi, I. Banerjee, M. P. Lungren, « Fusion of medical imaging and electronic health records using deep learning: a systematic review and implementation guidelines », <i>npj Digital Medicine</i>, 3, 2020.</li>
+  <li>A. Fukui, D. H. Park, D. Yang, A. Rohrbach, T. Darrell, M. Rohrbach, « Multimodal Compact Bilinear Pooling for Visual Question Answering and Visual Grounding », <i>EMNLP</i>, 2016.</li>
+  <li>Z. Yu, J. Yu, J. Fan, D. Tao, « Multi-modal Factorized Bilinear Pooling with Co-Attention Learning for Visual Question Answering », <i>ICCV</i>, 2017.</li>
+  <li>A. Vaswani et al., « Attention Is All You Need », <i>NeurIPS</i>, 2017.</li>
+  <li>T. N. Kipf, M. Welling, « Semi-Supervised Classification with Graph Convolutional Networks », <i>ICLR</i>, 2017.</li>
+  <li>N. Neverova, C. Wolf, G. Taylor, F. Nebout, « ModDrop: Adaptive Multi-Modal Gesture Recognition », <i>IEEE TPAMI</i>, 38(8), 2016.</li>
+  <li>W. Wang, D. Tran, M. Feiszli, « What Makes Training Multi-Modal Classification Networks Hard? », <i>CVPR</i>, 2020.</li>
+  <li>P. Rajpurkar et al., « CheXNet: Radiologist-Level Pneumonia Detection on Chest X-Rays with Deep Learning », arXiv:1711.05225, 2017.</li>
+  <li>J. R. Zech, M. A. Badgeley, M. Liu, A. B. Costa, J. J. Titano, E. K. Oermann, « Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: A cross-sectional study », <i>PLOS Medicine</i>, 15(11), 2018.</li>
+  <li>L. Seyyed-Kalantari, H. Zhang, M. B. A. McDermott, I. Y. Chen, M. Ghassemi, « Underdiagnosis bias of artificial intelligence algorithms applied to chest radiographs in under-served patient populations », <i>Nature Medicine</i>, 27, 2021.</li>
+  <li>L. Oakden-Rayner, « Exploring Large-scale Public Medical Image Datasets », <i>Academic Radiology</i>, 27(1), 2020.</li>
+</ol>
+</body></html>

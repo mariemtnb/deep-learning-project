@@ -2,3 +2,10 @@
 auteurs: "Abir Mhamdi · Mariem Tanabene · Nouhe Laaroussi"
 depot: "github.com/mariemtnb/deep-learning-project"
 date: "Novembre 2026"
+
+# Section 9.5 du rapport final : qui a fait quoi. Écrivez une phrase par personne entre les
+# guillemets, puis : python report/compose.py && python report/build_report.py rapport_final
+repartition:
+  Abir Mhamdi: ""
+  Mariem Tanabene: ""
+  Nouhe Laaroussi: ""

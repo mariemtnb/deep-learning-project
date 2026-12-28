@@ -1,0 +1,11 @@
+<h1>5. Ablation</h1>
+<p>Nous partons de FiLM + porte, le modèle proposé en Tâche 3, avec ses meilleurs hyperparamètres. Une seule chose change à la fois, et chaque variante est réentraînée sur les 5 graines.</p>
+{{ABLATION}}
+<p class="fig-cap">AUC : moyenne des 5 graines. Écart et intervalle : ensembles des 5 graines, bootstrap par patient.</p>
+{{FIG_ABL}}
+<ul><li><b>Deux composants comptent vraiment :</b> l'image (−0,18 sans elle) et l'affinage de l'encodeur (−0,08 sans lui).</li>
+<li><b>La pondération des classes aide un peu</b> (−0,002 sans elle).</li>
+<li><b>La clinique, FiLM, la porte et l'abandon de modalité n'ont pas d'effet mesurable.</b> Remplacer notre fusion par une simple concaténation ne coûte rien.</li>
+<li><b>La perte auxiliaire donne un écart exactement nul, et c'est normal.</b> Elle entraîne une tête à part, posée sur des vecteurs déjà calculés. Elle ne partage aucun poids avec le reste, donc elle ne peut rien changer. Elle n'aurait d'utilité que dans un entraînement de bout en bout. Les deux entraînements donnent d'ailleurs les mêmes scores de validation à chaque époque.</li>
+<li><b>L'augmentation testée est celle des vecteurs en cache.</b> Celle de l'affinage de l'encodeur n'a pas été retirée, faute de temps de calcul.</li></ul>
+<p>Le modèle final pourrait donc être beaucoup plus simple que notre proposition de départ. C'est l'enseignement principal de cette ablation.</p>

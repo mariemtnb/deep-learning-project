@@ -1,0 +1,24 @@
+<h1>7. Explicabilité</h1>
+<h2>7.1 Quelle modalité compte ?</h2>
+{{FIG_SHAP}}
+<p>La valeur de Shapley répartit entre les deux modalités l'AUC gagnée au-dessus de 0,5. Pour la concaténation, <b>l'image apporte 0,301 et la clinique 0,009</b>. La clinique aide un peu pour Hernia, Pneumothorax et Fibrosis. Sa contribution est légèrement négative pour Edema et Consolidation.</p>
+{{EMAP}}
+<p>EMAP remplace le modèle par sa meilleure version sans interaction entre modalités. Si l'AUC ne baisse pas, c'est que le modèle n'exploite pas d'interaction. C'est le cas ici : même FiLM, conçu pour créer cette interaction, s'en passe.</p>
+<h2>7.2 Quelles variables cliniques ?</h2>
+{{TAB_SHAP}}
+<p>Le suivi et la vue pèsent le plus, ce qui correspond aux raccourcis redoutés en Tâche 3. Leur effet reste très faible (0,06 logit au plus) et mélanger une variable entre patients ne coûte presque rien.</p>
+<h2>7.3 Où le modèle regarde-t-il ?</h2>
+{{FIG_GAL}}
+<p>Sur les vrais positifs, Grad-CAM désigne le cœur pour Cardiomegaly et la base du poumon pour Effusion. Le faux négatif de Cardiomegaly est instructif : la carte met en avant le cou, hors du thorax, signe que le modèle n'a rien trouvé d'utile. Dans tous les cas, la décision vient de l'image, et la clinique ne pèse presque rien.</p>
+<p>Une carte plausible n'est pas une preuve. Nous avons donc soumis trois méthodes à trois contrôles.</p>
+{{FIDEL}}
+<p class="fig-cap">Fidélité : suppression et insertion progressives des zones désignées. Un écart négatif en suppression, ou positif en insertion, est meilleur que le hasard.</p>
+{{SANITY}}
+<p class="fig-cap">Contrôle par randomisation : similarité avec la carte d'origine quand les poids deviennent aléatoires. Elle doit tomber vers 0.</p>
+{{LOCAL}}
+<p class="fig-cap">Part des cas où le maximum de la carte tombe dans la boîte dessinée par un radiologue (984 boîtes). Au hasard : 8 %.</p>
+<table><tr><th>Méthode</th><th>Suppression</th><th>Insertion</th><th>Randomisation</th><th>Boîtes</th><th>Verdict</th></tr>
+<tr><td>Grad-CAM</td><td>Pas mieux que le hasard</td><td>Réussie</td><td>Réussie</td><td>34 %</td><td>Utilisable avec prudence</td></tr>
+<tr><td>Integrated Gradients</td><td>Pas mieux que le hasard</td><td>Réussie</td><td>Échec (0,64)</td><td>49 %</td><td>Suit les contours de l'image autant que le modèle</td></tr>
+<tr class="hl"><td>Occlusion</td><td>Réussie</td><td>Réussie</td><td>Réussie</td><td>37 %</td><td>La plus fiable, mais lente</td></tr></table>
+<p>Integrated Gradients a le meilleur score sur les boîtes, mais sa carte change peu quand on détruit le modèle : elle décrit surtout l'image. Nous ne l'utilisons donc pas. Le service montre Grad-CAM, un compromis entre vitesse et fidélité. Aucune méthode ne localise bien les petites lésions (Nodule : 6 à 23 %). Une carte de 7 × 7 cases indique une région, pas un contour.</p>

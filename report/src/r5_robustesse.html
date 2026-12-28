@@ -1,0 +1,18 @@
+<h1>6. Robustesse</h1>
+<h2>6.1 Modalité manquante</h2>
+{{FIG_MISS}}
+<p>Retirer la clinique ne change rien, même à 100 %. Retirer l'image fait chuter tous les modèles.</p>
+{{MISS_IMG}}
+<p>Un détail nous a surpris. Sans aucune image, la concaténation tombe à 0,518, alors que la clinique seule vaut 0,633. Le modèle a donc l'information et ne sait pas s'en servir. La cause est dans l'entraînement : l'abandon de modalité ne retire que la clinique, jamais l'image, parce que l'image est toujours présente dans nos données. Le jeton « image absente » n'a donc rien appris. La fusion tardive résiste mieux (0,589), car sa branche clinique est entraînée séparément.</p>
+<div class="box"><b>Conséquence sur le service.</b> Sans radio, l'API ne donne pas de diagnostic : elle répond <code>Undetermined</code> et ne lève aucune alerte.</div>
+<h2>6.2 Corruptions de l'image</h2>
+{{FIG_CORR}}
+<p>Le bruit est le point faible le plus net : un écart-type de 0,03, à peine visible à l'œil, fait passer l'AUC de 0,81 à 0,67. Le flou et une compression JPEG forte coûtent cher aussi. La luminosité a peu d'effet jusqu'à une division par deux. Ajouter du bruit et du flou aux augmentations de l'encodeur serait la première amélioration à essayer. Toutes les fusions se dégradent comme l'image seule : la clinique ne compense pas une mauvaise image.</p>
+<h2>6.3 Corruptions de la clinique et paires incohérentes</h2>
+{{FIG_CTAB}}
+<p>Bruiter l'âge, inverser le sexe ou la vue ne change presque rien. Une erreur d'unité (âge multiplié par 10) fait en revanche chuter FiLM + porte jusqu'à 0,65, parce que la valeur sort du domaine connu et que FiLM multiplie tous les canaux de l'image. La concaténation y résiste mieux. L'API refuse d'ailleurs tout âge supérieur à 120.</p>
+{{MISMATCH}}
+<p>Associer à chaque radio la clinique d'un autre patient laisse l'AUC de la concaténation à 0,810. Sa sortie est corrélée à 0,998 avec celle qu'elle donne sans clinique. <b>Elle suit l'image et ignore la clinique.</b></p>
+<h2>6.4 Autre hôpital, autres patients</h2>
+{{SHIFT}}
+<p>Les 624 radios pédiatriques de Kermany et al. viennent d'un autre hôpital et d'enfants, absents de nos données. L'image y a une étiquette binaire, pneumonie ou normal, et aucune clinique. Notre sortie Pneumonia n'y vaut que 0,57 à 0,66, mais la sortie Consolidation atteint 0,82 à 0,87. Le modèle voit bien une opacité et lui donne un autre nom, ce qui reflète le flou des étiquettes NIH. Il ne faut pas pour autant l'utiliser sur des enfants.</p>

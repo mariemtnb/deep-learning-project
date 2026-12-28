@@ -17,21 +17,31 @@
 <p><b>Entrées contrôlées.</b> Une image doit être un vrai PNG ou JPEG de 25 Mo au plus. L'âge, le sexe et la vue se donnent ensemble ou pas du tout : une clinique partielle serait complétée en silence, ce que nous refusons. Chaque refus renvoie un message clair et un code 4xx.</p>
 <p><b>Savoir dire « je ne sais pas ».</b> Un modèle répond toujours quelque chose, même sur la photo d'un chat. L'API mesure donc la distance entre le vecteur de l'image et ceux de la validation, au-delà du 99,5<sup>e</sup> centile elle avertit que le résultat n'est pas fiable. Une image en couleur est aussi signalée.</p>
 {{PERF}}
+<p class="fig-cap">Mesures sur notre machine, 120 requêtes par ligne, encodeur ONNX sur processeur.</p>
+<p><b>Refuser de conclure sans radio.</b> La section 6.5 montre que la clinique seule ne suffit pas au modèle. L'API accepte la requête, mais répond <code>Undetermined</code> et ne lève aucune alerte.</p>
 <h2>7.4 Le site</h2>
 <p>Le même serveur fournit le site, lancé par <code>start.bat</code>. La page <i>Predict</i> affiche les probabilités avec leur seuil, la carte de chaleur et la contribution de chaque entrée. <i>Training X-rays</i> permet d'ajouter une radio avec sa description et ses étiquettes, puis de réentraîner. <i>Monitoring</i> montre le trafic et la dérive. <i>Datasets</i> sert à ajouter et décrire des jeux de données.</p>
-{{CAPTURES}}
+<div class="fig"><img src="img/site_predict.jpg" style="width:80%;border:.6pt solid #c9d3dc"><div class="fig-cap">Page <i>Predict</i> sur une radio du test étiquetée Effusion. Le modèle trouve l'épanchement, mais ajoute trois alertes absentes de l'étiquette.</div></div>
+<div class="fig"><div class="shots"><img src="img/site_train.jpg"><img src="img/site_drift.jpg"></div><div class="fig-cap">Ajout d'une radio avec description et étiquettes ; simulation de dérive</div></div>
+<p>Tous les exemples proposés sur la page ne sont pas réussis : sur six radios du test, le modèle manque un cas de cardiomégalie et un d'atélectasie, et voit deux anomalies sur une radio normale. Nous les avons laissés, parce qu'ils montrent le niveau réel du modèle.</p>
 <h2>7.5 Conteneurs et intégration continue</h2>
-<p>Le <code>Dockerfile</code> est multi-étapes et l'image finale tourne sans droits root. L'API n'embarque pas PyTorch : seule l'image de réentraînement en a besoin. <code>docker compose</code> démarre l'API, le site derrière nginx, MLflow, Prometheus et Grafana. {{DOCKER}}</p>
+<p>Le <code>Dockerfile</code> est multi-étapes et l'image finale tourne sans droits root. L'API n'embarque pas PyTorch : seule l'image de réentraînement en a besoin. <code>docker compose</code> démarre l'API, le site derrière nginx, MLflow, Prometheus et Grafana. L'image de l'API pèse 1,2 Go. Sur notre machine, les cinq services sont prêts en 20 secondes environ, et le même test d'API passe qu'en local.</p>
 <p>À chaque push, la CI exécute le lint, le pipeline, les Tâches 4 et 5 sur un échantillon, la construction du site et les tests. Sur une étiquette <code>v*</code>, un second workflow construit l'image, démarre la pile, appelle <code>/health</code> et <code>/predict</code>, publie l'image sur GHCR, puis redémarre la pile à partir de l'image publiée.</p>
 <p><b>Pourquoi un déploiement local ?</b> Le modèle tourne vite sur CPU, le trafic est celui d'une démonstration, et des images médicales n'ont pas à quitter la machine. L'image publiée permettrait de déployer ailleurs sans modification, mais il faudrait d'abord ajouter une authentification.</p>
 <h2>7.6 Surveiller la dérive</h2>
 <p>Chaque modalité a sa statistique. Pour les images, nous comparons la distribution des vecteurs récents à la validation par la MMD à noyau RBF. Pour l'âge, le sexe, la vue, le suivi et la probabilité maximale, nous utilisons le PSI. S'y ajoutent la part de modalités manquantes et la part de refus.</p>
 <p><b>D'où viennent les seuils.</b> La règle courante « PSI &gt; 0,25 » ne tient pas compte de la taille de la fenêtre : sur 100 requêtes, le hasard seul peut la dépasser. Nous tirons 500 fenêtres saines dans la validation et prenons le 99<sup>e</sup> centile de chaque statistique. Le taux de fausse alerte visé est donc de 1 % par contrôle et par fenêtre.</p>
-{{DERIVE}}
+<p><b>Le scénario.</b> Dix fenêtres de 100 requêtes, tirées de la validation. Les quatre premières sont normales, puis la luminosité baisse, comme sur un appareil mal réglé.</p>
+{{TAB_DERIVE}}
+{{FIG_DERIVE}}
+<p>Les quatre fenêtres saines ne déclenchent rien. L'alerte vient des images à la 7<sup>e</sup> fenêtre, quand il reste 70 % de luminosité, bien avant que les prédictions ne bougent (40 %). Surveiller les seules prédictions aurait donc fait perdre trois fenêtres. L'alerte arrive aussi avant une vraie perte de qualité : l'AUC baisse de moins de 0,01 à cette luminosité (section 6.5). Les seuils sont fixés sur 100 requêtes : une dérive plus lente demanderait une fenêtre plus longue.</p>
+<div class="fig"><img src="img/grafana.png" style="width:96%"><div class="fig-cap">Extrait du tableau de bord Grafana pendant un test de charge sur la pile Docker</div></div>
 <h2>7.7 Réentraîner</h2>
 <ol><li>L'utilisateur ajoute des radios étiquetées et lance le réentraînement.</li>
 <li>La tête est réentraînée sur les 77&nbsp;724 radios d'origine plus les nouvelles. Validation et test NIH ne changent pas.</li>
 <li>Le <i>challenger</i> est comparé au <i>champion</i> sur trois règles : AUC globale (perte d'au plus 0,002), pire pathologie (perte d'au plus 0,03) et erreur de calibration (hausse d'au plus 0,01).</li>
 <li>Il est enregistré dans le registre. Il ne remplace le champion que si l'utilisateur le décide, et le retour arrière se fait en un clic.</li></ol>
-{{BOUCLE}}
+<p><b>Essai de la boucle complète.</b> Après l'alerte, nous ajoutons 3&nbsp;000 radios assombries de moitié et étiquetées, avec un poids de 5, puis nous réentraînons.</p>
+{{TAB_BOUCLE}}
+<p>Le challenger passe les trois règles, mais il ne regagne que 0,001 d'AUC sur les radios sombres. <b>Réentraîner la tête ne répare presque pas cette dérive</b>, car le défaut vient de l'encodeur, qui n'a pas appris à lire des images sombres. Ici, il faudrait corriger la luminosité à l'entrée ou affiner de nouveau l'encodeur. La boucle fonctionne ; le remède n'est pas le bon pour ce type de dérive. Sur notre machine, un réentraînement complet, comparaison comprise, dure moins d'une minute.</p>
 <p>Deux limites à connaître. Quelques radios parmi 77&nbsp;724 ne changent presque rien : un réglage permet de leur donner plus de poids, au risque de dégrader le reste, ce que les règles de promotion détectent. Et comparer beaucoup de challengers sur le même test finirait par le sur-apprendre : dans un vrai service, il faudrait le renouveler.</p>
