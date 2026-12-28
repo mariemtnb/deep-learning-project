@@ -1,6 +1,6 @@
-# Diagnostic assisté sur radiographie thoracique : pipeline DataOps et fusion multimodale
+# Diagnostic assisté sur radiographie thoracique : système multimodal de bout en bout
 
-Module Deep Learning, Tâches 3 et 4. Équipe : Abir Mhamdi, Mariem Tanabene, Nouhe Laaroussi.
+Module Deep Learning, Tâches 3 à 6. Équipe : Abir Mhamdi, Mariem Tanabene, Nouhe Laaroussi.
 Entrée multimodale : une radiographie thoracique (NIH ChestX-ray14) et les données cliniques
 associées (âge, sexe, vue AP/PA, numéro de suivi). Sortie visée : 14 pathologies, multi-label.
 
@@ -10,10 +10,31 @@ Ce dépôt contient :
   avec des contrôles qualité qui l'arrêtent en cas de problème ;
 - l'entraînement et l'évaluation de cinq modèles (image seule, clinique seule, fusion
   tardive, concaténation, FiLM + porte), intégrés au pipeline et suivis dans MLflow ;
-- des tests (données, chargement, modèles) et une CI GitHub Actions qui exécute tout, y
+- l'optimisation, l'évaluation approfondie et le choix du modèle final (Tâche 5) ;
+- une API, un site web, la surveillance et une boucle de réentraînement (Tâche 6) ;
+- des tests (données, chargement, modèles, API) et une CI GitHub Actions qui exécute tout, y
   compris un entraînement de fumée, sur un échantillon ;
 - les rapports : `report/rapport_tache3.pdf` (DataOps, choix de la fusion) et
-  `report/rapport_tache4.pdf` (implémentation, entraînement, résultats).
+  `report/rapport_tache4.pdf` (implémentation, entraînement, résultats),
+  `report/rapport_tache5.pdf` (optimisation, évaluation) et `report/rapport_final.pdf`.
+
+## Lancer le site
+
+**Windows :** double-cliquez sur `start.bat`. Il installe ce qui manque au premier lancement, démarre
+le serveur et ouvre <http://localhost:8000>. Ailleurs : `python app/run.py`.
+
+| Page | Ce qu'on y fait |
+|---|---|
+| Predict | Envoyer une radio et/ou les données cliniques, voir les probabilités et l'explication |
+| Training X-rays | Ajouter des radios décrites et étiquetées, réentraîner, comparer, changer de version |
+| Monitoring | Trafic, latence, dérive, simulation d'une panne d'appareil |
+| Datasets | Ajouter un jeu de données, le décrire, le nettoyer, le télécharger |
+| Final evaluation, First models, Data report | Résultats des Tâches 5, 4 et 3 |
+
+La prédiction marche juste après un `git clone`. **Réentraîner** demande en plus les vecteurs
+d'entraînement : `dvc pull` (voir « Récupérer les données »).
+
+Outil pédagogique, pas un dispositif médical : voir `docs/RESPONSIBLE_AI.md`.
 
 ## Installation
 
@@ -35,7 +56,7 @@ Un échantillon de 40 patients (112 radiographies réduites à 128×128) est ver
 
 ```bash
 python -m src.cli all --config configs/sample.yaml   # pipeline complet, ~3 s
-pytest                                               # 37 tests
+python -m pytest                                               # 65 tests
 python scripts/demo_quality_failure.py --fault leak  # échec contrôlé d'un test qualité
 ```
 
@@ -133,7 +154,10 @@ src/
 tests/              tests unitaires, de données et du prototype
 docs/DATA_CARD.md   fiche de données
 report/             rapport PDF et sa source
-app/                interface web (Flask + React)
+  evaluation/       Tâche 5 ; serving/, retrain.py, drift_scenario.py : Tâche 6
+service/            API FastAPI
+app/                site web (React), run.py
+deploy/             modèle versionné, Prometheus, Grafana, nginx
 dvc.yaml, dvc.lock  définition et état du pipeline
 ```
 
@@ -179,23 +203,44 @@ les tags `model_type`, `author`, `git_commit`, `dvc_lock_md5`, `data_md5`, les c
 par époque (pertes, AUC de validation, temps, mémoire, moyenne de la porte), les
 métriques de test, le meilleur modèle et les graphiques.
 
-## Interface web
+## Optimisation et évaluation (Tâche 5)
 
 ```bash
-python app/run.py      # http://localhost:8000
+dvc repro select             # cache d'images -> affinage -> Optuna -> protocole -> ... -> choix
+dvc repro optimize           # recherche d'hyperparamètres seule
 ```
 
-Elle lit `data/processed/dataset.parquet` (après `dvc pull` ou `dvc repro`),
-`outputs/dashboard.html` (données, Tâches 2–3) et `outputs/results.html` (onglet
-« Model results » : résultats des modèles de la Tâche 4). Pour modifier le front : `npm install` puis `npm run build`
-dans `app/web`.
+| Étape | Rôle | Sortie |
+|---|---|---|
+| `image_cache` | 112 120 images en 224 × 224 (5,6 Go, local) | `data/cache/` |
+| `finetune@<graine>` | affine DenseNet-121, puis calcule ses vecteurs | `models/encoder_ft/`, `data/features_ft/` |
+| `optimize` | Optuna TPE + élagage, même budget pour les 5 familles | `reports/t5/search.json` |
+| `protocol` | 5 graines, IC par patient, McNemar, Wilcoxon, calibration, sous-groupes | `reports/t5/protocol.json` |
+| `ablation`, `robustness`, `explain` | un composant en moins, données dégradées, explications | `reports/t5/*.json` |
+| `select` | critères fixés d'avance, export ONNX, registre | `deploy/champion/` |
+
+## API
+
+```bash
+curl -F image=@radio.png -F age=56 -F sex=F -F view=AP http://localhost:8000/predict
+curl -F age=56 -F sex=F -F view=AP http://localhost:8000/predict      # sans image
+```
+
+`POST /predict`, `POST /explain`, `GET /health`, `/model-info`, `/model-card`, `/metrics`.
+Documentation interactive : <http://localhost:8000/docs>. Front : `npm ci && npm run build` dans `app/web`.
 
 ## Docker
 
 ```bash
-docker build -t chest-xray-pipeline .
-docker run --rm chest-xray-pipeline     # pipeline sur l'échantillon
+docker compose up -d                       # site 8000, MLflow 5000, Prometheus 9090, Grafana 3000
+docker compose --profile train up -d       # + conteneur de réentraînement
+python scripts/smoke_api.py                # test de l'API déployée
+docker build -f Dockerfile.pipeline -t chest-xray-pipeline . && docker run --rm chest-xray-pipeline
 ```
+
+## Documentation
+
+`docs/ARCHITECTURE.md`, `docs/MODEL_CARD.md`, `docs/DATA_CARD.md`, `docs/RESPONSIBLE_AI.md`.
 
 ## Démonstration (5 à 10 min)
 

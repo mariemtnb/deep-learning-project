@@ -48,7 +48,7 @@ Version des données décrite : `data/raw/nih.dvc` et `dvc.lock` du tag `task3`.
 5. Appariement image ↔ ligne clinique par nom de fichier ; masque `has_image` / `has_tabular`.
 6. Test officiel conservé ; validation = 10 % des patients du train_val, tirés avec la graine 42.
 
-Les images ne sont pas modifiées par le pipeline de cette tâche. Le redimensionnement 224×224 et la normalisation ImageNet sont faits à la volée par `src/fusion/dataset.py`.
+Les images ne sont pas modifiées par le pipeline de cette tâche. Le redimensionnement 224×224 et la normalisation ImageNet sont faits par `src/preprocessing/model_input.py`, utilisé à l'entraînement et par l'API.
 
 ## 5. Biais et limites connus
 
@@ -62,3 +62,14 @@ Les images ne sont pas modifiées par le pipeline de cette tâche. Le redimensio
 ## 6. Usage prévu et usages à éviter
 
 Prévu : enseignement, comparaison de stratégies de fusion. À éviter : toute décision clinique, ou l'affirmation qu'un score sur ce jeu se transpose à un autre hôpital sans validation externe.
+
+## Radios ajoutées par les utilisateurs (Tâche 6)
+
+| | |
+|---|---|
+| Emplacement | `data/service/` (base SQLite et images PNG), hors Git et hors DVC |
+| Contenu | Image en niveaux de gris sans métadonnées, âge, sexe, vue, suivi, étiquettes cochées, description libre |
+| Contrôles | Format, taille, doublon exact (SHA-256), ressemblance aux radios d'entraînement |
+| Utilisation | Train uniquement. La validation et le test NIH ne changent jamais, sinon les versions ne seraient plus comparables |
+| Limites | Étiquettes saisies par une seule personne, sans relecture. La description n'est pas lue par le modèle : elle sert à proposer des étiquettes et à documenter |
+| Traçabilité | Chaque radio porte le numéro de la première version qui l'a utilisée |

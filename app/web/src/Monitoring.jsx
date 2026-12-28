@@ -61,8 +61,8 @@ export default function Monitoring() {
         {active && <div className="progress" role="status"><progress value={active.progress} max="1" /><span>{active.kind === "drift" ? active.message : "A retraining is running"}</span></div>}
         {err && <p className="error">{err}</p>}
         {demo?.status === "failed" && <p className="error">{demo.message}</p>}
-        {demo?.status === "done" && <><DriftChart r={demo.result} />
-          <p>{demo.result.first_alert ? `First alert in window ${demo.result.first_alert}, at ${pct(demo.result.windows[demo.result.first_alert - 1].brightness)} brightness.` : "No alert was raised."} False alarms on normal windows: {demo.result.false_alarms} of 4.</p></>}
+        {demo?.status === "done" && <><h3>Image drift</h3><DriftChart r={demo.result} />
+          <p>{demo.result.first_alert ? `First alert in window ${demo.result.first_alert}, at ${pct(demo.result.windows[demo.result.first_alert - 1].brightness)} brightness, from: ${demo.result.windows[demo.result.first_alert - 1].checks.filter((c) => c.alert).map((c) => NAMES[c.name][0].toLowerCase()).join(", ")}.` : "No alert was raised."} False alarms on normal windows: {demo.result.false_alarms} of 4.</p></>}
       </section>
     </div>
   );
